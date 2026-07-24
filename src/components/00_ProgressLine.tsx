@@ -50,6 +50,25 @@ const TIP_CATCHUP_TAU_MS = 70;
 // this bounds every visible frame-to-frame movement outright. 120px/frame ≈
 // 7200px/s at 60fps — faster than any human drag, so the lag stays bounded.
 const TIP_CATCHUP_MAX_STEP = 120;
+// External scroll events closer together than this are one CONTINUOUS motion
+// (scrollbar thumb drag, native inertia); farther apart = isolated jump.
+const DRAG_CONTINUITY_MS = 200;
+// Adaptive drag glide: during continuous drags the chase speeds up with the
+// measured drag velocity (cap scales with it, τ shrinks toward this floor),
+// so the tip stays smooth (exponential filtering of Chrome's bursty composited
+// scroll offsets) but can no longer trail by seconds. τ floor keeps SOME
+// filtering even on violent drags — τ→0 would be the hard lock that exposed
+// raw event jitter on the owner's machine (2026-07: felt worse, reverted).
+const TIP_CATCHUP_MIN_TAU_MS = 30;
+// Feel switch for LIVE A/B on a real machine (headless can't judge this):
+// ?dragfeel=glide (legacy fixed 70/120) | lock (tip pinned during drags) |
+// adaptive (default). Read once at mount.
+type DragFeel = 'adaptive' | 'lock' | 'glide';
+function readDragFeel(): DragFeel {
+    if (typeof window === 'undefined') return 'adaptive';
+    const v = new URLSearchParams(window.location.search).get('dragfeel');
+    return v === 'lock' || v === 'glide' ? v : 'adaptive';
+}
 
 // ---- Tip-in-viewport mapping ----
 // Where the tip rides in the viewport as you scroll: it ramps 0 → TIP_BAND_TOP
@@ -562,6 +581,15 @@ export function ProgressLine() {
     // true while the drawn tip is catching up to an EXTERNAL scroll jump
     // (scrollbar drag / keyboard) — armed by handleScroll, cleared on arrival
     const tipCatchupRef = useRef(false);
+    // timestamp of the previous EXTERNAL scroll event — used to tell a
+    // continuous drag (scrollbar thumb) from an isolated jump (PgDn, track
+    // click), and to expire the velocity estimate below.
+    const externalTsRef = useRef(0);
+    // EMA of external scroll speed (px/ms) while events stream in — drives the
+    // adaptive catch-up (cap and τ scale with how fast the user is dragging).
+    const externalVelRef = useRef(0);
+    const externalYRef = useRef<number | null>(null);
+    const dragFeelRef = useRef<DragFeel>('adaptive');
     // The exact value of OUR last window.scrollTo — handleScroll uses it to
     // recognize our own scroll echoes precisely. (A position-diff tolerance
     // was used before, but it QUANTIZED slow scrollbar drags to ~3px steps.)
@@ -897,7 +925,26 @@ export function ProgressLine() {
 
             pageScrollRef.current = current;
             targetScrollRef.current = current;
-            tipCatchupRef.current = true;
+
+            // Drag feel (V7 §2.7). The trade: exponential smoothing filters
+            // Chrome's bursty composited-scroll offsets but trails a moving
+            // thumb by speed×τ (measured ~2000px + ~0.6s late at fixed 70/120);
+            // hard-locking has zero lag but exposes the raw event jitter
+            // (owner-tested: worse). Default 'adaptive' keeps the filter and
+            // scales its speed with a live drag-velocity estimate.
+            const nowTs = performance.now();
+            const dtE = nowTs - externalTsRef.current;
+            const isolated = dtE > DRAG_CONTINUITY_MS;
+            if (!isolated && dtE > 0 && externalYRef.current !== null) {
+                const v = Math.abs(current - externalYRef.current) / dtE;
+                externalVelRef.current = externalVelRef.current * 0.7 + v * 0.3;
+            } else {
+                externalVelRef.current = 0;
+            }
+            externalTsRef.current = nowTs;
+            externalYRef.current = current;
+            tipCatchupRef.current =
+                dragFeelRef.current === 'lock' ? isolated : true;
         };
 
         // Programmatic navigation (navbar links, back-to-top). Feeds the SAME
@@ -969,12 +1016,27 @@ export function ProgressLine() {
             // ends (and the lock resumes) the moment it arrives.
             let tipNow = mappedTip;
             if (tipCatchupRef.current) {
-                // Pure exponential chase — NO fast-forward clamp. A clamp was
-                // tried ("keep the tip within 3/4 viewport") but it IS a
-                // teleport, and teleports are exactly the bug. The exponential
-                // closes 90% of ANY gap in ~2.3τ (≈160ms) while moving every
-                // frame, so even violent drags read as one smooth sweep.
+                // Exponential chase — no positional fast-forward (that IS a
+                // teleport). In 'adaptive' the chase SPEED follows the live
+                // drag velocity: the per-frame cap scales with it (tip can
+                // always keep pace) and τ shrinks toward its floor (lag stays
+                // bounded at roughly speed × τ_floor) while never reaching the
+                // unfiltered hard lock.
                 const diff = mappedTip - tipYRef.current;
+                let cap = TIP_CATCHUP_MAX_STEP;
+                let tau = TIP_CATCHUP_TAU_MS;
+                if (dragFeelRef.current === 'adaptive') {
+                    const velFresh =
+                        performance.now() - externalTsRef.current < 250
+                            ? externalVelRef.current
+                            : 0;
+                    cap = Math.max(TIP_CATCHUP_MAX_STEP, velFresh * dt * 1.3);
+                    tau = clamp(
+                        (TIP_CATCHUP_TAU_MS * TIP_CATCHUP_MAX_STEP) / cap,
+                        TIP_CATCHUP_MIN_TAU_MS,
+                        TIP_CATCHUP_TAU_MS
+                    );
+                }
                 // dt capped at ~2 frames for THIS easing: a stalled frame with
                 // raw dt would spike alpha toward 1 and turn the smooth chase
                 // into a leap — the exact artifact we're removing. Capping
@@ -982,15 +1044,11 @@ export function ProgressLine() {
                 // guaranteed gentle per-frame motion.
                 const alpha = reduceMotionMq.matches
                     ? 1
-                    : 1 - Math.exp(-Math.min(dt, 33) / TIP_CATCHUP_TAU_MS);
+                    : 1 - Math.exp(-Math.min(dt, 33) / tau);
                 if (Math.abs(diff) < 0.5 || alpha >= 1) {
                     tipCatchupRef.current = false;
                 } else {
-                    const step = clamp(
-                        diff * alpha,
-                        -TIP_CATCHUP_MAX_STEP,
-                        TIP_CATCHUP_MAX_STEP
-                    );
+                    const step = clamp(diff * alpha, -cap, cap);
                     tipNow = tipYRef.current + step;
                 }
             }
@@ -1016,6 +1074,7 @@ export function ProgressLine() {
         const initial = window.scrollY || window.pageYOffset || 0;
         pageScrollRef.current = initial;
         targetScrollRef.current = initial;
+        dragFeelRef.current = readDragFeel();
 
         window.addEventListener('wheel', handleWheel, { passive: false });
         window.addEventListener('scroll', handleScroll, { passive: true });

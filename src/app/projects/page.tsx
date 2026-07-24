@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import ProjectsMatrix from '@/components/ProjectsMatrix';
 
 export const metadata: Metadata = {
-    title: 'All Projects — Filip Ondrej',
-    description: 'The full project index — every build, every year.',
+    title: 'Project Matrix — Filip Ondrej',
+    description: 'A responsive matrix of robotics, engineering, and software projects.',
 };
 
 export default function ProjectsPage() {

@@ -8,6 +8,12 @@ import type { ProjectModalData } from '@/components/ProjectModal';
    documents) that light up the detail modal as they're filled in. */
 export type ProjectItem = ProjectModalData;
 
+export type ProjectMatrixSize = 1 | 2 | 3;
+
+export type ProjectMatrixItem = ProjectItem & {
+    size: ProjectMatrixSize;
+};
+
 export const PROJECTS: ProjectItem[] = [
     {
         id: 'thailand-2022',
@@ -61,4 +67,191 @@ export const PROJECTS: ProjectItem[] = [
         ],
         tags: ['mechanical', 'reverse-engineering', '3d-printing'],
     },
+];
+
+/*
+ * Temporary /projects composition.
+ *
+ * Keep matrix-only content here so the responsive system can be tested without
+ * adding placeholder cards to the home-page Projects section. Replace this
+ * array entry-by-entry as final case-study content becomes available.
+ * The order is tuned for dense 8/7/6/5/4/3-column packing with no internal holes.
+ */
+export const PROJECT_MATRIX_PROJECTS: ProjectMatrixItem[] = [
+    {
+        ...PROJECTS[0],
+        size: 3,
+        images: [
+            '/images/projects/thailand.jpg',
+            '/images/achievements/saint-gorazd-2023/award-ceremony-live-tv.jpg',
+            '/images/projects/robocup-line2.jpg',
+        ],
+        hook: 'A flagship robotics case study used to validate the large-card and rich-modal states.',
+        overview:
+            'Temporary matrix copy. This entry demonstrates a multi-image flagship card and a modal with optional, content-driven sections.',
+        challenge:
+            'Package complex embedded hardware into a reliable autonomous platform under competition constraints.',
+        outcome:
+            'A working prototype, documented engineering decisions, and an award-level hardware result.',
+        metrics: ['3 image study', 'flagship card', 'rich modal'],
+        takeaway:
+            'The final case study can replace this temporary narrative without changing the matrix component.',
+    },
+    {
+        ...PROJECTS[1],
+        size: 3,
+        images: [
+            '/images/projects/sydney.jpg',
+            '/images/achievements/sydney-2019/hero-podium.jpg',
+        ],
+        hook: 'A second flagship entry for testing hierarchy across every matrix breakpoint.',
+        story:
+            '## Temporary case-study structure\n\nThis markdown block demonstrates how a project-specific long-form section appears only when content exists.\n\nThe final portfolio narrative can replace it directly in the data file.',
+        takeaway:
+            'Large cards retain the full image-led hierarchy even when the matrix collapses to three columns.',
+    },
+    {
+        ...PROJECTS[2],
+        size: 2,
+        overview:
+            'Temporary matrix copy for an important project with multiple images, tags, and a concise modal.',
+    },
+    {
+        ...PROJECTS[3],
+        size: 2,
+        images: ['/images/projects/heat-pump.png'],
+    },
+    {
+        id: 'placeholder-navigation-sandbox',
+        title: 'Navigation Sandbox',
+        year: 2023,
+        size: 2,
+        blurb:
+            'Temporary multi-image study for validating image cycling, card focus, and optional project detail sections.',
+        images: [
+            '/images/projects/robocup-line.jpg',
+            '/images/projects/robocup-line2.jpg',
+            '/images/projects/robocup-line3.jpg',
+        ],
+        tags: ['navigation', 'simulation', 'testing'],
+        overview:
+            'A replaceable matrix-only case study with a longer modal overview and no additional story section.',
+        metrics: ['3 images', '2 × 2 card'],
+    },
+    {
+        id: 'placeholder-fabrication-sprint',
+        title: 'Fabrication Sprint',
+        year: 2022,
+        size: 2,
+        blurb:
+            'Temporary fabrication project for validating a medium card with one image and several hashtags.',
+        images: ['/images/projects/heat-pump.png'],
+        tags: ['fabrication', 'cad', 'prototype'],
+    },
+{
+        id: 'placeholder-autonomy-testbed',
+        title: 'Autonomy Testbed',
+        year: 2024,
+        size: 2,
+        blurb:
+            'Temporary multi-image project that completes the medium-card packing and exercises optional modal content.',
+        images: [
+            '/images/projects/thailand.jpg',
+            '/images/projects/robocup-line2.jpg',
+        ],
+        tags: ['autonomy', 'prototype', 'testing'],
+        overview:
+            'A replaceable 2 × 2 matrix entry with image cycling, tags, and a concise project overview.',
+    },
+    {
+        id: 'placeholder-field-notes',
+        title: 'Field Robotics Notes',
+        year: 2024,
+        size: 1,
+        blurb: 'Temporary project entry for validating the smallest square-card state.',
+        images: ['/images/projects/robocup-line3.jpg'],
+        tags: ['field-test', 'robotics'],
+    },
+    {
+        id: 'placeholder-sensor-bench',
+        title: 'Sensor Fusion Bench',
+        year: 2024,
+        size: 1,
+        blurb: 'Temporary single-image project used to test compact metadata and minimal modal content.',
+        images: ['/images/projects/robocup-line2.jpg'],
+        tags: ['sensors'],
+    },
+    {
+        id: 'placeholder-control-study',
+        title: 'Control Loop Study',
+        year: 2023,
+        size: 1,
+        blurb: 'Temporary project entry for dense matrix packing.',
+        images: ['/images/projects/robocup-line.jpg'],
+        tags: ['control'],
+    },
+    {
+        id: 'placeholder-mapping-pass',
+        title: 'Mapping Pass',
+        year: 2022,
+        size: 1,
+        blurb: 'Temporary compact project with one image and no hashtags.',
+        images: ['/images/projects/sydney.jpg'],
+    },
+    {
+        id: 'placeholder-embedded-diagnostics',
+        title: 'Embedded Diagnostics',
+        year: 2021,
+        size: 1,
+        blurb: 'Temporary compact project for validating a one-tag state.',
+        images: ['/images/projects/thailand.jpg'],
+        tags: ['embedded'],
+    },
+    {
+        id: 'placeholder-mechanical-rig',
+        title: 'Mechanical Test Rig',
+        year: 2021,
+        size: 1,
+        blurb: 'Temporary single-image project with optional outcome content.',
+        images: ['/images/projects/heat-pump.png'],
+        tags: ['mechanical', 'testing'],
+        outcome:
+            'The reusable modal renders this outcome section while omitting challenge, story, media, and links.',
+    },
+    {
+        id: 'placeholder-prototype-log',
+        title: 'Prototype Log 01',
+        year: 2020,
+        size: 1,
+        blurb: 'Temporary minimal project entry for filling dense-grid gaps.',
+        images: ['/images/projects/robocup-line3.jpg'],
+        tags: ['prototype'],
+    },
+{
+        id: 'placeholder-vision-pipeline',
+        title: 'Vision Pipeline',
+        year: 2020,
+        size: 1,
+        blurb: 'Temporary compact project for validating dense image-led packing.',
+        images: ['/images/projects/sydney.jpg'],
+        tags: ['vision'],
+    },
+{
+        id: 'placeholder-pcb-revision',
+        title: 'PCB Revision B',
+        year: 2020,
+        size: 1,
+        blurb: 'Temporary compact hardware project with a single image.',
+        images: ['/images/projects/thailand.jpg'],
+        tags: ['pcb'],
+    },
+{
+        id: 'placeholder-telemetry-pass',
+        title: 'Telemetry Pass',
+        year: 2019,
+        size: 1,
+        blurb: 'Temporary minimal entry that completes the responsive matrix composition.',
+        images: ['/images/projects/robocup-line2.jpg'],
+        tags: ['telemetry'],
+    }
 ];
