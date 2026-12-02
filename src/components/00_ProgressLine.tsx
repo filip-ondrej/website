@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useState, useRef, useCallback, Fragment } from 'react';
 import { generateDynamicPath } from '@/lib/00_generateDynamicPath';
 import { linePathConfig } from '@/data/00_linePathConfig';
+import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
 
 // useLayoutEffect on the client (re-sync the imperative strokes BEFORE paint, so
 // a rebuild re-render never flashes hidden/stale strokes); useEffect during SSR
@@ -29,11 +30,15 @@ const WHEEL_SPEED = 0.8;
 // instead of applying the step instantly, we glide the page toward the target
 // with this exponential time-constant. Higher = softer/floatier. The page and
 // the line tip stay locked together while gliding (the tip derives from the
-// live position), so this can NEVER reintroduce line-lag. Trackpads are
-// detected (fractional / small deltas) and keep their native instant feel.
+// live position). Small/fractional input uses a shorter interpolation below.
 const WHEEL_SMOOTH_TAU_MS = 110;
+// Wheel events need not arrive at the display cadence. Applying trackpad-like
+// deltas in the handler held every other frame on a 120Hz display with 60Hz
+// input, even when rAF was steady. Keep a short, time-based glide so those
+// deltas accumulate without making document movement depend on event timing.
+const TRACKPAD_SMOOTH_TAU_MS = 32;
 // A delta that is fractional or smaller than this marks the device as a
-// trackpad for TRACKPAD_LATCH_MS — smoothing stays off while it's latched.
+// trackpad for TRACKPAD_LATCH_MS — retain the shorter glide while latched.
 const TRACKPAD_DELTA_MAX = 80;
 const TRACKPAD_LATCH_MS = 300;
 
@@ -570,13 +575,13 @@ export function ProgressLine() {
 
     const bubblesRef = useRef<Bubble[]>([]);
 
-    // canonical scroll used by wheel handler (with bubble slowdown)
+    // Fractional integration position; retain subpixel remainder even when the
+    // browser quantizes the applied document position to a device pixel.
     const pageScrollRef = useRef(0);
-    // where the page WANTS to be — ahead of pageScrollRef only while a stepped
-    // mouse wheel is gliding (trackpads apply instantly, keeping both equal)
+    // where the page WANTS to be, after the existing bubble slowdown mapping
     const targetScrollRef = useRef(0);
     // last time we saw a trackpad-like delta (fractional / small) — while
-    // latched, wheel steps apply instantly with no glide
+    // latched, wheel steps use the shorter glide
     const trackpadTsRef = useRef(0);
     // true while the drawn tip is catching up to an EXTERNAL scroll jump
     // (scrollbar drag / keyboard) — armed by handleScroll, cleared on arrival
@@ -590,7 +595,7 @@ export function ProgressLine() {
     const externalVelRef = useRef(0);
     const externalYRef = useRef<number | null>(null);
     const dragFeelRef = useRef<DragFeel>('adaptive');
-    // The exact value of OUR last window.scrollTo — handleScroll uses it to
+    // The browser-applied value of OUR last scrollTo — handleScroll uses it to
     // recognize our own scroll echoes precisely. (A position-diff tolerance
     // was used before, but it QUANTIZED slow scrollbar drags to ~3px steps.)
     const selfScrollYRef = useRef<number | null>(null);
@@ -625,24 +630,26 @@ export function ProgressLine() {
     }, []);
 
     useEffect(() => {
-        const t = setTimeout(rebuildAll, 100);
+        const t = setTimeout(requestAnchorMeasurements, 100);
+        // The registry measures all owners and publishes at most once per frame.
+        // Rebuild in that callback, retaining the same-paint layout-effect draw.
         window.addEventListener('anchors-updated', rebuildAll);
-        window.addEventListener('resize', rebuildAll);
+        window.addEventListener('resize', requestAnchorMeasurements);
         return () => {
             clearTimeout(t);
             window.removeEventListener('anchors-updated', rebuildAll);
-            window.removeEventListener('resize', rebuildAll);
+            window.removeEventListener('resize', requestAnchorMeasurements);
         };
     }, [rebuildAll]);
 
     // ---- RE-MEASURE ON ANY LAYOUT SETTLE (not just window resize) ----
-    // Each LineAnchor captures its Y on mount / +50ms / resize only, so any layout
+    // The registry captures Y on mount / +50ms / resize, so any later layout
     // shift after that — web-font swap, images decoding, the fluid timeline height
     // settling, the loader dismissing — moves content while the spine keeps the
     // stale positions, leaving it misaligned (running long, cutting through the next
     // title) until the user happens to resize. We watch the document height and, on a
-    // real change, nudge the same 'resize' path every anchor + this component already
-    // listen to, so the spine self-heals the moment the page settles.
+    // real change, nudge the existing resize consumers and the batched registry,
+    // so the spine self-heals the moment the page settles.
     useEffect(() => {
         if (typeof window === 'undefined') return;
 
@@ -819,12 +826,12 @@ export function ProgressLine() {
         }
     }, []);
 
-    // ---- SCROLL + RAF LOOP (bubble slowdown + stepped-mouse glide) ----
-    // Trackpad deltas apply instantly (native feel preserved). Stepped-mouse
-    // notches accumulate into targetScrollRef and the rAF glides the page there;
-    // the tip always derives from the LIVE position, so page + line move as one.
+    // ---- SCROLL + RAF LOOP (bubble slowdown + input interpolation) ----
+    // All controlled input accumulates into the fractional target. Only rAF
+    // writes document scrolling, then draws from the browser-applied position.
     useEffect(() => {
         let rafId: number;
+        let scrollTau = WHEEL_SMOOTH_TAU_MS;
 
         // module-scope tip mapping (shared with computeBubbles' auto-budget)
         const computeViewportPos = (pageY: number) =>
@@ -864,14 +871,16 @@ export function ProgressLine() {
 
             // Device detection. Trackpads stream fractional / small deltas at
             // high rate; notched mice fire integer ~100/120px quanta. Anything
-            // trackpad-like latches "instant mode" for a moment so a stray
-            // integer delta mid-gesture can't make a trackpad feel floaty.
+            // trackpad-like latches the short glide for a moment so a stray
+            // integer delta mid-gesture can't select the longer mouse glide.
             const now = performance.now();
             const trackpadLike =
                 e.deltaMode === 0 &&
                 (!Number.isInteger(e.deltaY) || Math.abs(rawDelta) < TRACKPAD_DELTA_MAX);
             if (trackpadLike) trackpadTsRef.current = now;
             const glide = !trackpadLike && now - trackpadTsRef.current > TRACKPAD_LATCH_MS;
+            scrollTau = glide ? WHEEL_SMOOTH_TAU_MS : TRACKPAD_SMOOTH_TAU_MS;
+            tipCatchupRef.current = false;
 
             // Advance the target through the bubble field PIECEWISE: the slow
             // factor is re-sampled every few px of travel, so one big delta can
@@ -890,14 +899,6 @@ export function ProgressLine() {
                 if (page === 0 || page === maxScroll) break;
             }
             targetScrollRef.current = page;
-
-            // Trackpad: apply instantly — its native inertia IS the smoothing.
-            // Stepped mouse: leave the move to the rAF glide below.
-            if (!glide) {
-                pageScrollRef.current = page;
-                selfScrollYRef.current = page;
-                window.scrollTo(0, page);
-            }
         };
 
         const handleScroll = () => {
@@ -907,13 +908,14 @@ export function ProgressLine() {
             // one native step slips through) — snap straight back instead.
             if (document.documentElement.hasAttribute('data-rail-hijack')) {
                 if (Math.abs((window.scrollY || 0) - pageScrollRef.current) >= 1) {
-                    selfScrollYRef.current = pageScrollRef.current;
                     window.scrollTo(0, pageScrollRef.current);
+                    selfScrollYRef.current = window.scrollY;
                 }
                 return;
             }
-            // Our own scrollTo echoes back within browser sub-px quantization of
-            // the exact value we set — skip those. EVERYTHING else (scrollbar
+            // Compare against the applied value, not a +/-1px tolerance around
+            // the requested fraction: even a small external move must be adopted.
+            // Our own scrollTo echoes are skipped. Everything else (scrollbar
             // drag, keyboard, a native wheel step that slipped through) adopts
             // immediately and EXACTLY — no tolerance against the canonical ref,
             // which used to quantize slow scrollbar drags into visible ~3px
@@ -921,7 +923,7 @@ export function ProgressLine() {
             // tipCatchupRef) instead of teleporting with the jump.
             const current = window.scrollY || window.pageYOffset || 0;
             const self = selfScrollYRef.current;
-            if (self !== null && Math.abs(current - self) <= 1) return;
+            if (self !== null && current === self) return;
 
             pageScrollRef.current = current;
             targetScrollRef.current = current;
@@ -966,18 +968,21 @@ export function ProgressLine() {
             const maxScroll =
                 document.documentElement.scrollHeight - window.innerHeight;
             targetScrollRef.current = clamp(top, 0, Math.max(0, maxScroll));
+            scrollTau = WHEEL_SMOOTH_TAU_MS;
+            tipCatchupRef.current = false;
         };
 
         let lastDrawnTip = -1;
         let lastRafTs = -1;
+        let lastPublishedScroll = -1;
+        const scrollFrameEvent = new Event('spine-scroll-frame');
         const reduceMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
         const raf = (ts: number) => {
             const dt = lastRafTs < 0 ? 16.7 : Math.min(ts - lastRafTs, 100);
             lastRafTs = ts;
 
-            // ---- glide toward the wheel target (stepped mice only — trackpads
-            // keep page === target by applying instantly in the handler) ----
+            // ---- glide toward the accumulated input/navigation target ----
             if (
                 document.documentElement.hasAttribute('data-scroll-locked') ||
                 document.documentElement.hasAttribute('data-rail-hijack')
@@ -987,23 +992,28 @@ export function ProgressLine() {
                 targetScrollRef.current = pageScrollRef.current;
             } else {
                 const diff = targetScrollRef.current - pageScrollRef.current;
-                if (Math.abs(diff) > 0.05) {
+                if (diff !== 0) {
                     // exponential approach, time-based so the feel is framerate-
                     // independent; reduced-motion users get the instant step
                     const alpha = reduceMotionMq.matches
                         ? 1
-                        : 1 - Math.exp(-dt / WHEEL_SMOOTH_TAU_MS);
+                        : 1 - Math.exp(-dt / scrollTau);
                     let next = pageScrollRef.current + diff * alpha;
-                    if (Math.abs(targetScrollRef.current - next) < 0.5) {
+                    // A half-pixel finish would bypass the short interpolation
+                    // on small deltas. Retain their fractional tail instead.
+                    const finishEpsilon = scrollTau === TRACKPAD_SMOOTH_TAU_MS ? 0.001 : 0.5;
+                    if (Math.abs(targetScrollRef.current - next) < finishEpsilon) {
                         next = targetScrollRef.current;
                     }
                     pageScrollRef.current = next;
-                    selfScrollYRef.current = next;
                     window.scrollTo(0, next);
+                    selfScrollYRef.current = window.scrollY;
                 }
             }
 
-            const pageY = pageScrollRef.current;
+            // Integration retains its fraction; drawing/notifications use the
+            // actual document position so browser rounding cannot separate them.
+            const pageY = window.scrollY || 0;
             const vh = window.innerHeight;
 
             const vpPosNow = computeViewportPos(pageY);
@@ -1067,6 +1077,13 @@ export function ProgressLine() {
                 drawFrame();
             }
 
+            // PromoVideo consumes the final live scroll before this paint.
+            // Independent rAF callbacks can precede this controller after a
+            // geometry rebuild; notification avoids a one-frame resize lag.
+            if (pageY !== lastPublishedScroll) {
+                lastPublishedScroll = pageY;
+                window.dispatchEvent(scrollFrameEvent);
+            }
             rafId = requestAnimationFrame(raf);
         };
 

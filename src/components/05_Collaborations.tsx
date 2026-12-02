@@ -1,11 +1,12 @@
 'use client';
 
 import Image from 'next/image';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { collaborators, type Collaborator } from '@/data/collaborators';
 import CollaborationModal from '@/components/CollaborationModal';
 import { loadCollaboration } from '@/lib/loadCollaboration';
 import type { CollaborationData } from '@/components/CollaborationModal';
+import { observeAnimationActivity } from '@/lib/observeAnimationActivity';
 
 /********************************************************************
  * --------------------- COLLABORATION BRANDS --------------------- *
@@ -15,6 +16,8 @@ export default function Collaborations() {
     const railRef = useRef<HTMLDivElement | null>(null);
     const rowRef = useRef<HTMLUListElement | null>(null);
     const [cloneCount, setCloneCount] = useState(5);
+    const drawRowsRef = useRef<() => void>(() => {});
+    useLayoutEffect(() => { drawRowsRef.current(); }, [cloneCount]);
 
     // Modal state
     const [selectedCollab, setSelectedCollab] = useState<Collaborator | null>(null);
@@ -54,6 +57,8 @@ export default function Collaborations() {
         let paused = false;
         let armed = false;
         let armTimer: number | null = null;
+        let visible = false;
+        let reduced = false;
 
         const DRIFT = 40;
         const WHEEL_GAIN = 1.2;
@@ -69,6 +74,7 @@ export default function Collaborations() {
             rail.style.height = `${row.getBoundingClientRect().height}px`;
             const vw = rail.clientWidth;
             setCloneCount(Math.max(3, Math.ceil(vw / (W || 1)) + 2));
+            draw();
         };
 
         const ro = new ResizeObserver(compute);
@@ -77,6 +83,7 @@ export default function Collaborations() {
         const wrap = (px: number) => (!W ? px : ((px % W) + W) % W);
 
         const tick = (now: number) => {
+            raf = null;
             const dt = Math.max(0.001, (now - last) / 1000);
             last = now;
 
@@ -87,6 +94,13 @@ export default function Collaborations() {
             velocity *= dampingPerSecond;
             if (Math.abs(velocity) < MIN_VEL) velocity = 0;
 
+            draw();
+            if (visible && !reduced && (!paused || velocity !== 0)) {
+                raf = requestAnimationFrame(tick);
+            }
+        };
+
+        const draw = () => {
             if (W > 0) {
                 const rows = rail.querySelectorAll<HTMLElement>('.brands-row');
                 const total = rows.length;
@@ -96,7 +110,17 @@ export default function Collaborations() {
                     rows[i].style.transform = `translate3d(${baseX - o}px,0,0)`;
                 }
             }
-            raf = requestAnimationFrame(tick);
+        };
+
+        const schedule = () => {
+            const active = visible && !reduced && (!paused || velocity !== 0);
+            if (active && raf === null) {
+                last = performance.now();
+                raf = requestAnimationFrame(tick);
+            } else if (!active && raf !== null) {
+                cancelAnimationFrame(raf);
+                raf = null;
+            }
         };
 
         const onWheel = (e: WheelEvent) => {
@@ -109,12 +133,20 @@ export default function Collaborations() {
             e.stopPropagation();
             const raw = e.deltaY !== 0 ? e.deltaY : e.deltaX;
             const clamped = Math.max(-120, Math.min(120, raw));
+            if (reduced) {
+                // Direct user input remains usable without decorative inertia.
+                offset += clamped * WHEEL_GAIN;
+                draw();
+                return;
+            }
             velocity += clamped * WHEEL_GAIN;
             velocity = Math.max(-MAX_VEL, Math.min(MAX_VEL, velocity));
+            schedule();
         };
 
         const onEnter = () => {
             paused = true;
+            schedule();
             armTimer = window.setTimeout(() => {
                 armed = true;
                 // Hard lock: Chrome delivers NON-cancelable wheel events during
@@ -134,15 +166,24 @@ export default function Collaborations() {
             }
             armed = false;
             document.documentElement.removeAttribute('data-rail-hijack');
+            schedule();
         };
 
-        const onFocusIn = () => { paused = true; };
+        const onFocusIn = () => { paused = true; schedule(); };
         const onFocusOut = (ev: FocusEvent) => {
             if (!rail.contains(ev.relatedTarget as Node)) paused = false;
+            schedule();
         };
 
+        drawRowsRef.current = draw;
         compute();
-        raf = requestAnimationFrame(tick);
+        const stopActivity = observeAnimationActivity(rail, (active, reduce) => {
+            visible = active;
+            reduced = reduce;
+            if (!active) onLeave();
+            if (reduce || !active) velocity = 0;
+            schedule();
+        });
 
         rail.addEventListener('wheel', onWheel, { passive: false });
         rail.addEventListener('mouseenter', onEnter);
@@ -152,6 +193,7 @@ export default function Collaborations() {
         window.addEventListener('resize', compute);
 
         return () => {
+            stopActivity();
             if (raf) cancelAnimationFrame(raf);
             if (armTimer) clearTimeout(armTimer);
             document.documentElement.removeAttribute('data-rail-hijack');
@@ -622,6 +664,11 @@ function BrandTile({ c, onClick }: BrandTileProps) {
  * -------------------- TAPE with flicker code -------------------- *
  ********************************************************************/
 
+// A stable component type: digit updates must not remount static decorations.
+const Slashes = React.memo(function Slashes() {
+    return <span className="tape-chunk" aria-hidden="true">{'/////////////////////////'}</span>;
+});
+
 function Tape({
                   label,
                   code = 'NRG1-SNP-TT',
@@ -634,6 +681,8 @@ function Tape({
     const railRef = useRef<HTMLDivElement | null>(null);
     const rowRef = useRef<HTMLDivElement | null>(null);
     const [cloneCount, setCloneCount] = useState(5);
+    const drawRowsRef = useRef<() => void>(() => {});
+    useLayoutEffect(() => { drawRowsRef.current(); }, [cloneCount]);
 
     const codeUp = code.toUpperCase();
     const len = codeUp.length;
@@ -642,12 +691,14 @@ function Tape({
 
     // flicker effect for code
     useEffect(() => {
-        const prefersReduced =
-            window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-        if (prefersReduced) return;
+        const rail = railRef.current;
+        if (!rail) return;
 
         let flickerId: number | null = null;
         let settleId: number | null = null;
+        let active = false;
+        let phase: 'wait' | 'flicker' = 'wait';
+        let deadline = 0;
 
         const randInt = (min: number, max: number) =>
             Math.floor(Math.random() * (max - min + 1)) + min;
@@ -660,35 +711,60 @@ function Tape({
             FLICKER_MAX_S = 1.5;
         const FLICKER_INTERVAL_MS = 10;
 
-        const startCycle = () => {
-            setMode('digit');
-            const doFlick = () => {
-                let s = '';
-                for (let i = 0; i < len; i++) s += rand01();
-                setCurrent(s);
-            };
-            doFlick();
-            flickerId = window.setInterval(doFlick, FLICKER_INTERVAL_MS);
-
-            settleId = window.setTimeout(() => {
-                if (flickerId) clearInterval(flickerId);
+        let remaining = randMs(WAIT_MIN_S, WAIT_MAX_S);
+        const doFlick = () => {
+            let s = '';
+            for (let i = 0; i < len; i++) s += rand01();
+            setCurrent(s);
+        };
+        const resume = () => {
+            if (phase === 'flicker') {
+                flickerId = window.setInterval(doFlick, FLICKER_INTERVAL_MS);
+            }
+            deadline = performance.now() + remaining;
+            settleId = window.setTimeout(advance, remaining);
+        };
+        const advance = () => {
+            settleId = null;
+            if (flickerId !== null) clearInterval(flickerId);
+            flickerId = null;
+            if (phase === 'wait') {
+                phase = 'flicker';
+                setMode('digit');
+                doFlick();
+                remaining = randMs(FLICKER_MIN_S, FLICKER_MAX_S);
+            } else {
+                phase = 'wait';
                 setCurrent(codeUp);
                 setMode('word');
-                settleId = window.setTimeout(
-                    startCycle,
-                    randMs(WAIT_MIN_S, WAIT_MAX_S)
-                );
-            }, randMs(FLICKER_MIN_S, FLICKER_MAX_S));
+                remaining = randMs(WAIT_MIN_S, WAIT_MAX_S);
+            }
+            resume();
         };
-
-        settleId = window.setTimeout(
-            startCycle,
-            randMs(WAIT_MIN_S, WAIT_MAX_S)
-        );
+        const pause = () => {
+            if (settleId !== null) {
+                remaining = Math.max(0, deadline - performance.now());
+                clearTimeout(settleId);
+            }
+            if (flickerId !== null) clearInterval(flickerId);
+            settleId = flickerId = null;
+        };
+        const stopActivity = observeAnimationActivity(rail, (visible, reduced) => {
+            const next = visible && !reduced;
+            if (active && !next) pause();
+            if (reduced && phase === 'flicker') {
+                phase = 'wait';
+                remaining = randMs(WAIT_MIN_S, WAIT_MAX_S);
+                setCurrent(codeUp);
+                setMode('word');
+            }
+            if (!active && next) resume();
+            active = next;
+        });
 
         return () => {
-            if (flickerId) clearInterval(flickerId);
-            if (settleId) clearTimeout(settleId);
+            stopActivity();
+            pause();
         };
     }, [codeUp, len]);
 
@@ -698,14 +774,13 @@ function Tape({
         const row = rowRef.current;
         if (!rail || !row) return;
 
-        const prefersReduced =
-            window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-
         let W = 0;
         let offset = 0;
         let raf: number | null = null;
         let last = performance.now();
         let paused = false;
+        let visible = false;
+        let reduced = false;
 
         const DRIFT = 15;
         const dir = reverse ? -1 : 1;
@@ -716,6 +791,7 @@ function Tape({
             rail.style.height = `${h}px`;
             const vw = rail.clientWidth;
             setCloneCount(Math.max(3, Math.ceil(vw / (W || 1)) + 2));
+            draw();
         };
 
         const ro = new ResizeObserver(() => compute());
@@ -724,13 +800,16 @@ function Tape({
         const wrap = (px: number) => (!W ? px : ((px % W) + W) % W);
 
         const tick = (now: number) => {
+            raf = null;
             const dt = Math.max(0.001, (now - last) / 1000);
             last = now;
 
-            if (!prefersReduced && !paused) {
-                offset += dir * DRIFT * dt;
-            }
+            offset += dir * DRIFT * dt;
+            draw();
+            raf = requestAnimationFrame(tick);
+        };
 
+        const draw = () => {
             if (W > 0) {
                 const rows = rail.querySelectorAll<HTMLElement>('.tape-row');
                 const total = rows.length;
@@ -740,24 +819,42 @@ function Tape({
                     rows[i].style.transform = `translate3d(${baseX - o}px,0,0)`;
                 }
             }
-            raf = requestAnimationFrame(tick);
+        };
+
+        const schedule = () => {
+            const active = visible && !reduced && !paused;
+            if (active && raf === null) {
+                last = performance.now();
+                raf = requestAnimationFrame(tick);
+            } else if (!active && raf !== null) {
+                cancelAnimationFrame(raf);
+                raf = null;
+            }
         };
 
         const onEnter = () => {
             paused = true;
+            schedule();
         };
         const onLeave = () => {
             paused = false;
+            schedule();
         };
 
+        drawRowsRef.current = draw;
         compute();
-        raf = requestAnimationFrame(tick);
+        const stopActivity = observeAnimationActivity(rail, (active, reduce) => {
+            visible = active;
+            reduced = reduce;
+            schedule();
+        });
 
         rail.addEventListener('mouseenter', onEnter);
         rail.addEventListener('mouseleave', onLeave);
         window.addEventListener('resize', compute);
 
         return () => {
+            stopActivity();
             if (raf) cancelAnimationFrame(raf);
             ro.disconnect();
             rail.removeEventListener('mouseenter', onEnter);
@@ -765,12 +862,6 @@ function Tape({
             window.removeEventListener('resize', compute);
         };
     }, [reverse]);
-
-    const Slashes = () => (
-        <span className="tape-chunk" aria-hidden="true">
-            {'/////////////////////////'}
-        </span>
-    );
 
     const Block = (i: number) => (
         <div className="tape-block" key={i}>

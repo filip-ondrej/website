@@ -62,30 +62,3 @@ export async function loadAchievement(id: string): Promise<AchievementData> {
         };
     }
 }
-
-/**
- * Preload achievement data (optional - for performance)
- * Can be used in page components to prefetch data
- */
-export async function preloadAchievement(id: string): Promise<void> {
-    try {
-        await loadAchievement(id);
-    } catch (error) {
-        console.error('Error preloading achievement:', error);
-    }
-}
-
-/**
- * Get list of all available achievement IDs
- * Useful for generating static pages or navigation
- */
-export async function getAllAchievementIds(): Promise<string[]> {
-    // This would require a manifest file or API endpoint
-    // For now, return known IDs manually
-    // In production, you'd generate this list dynamically
-    return [
-        '2019-06-sydney',
-        '2023-07-saint-gorazd',
-        // Add more as you create them
-    ];
-}

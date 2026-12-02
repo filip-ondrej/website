@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { registerLineAnchor } from '@/lib/lineAnchorRegistry';
 
 interface LineAnchorProps {
     id: string;
@@ -19,7 +20,7 @@ export function LineAnchor({
 
     useEffect(() => {
         const updatePosition = () => {
-            if (!ref.current) return;
+            if (!ref.current) return null;
 
             const rect = ref.current.getBoundingClientRect();
             const scrollY = window.scrollY;
@@ -66,26 +67,10 @@ export function LineAnchor({
             const roundedX = Math.round(x);
             const roundedY = Math.round(y);
 
-            // Store in global registry
-            if (typeof window !== 'undefined') {
-                window.lineAnchors = window.lineAnchors || {};
-                window.lineAnchors[id] = { x: roundedX, y: roundedY };
-
-                // Trigger path recalculation
-                window.dispatchEvent(new CustomEvent('anchors-updated'));
-            }
+            return { x: roundedX, y: roundedY };
         };
 
-        // Initial position + updates
-        const timer = setTimeout(updatePosition, 50);
-        updatePosition();
-
-        window.addEventListener('resize', updatePosition);
-
-        return () => {
-            clearTimeout(timer);
-            window.removeEventListener('resize', updatePosition);
-        };
+        return registerLineAnchor(id, updatePosition);
     }, [id, position, offsetX, offsetY]);
 
     return (

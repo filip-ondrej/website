@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { LineAnchor } from '@/components/00_LineAnchor';
+import { observeAnimationActivity } from '@/lib/observeAnimationActivity';
 import {
     BOARD_COPPER_PATH,
     BOARD_WIDTH,
@@ -67,6 +68,8 @@ export default function CircuitBoard({
 
         let rafId = 0;
         let lastDrawn = Number.NaN;
+        let visible = false;
+        let reduced = reduceMotion.matches;
 
         const write = (progress: number) => {
             const intercept = String(interceptFor(progress));
@@ -99,8 +102,8 @@ export default function CircuitBoard({
             return clamp01((tipY - top) / span);
         };
 
-        const loop = () => {
-            if (reduceMotion.matches) {
+        const draw = () => {
+            if (reduced) {
                 if (lastDrawn !== 1) {
                     lastDrawn = 1;
                     write(1);
@@ -112,16 +115,30 @@ export default function CircuitBoard({
                     write(progress);
                 }
             }
+        };
+
+        const loop = () => {
+            draw();
             rafId = requestAnimationFrame(loop);
         };
 
         measure();
         write(reduceMotion.matches ? 1 : measureProgress());
-        rafId = requestAnimationFrame(loop);
+        const stopActivity = observeAnimationActivity(section, (active, reduce) => {
+            visible = active;
+            reduced = reduce;
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+            // Catch up on entry before paint; resume at the current tip, never
+            // integrate elapsed offscreen time or change the reveal law.
+            if (visible || reduced) draw();
+            if (visible && !reduced) rafId = requestAnimationFrame(loop);
+        });
 
         const resync = () => {
             measure();
             lastDrawn = Number.NaN;
+            if (visible || reduced) draw();
         };
 
         // The board sits below other sections, so anything that reflows the page
@@ -132,14 +149,13 @@ export default function CircuitBoard({
 
         window.addEventListener('resize', resync);
         window.addEventListener('anchors-updated', resync);
-        reduceMotion.addEventListener?.('change', resync);
 
         return () => {
             cancelAnimationFrame(rafId);
+            stopActivity();
             observer?.disconnect();
             window.removeEventListener('resize', resync);
             window.removeEventListener('anchors-updated', resync);
-            reduceMotion.removeEventListener?.('change', resync);
         };
     }, [revealSpan]);
 

@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { LineAnchor } from '@/components/00_LineAnchor';
 import { useScrollLock } from '@/lib/useScrollLock';
+import { observeAnimationActivity } from '@/lib/observeAnimationActivity';
 
 type ScrollVideoProps = {
     backgroundVideoUrl?: string;
@@ -16,7 +17,7 @@ export default function ScrollVideo({
                                         className,
                                     }: ScrollVideoProps) {
     const sectionRef = React.useRef<HTMLElement | null>(null);
-    const [progress, setProgress] = React.useState(0);
+    const videoRef = React.useRef<HTMLDivElement | null>(null);
     const [isHovering, setIsHovering] = React.useState(false);
     const [isFullscreen, setIsFullscreen] = React.useState(false);
 
@@ -60,53 +61,73 @@ export default function ScrollVideo({
     const fullscreenVideoId = getVimeoId(fullscreenVideoUrl);
 
     React.useEffect(() => {
-        // Motion-sensitive users: the grow/rise/fade is JS-driven (inline
-        // transforms), so a CSS media query can't disable it. Honour the
-        // preference here by pinning progress to its final state — the video
-        // shows full-size, centered and fully visible, with no scroll animation.
-        const reduceMotion =
-            window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-        if (reduceMotion) {
-            setProgress(1);
-            return;
-        }
-
+        const section = sectionRef.current;
+        const video = videoRef.current;
+        if (!section || !video) return;
         let raf = 0;
+        let active = false;
+        let reduced = false;
+        let geometryDirty = true;
+        let sectionTop = 0;
+        let lastProgress = -1;
 
-        const calc = () => {
-            const section = sectionRef.current;
-            if (!section) return;
-
-            const rect = section.getBoundingClientRect();
-            const vh = window.innerHeight;
-
-            // Animation range: most scroll goes to main growth, quick settle
-            const startPoint = vh * 0.5;
-            const endPoint = -vh * 0.6; // Main animation completes here
-
-            let rawProgress = 0;
-            if (rect.top <= startPoint && rect.top >= endPoint) {
-                rawProgress = (startPoint - rect.top) / (startPoint - endPoint);
-            } else if (rect.top < endPoint) {
-                rawProgress = 1;
+        const draw = () => {
+            if (geometryDirty) {
+                sectionTop = section.getBoundingClientRect().top + window.scrollY;
+                geometryDirty = false;
             }
-
-            setProgress(rawProgress);
+            const progress = reduced ? 1 : Math.max(0, Math.min(1,
+                (window.scrollY + window.innerHeight * 0.5 - sectionTop) /
+                (window.innerHeight * 1.1),
+            ));
+            if (progress === lastProgress) return;
+            lastProgress = progress;
+            const eased = 1 - Math.pow(1 - progress, 3);
+            // Keep the iframe viewport fixed. Fractional compositor scaling
+            // preserves the original curve without integer iframe resizes.
+            video.style.transform = `translateY(${(1 - eased) * 12}vh) scale(${0.5 + 0.5 * eased})`;
+            video.style.opacity = String(Math.min(1, progress * 3));
         };
-
-        const onScroll = () => {
+        const refresh = () => {
+            raf = 0;
+            if (active) draw();
+        };
+        const invalidateGeometry = () => {
+            geometryDirty = true;
+            if (active && !raf) raf = requestAnimationFrame(refresh);
+        };
+        // Read live scroll in pre-paint, rather than a scroll-event snapshot
+        // followed by a deferred React commit. No scroll-dependent subtree
+        // reconciliation, per-frame layout sizing or icon/filter repainting.
+        // The controller notification runs AFTER its scrollTo/drawing, even
+        // when anchor rebuilds change the order of independent rAF callbacks.
+        const stopActivity = observeAnimationActivity(section, (visible, reduce) => {
+            active = visible;
+            reduced = reduce;
             cancelAnimationFrame(raf);
-            raf = requestAnimationFrame(calc);
-        };
-
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onScroll);
-        calc();
+            raf = 0;
+            window.removeEventListener('scroll', draw);
+            window.removeEventListener('spine-scroll-frame', draw);
+            geometryDirty = true;
+            draw();
+            if (active && !reduced) {
+                window.addEventListener('scroll', draw, { passive: true });
+                window.addEventListener('spine-scroll-frame', draw);
+            }
+        });
+        const resize = new ResizeObserver(invalidateGeometry);
+        resize.observe(section);
+        window.addEventListener('resize', invalidateGeometry);
+        window.addEventListener('anchors-updated', invalidateGeometry);
 
         return () => {
+            stopActivity();
+            resize.disconnect();
             cancelAnimationFrame(raf);
-            window.removeEventListener('scroll', onScroll);
-            window.removeEventListener('resize', onScroll);
+            window.removeEventListener('scroll', draw);
+            window.removeEventListener('spine-scroll-frame', draw);
+            window.removeEventListener('resize', invalidateGeometry);
+            window.removeEventListener('anchors-updated', invalidateGeometry);
         };
     }, []);
 
@@ -199,19 +220,6 @@ export default function ScrollVideo({
         }
     };
 
-    // ONE smooth curve - no if/else, no phases, no transitions
-    // Just pure ease-out
-    const eased = 1 - Math.pow(1 - progress, 3);
-
-    const scale = 0.5 + 0.5 * eased;
-    // Reveal-time down-push only: the small video starts ~12vh below centre and
-    // eases up TO centre as it grows — so the full-size hold lands dead-centre,
-    // while the reveal still rises into place. Reduced from 35 so the revealing
-    // video isn't parked low (which opened the dark gap under the §2 title).
-    const REVEAL_DROP_VH = 12;
-    const translateY = (1 - eased) * REVEAL_DROP_VH;
-    const opacity = Math.min(1, progress * 3);
-
     return (
         <>
             <section
@@ -241,6 +249,7 @@ export default function ScrollVideo({
                     }}
                 >
                     <div
+                        ref={videoRef}
                         className="video-container will-change-transform"
                         role="button"
                         tabIndex={0}
@@ -262,13 +271,13 @@ export default function ScrollVideo({
                             // At 1440: 10.42vw=150px → 100vw-2*150px = calc(100vw-300px) (no-op).
                             width: 'calc(100vw - 2 * clamp(var(--gutter), 10.42vw, 9.375rem))',
                             aspectRatio: '16 / 9',
-                            transform: `translateY(${translateY}vh) scale(${scale})`,
+                            transform: 'translateY(12vh) scale(0.5)',
                             transformOrigin: 'center center',
                             borderRadius: 0,
                             overflow: 'hidden',
                             background: 'black',
                             pointerEvents: 'auto',
-                            opacity: opacity,
+                            opacity: 0,
                             cursor: 'pointer',
                             position: 'relative',
                         }}

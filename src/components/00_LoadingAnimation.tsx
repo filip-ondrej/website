@@ -29,6 +29,18 @@ function mark(name: string) {
 export default function LoadingScreen({ children }: { children: ReactNode }) {
     const [loading, setLoading] = useState(true);
     const [progress, setProgress] = useState(0);
+    const [coverVisible, setCoverVisible] = useState(true);
+
+    // The existing reveal is still 600ms, with no extra loading/scroll lock.
+    // Fade a viewport-sized background cover instead of an opacity group for
+    // the whole document. Over the same body background, page * alpha is
+    // visually equivalent to an opaque page + cover * (1 - alpha), without
+    // rebuilding a document-sized compositing surface during the first scroll.
+    useEffect(() => {
+        if (loading) return;
+        const timer = window.setTimeout(() => setCoverVisible(false), 600);
+        return () => window.clearTimeout(timer);
+    }, [loading]);
 
     // Lock scroll while the loader overlay is up (the page is mounted behind it).
     useEffect(() => {
@@ -119,19 +131,15 @@ export default function LoadingScreen({ children }: { children: ReactNode }) {
         <>
             {/* The page mounts immediately and downloads its assets BEHIND the
                 overlay, so the reveal is into an already-loaded, smooth page. */}
-            <div
-                style={{
-                    opacity: loading ? 0 : 1,
-                    transition: 'opacity 0.6s ease-out',
-                }}
-            >
+            <div>
                 {children}
             </div>
 
-            {loading && (
+            {coverVisible && (
                 /* Critical layout is INLINE so it's centered on the first paint
                    (no top-left flash before styled-jsx applies). */
                 <div
+                    aria-hidden={!loading}
                     style={{
                         position: 'fixed',
                         inset: 0,
@@ -141,9 +149,12 @@ export default function LoadingScreen({ children }: { children: ReactNode }) {
                         justifyContent: 'center',
                         background: 'var(--color-bg, #0b0b0d)',
                         zIndex: 9999,
+                        opacity: loading ? 1 : 0,
+                        transition: 'opacity 0.6s ease-out',
+                        pointerEvents: loading ? 'auto' : 'none',
                     }}
                 >
-                    <div
+                    {loading && <div
                         style={{
                             display: 'flex',
                             flexDirection: 'column',
@@ -185,7 +196,7 @@ export default function LoadingScreen({ children }: { children: ReactNode }) {
                         >
                             {Math.round(progress)}%
                         </p>
-                    </div>
+                    </div>}
 
                     {/* Decorative shimmer only — pseudo-element, can't be inline. */}
                     <style jsx>{`

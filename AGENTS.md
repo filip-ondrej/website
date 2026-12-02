@@ -1,0 +1,58 @@
+# Repository working instructions
+
+## Scope and authority
+
+Operate from the actual website root, `filipondrej-site/frontend`; verify with `git rev-parse --show-toplevel`. The JetBrains agent directory is not this repository. Preserve unrelated user changes. Current user instructions take precedence over these documents and archived handoffs.
+
+Read [README.md](README.md) for commands, [STYLE_GUIDE.md](STYLE_GUIDE.md) for identity, [CONTENT_GUIDE.md](CONTENT_GUIDE.md) for content and [ROADMAP.md](ROADMAP.md) for sequencing. `docs/archive/` preserves history/rejected approaches; its status claims and permission rules are superseded.
+
+Completed: repository/documentation cleanup and the authorized P02/P03 (offscreen decoration only)/P04/P05 scheduling and anchor-lifecycle prerequisites. Results: `.audit/2026-12-01/PREREQUISITES_RESULTS.md`. Next: establish responsive architecture before extracting shared visual components. Do not infer authorization for responsive styling, media transformations, section-order changes or a scroll-engine rewrite from the prerequisite work.
+
+LoadingAnimation's opening-scroll correction is preserved. The subsequent owner rejected PromoVideo's layout-based resizing for stepped motion; the old static geometry checks did not establish continuity. The replacement and current evidence are in `.audit/2026-12-01/PROMO_MOTION_RESULTS.md`: fixed iframe viewport, fractional transforms and explicit post-controller synchronization. Measured frame-step width error is below 0.0004 CSS px; primary p99 is 9.0/8.5ms at ~120Hz, with isolated cold 16.6–41.7ms intervals remaining. Owner physical-input acceptance is pending before responsive work; no zero-stutter or cross-device claim is justified.
+
+For future profiling, reject captures with main-renderer `SetVisible(false)` or missing critical images. Preserve actual CSS viewport/DPR, hardware renderer, input cadence and measured refresh cadence. CDP network blocking on a main-page session did not cover the Vimeo OOP frame; verify actual blocked requests before drawing a player-startup conclusion. Do not infer a GPU-driver hang from an occluded-window timeout.
+
+The subsequent focused global-scroll correction is in `.audit/2026-12-01/SCROLL_ENGINE_RESULTS.md`. Small/fractional input now uses a 32ms rAF glide; mouse/navigation retain 110ms. Preserve fractional target/integration positions while drawing and notifying from browser-applied `scrollY`, exact self-scroll echo matching and explicit controlled-input tip ownership. The 12px slowdown integration and timestep math remain unchanged. Slow-input sampled holds fell 50.25→0% at ~120Hz, but cold rendering stalls remain and the response tradeoff still needs physical-input acceptance. Native scripted wheel and later ~60Hz controls have separate limits; do not infer perfect presentation from position-update rates.
+
+## Responsive direction
+
+The baseline in `.audit/2026-12-01/` is diagnostic evidence, not design approval. Inconsistent typography, media, container and section-geometry scaling below roughly 1200px and above 2500px is a fundamental responsive architecture problem, not just mobile polish.
+
+The next phase must establish coherent scaling/reflow **before shared visual component extraction**. Preserve identity. Use 1440 × 900 CSS pixels as the composition reference; the historical requirement that every future change be a pixel-identical no-op there is superseded. Explain/review deliberate reference refinements. Cleanup itself authorizes no responsive changes.
+
+## Protected runtime dependencies
+
+- `src/app/page.tsx` owns section order; `layout.tsx` mounts the global loader, navigation, ProgressLine and footer on both routes.
+- `00_LineAnchor.tsx` registers a mounted measurement owner with `src/lib/lineAnchorRegistry.ts`; `00_linePathConfig.ts` defines segment order/IDs. The registry reads all current owners and publishes `window.lineAnchors` plus one `anchors-updated` event per animation frame. Cleanup removes only the owning registration, so homepage anchors cannot survive a client return to `/projects`; global footer owners remain live.
+- Request geometry through `requestAnchorMeasurements()`, including resize/startup work. Do not dispatch `anchors-updated` directly or restore a rebuild per anchor/native resize listener. ProgressLine rebuilds once per publication; requests during publication run next frame. Preserve the delayed mount settle and font/media/body/visual-viewport/press resize healing, including later updates whose coordinates happen to match (viewport budgets may differ).
+- `00_ProgressLine.tsx` is also the global wheel/scroll controller. Navigation dispatches `spine-navigate`; do not introduce a competing scroll engine. `progressTipY` drives title tunnels and circuit reveal.
+- `useScrollLock` sets body overflow and `data-scroll-locked`, yielding wheel ownership to overlays. The rail separately uses `data-rail-hijack`. Preserve existing behavior during cleanup.
+- TimelineTitle's seam uses the 25px graph-crossing offset plus an 8px optical correction and `reserveBelowPx={0}` in the page. Graph measurement, SVG coordinates, hit-testing and anchor geometry must agree.
+- `generateDynamicPath()` remains live: its call/state update participates in rebuilding although the normalized result is unread. Do not delete it or its caller as presumed dead code.
+- `08_CircuitBoardArt.ts` is live generated data. Preserve it and all source media; its artwork generation workflow is not documented.
+- PromoVideo keeps a fixed centered 16:9 iframe viewport and directly updates its fractional `translateY + scale` and opacity. Preserve the original grow/rise/fade, icon/shadow/hover choreography and player timing. Do not restore per-frame layout/iframe/icon sizing or scroll-progress React state: steady frame intervals and matching static positions did not prevent the rejected stepping. `spine-scroll-frame` is emitted after ProgressLine's scroll/draw work when browser-applied scroll changes; Promo consumes it before the same paint. A separate rAF can precede the engine after anchor rebuilds and reproduce the lag. Native scroll events remain covered; visibility/reduced-motion gating removes inactive listeners, and resize/anchor/section-size invalidation refreshes cached geometry. Preserve this small synchronization contract without rewriting the engine or extracting shared visual APIs.
+- LoadingAnimation keeps its reveal time and 600ms ease-out, fading a viewport-sized background cover instead of a whole-document opacity group. The progress UI disappears and scrolling unlocks at the original reveal point; the fading cover ignores pointer input and is then removed. Preserve that compositor boundary, timing, same-background blend and cleanup; do not lengthen the loader to hide startup work.
+- `observeAnimationActivity.ts` gates decorative work by intersection, document visibility and live reduced-motion preference. Tape flicker preserves remaining active-time delays offscreen; marquee phases pause without accumulating hidden elapsed time. Keep stable `Slashes` identity and same-paint clone placement. Normal visible drift remains tape 15px/s, brands 40px/s, with the original 600ms rail dwell/inertia. Reduced motion is static decoration with direct user-controlled rail movement; the scroll engine itself remains active.
+
+## Technical lessons
+
+1. Keep layout-critical height/custom properties present at first paint. Dynamic styled-jsx previously applied late, collapsing anchor-bearing sections and drawing the line through content.
+2. Font/media/layout shifts require remeasurement. Existing ResizeObserver, font-ready/load/visual-viewport hooks and press-specific resize nudges solve real failures. Total document height alone cannot detect every internal redistribution.
+3. Spine SVG height stays `100%`; pixel `scrollHeight` created a self-reinforcing height ratchet and scrolling into empty space.
+4. Preserve same-paint imperative dash drawing. Per-frame React state caused tip lag/idle reconciliation. Exact external-scroll adoption avoids drag quantization. Non-cancelable-wheel guards and stepped-wheel/trackpad paths are intentional. Headless checks cannot certify real scrollbar feel.
+5. Never add scroll-snap, body `position:fixed` locks, portal sockets or exposed caps. Fixed-body locking collapsed geometry and caused post-modal jumps. Portals dissolve over 14px; crossings alternate sides.
+6. Keep graph level 6 and rAF expansion feel. Level-5 cropping treated a padding/letterbox measurement bug as a composition problem; CSS geometry transitions flattened accepted expansion. Subtract wrap padding when measuring content width; keep `yearBounds` synchronized if animation implementation changes.
+7. Caption identities must be unique per event, not `year.month`. One MotionValue drives leader/wipe continuity; coordinated group fade prevents orphaned dots. Side leaders connect at the near side's midpoint. Preserve impact-colored glass captions.
+8. Framer SVG `x/y` can mean transforms; bare `attrX/attrY` leaked into DOM. Use supported targets or transform scaling. A plain wrapping `g` was needed for motion-path opacity. Do not sequence the wipe with an independent fixed delay.
+9. Compound styled-jsx `:global()` selectors lost intended scoping/specificity. Inspect compiled behavior before changing them. CSS `text-anchor` can override SVG attributes. ContactTitle contains literal NBSP characters.
+10. Projects-before-graph was reverted because the crossing cut the chart. Keep graph-before-projects. The rejected circuit card composition is not the current copper artwork; current-art acceptance is unresolved, not grounds for deletion/redesign.
+
+## Verification and artifacts
+
+- Verify references before removing files/exports/dependencies; App Router routes are entry points even without imports. Preserve original image inputs used by `npm run img`.
+- Run the production build after source/config/dependency cleanup. Never share `.next/` with an active dev server: use an external isolated source snapshot and existing dependencies. Save logs/results under ignored `.audit/2026-12-01/`; keep snapshots/browser caches outside the repository. `.audit/` is excluded from TypeScript/ESLint.
+- Copy static assets into isolated snapshots and verify delivery/decoding before measuring. A later temporary export lost Hero files despite a successful build; the final snapshot uses a real `public/` copy and verifies byte identity plus natural dimensions. A successful compiler exit or an image `complete` flag alone does not establish a valid visual/performance test.
+- For removal-only work, compare retained runtime/media hashes and remaining function bodies, verify route export and build. Avoid redundant unit tests or repeating the full screenshot baseline.
+- The graph-crossing harness has stale tip bands; the old matrix screenshot harness targets removed `.pm-row` nodes. Repair separately before treating them as current assertions. Existing measurements do not certify every interaction/viewport.
+- Defer shared visual abstractions until responsive contracts are established; do not freeze inconsistent scaling rules into reusable APIs.
+- For these runtime contracts, reuse `.audit/2026-12-01/prerequisites/` checks and the earlier measured evidence. Assert zero offscreen Tape commits, DOM/registry ownership after a client history round trip, one publication/rebuild per frame, subsequent late-layout/resize updates, visible motion and scroll/lock behavior. A short targeted pass is sufficient; do not regenerate the full baseline for scheduling-only changes. Headless results cannot certify physical input feel or GPU presentation.

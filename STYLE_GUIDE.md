@@ -1,158 +1,58 @@
-# filipondrej.com — Style Guide & Design Language
+# Visual identity and design decisions
 
-The definitive reference for what this site looks like, moves like, and refuses to do.
-Handoffs (`PROJECT_HANDOFF_V*.md`) track *state*; this file tracks *identity*. When a new
-element doesn't know what to be, it finds its answer here.
+This document owns identity and accepted design intent. [ROADMAP.md](ROADMAP.md) owns unfinished work; [AGENTS.md](AGENTS.md) owns technical constraints. Historical formulas below explain the implementation, not certify its responsiveness.
 
----
+## Identity and composition
 
-## 1. Identity
+Dark, calm, engineered. Evidence and numbers carry the portfolio; technical structure is visible through indices, hairlines, cages, tapes and the continuous journey line. Preserve this identity during consolidation and future responsive work.
 
-**Dark, calm, engineered.** A robotics engineer's portfolio that proves competence by
-behaving like a well-built machine: nothing jitters, nothing is decoration without a
-system behind it, every animation has a reason and an easing. The audience is YC/EF
-recruiters and investors — substance over polish, let the work speak, numbers over
-adjectives.
+**1440 × 900 CSS pixels is a composition reference, not an immutable constraint.** Future responsive work may deliberately refine it. The baseline is diagnostic evidence, not accepted design. Typography, media, containers and section geometry scale inconsistently, particularly below approximately 1200px and above 2500px. Establish coherent scaling/reflow before shared visual component extraction; neither is implemented in cleanup.
 
-**The core metaphor: the journey is one continuous line.** A single white line enters at
-the top of the page and travels — through titles, around the achievement graph, past the
-projects — to the very bottom. Sections don't float in space; they are stations the line
-visits. Everything else in the language (indices, tapes, portals, dots) is infrastructure
-around that line.
+Current order remains Hero → TitleReveal → PromoVideo → TimelineTitle/graph → ProjectTitle/projects → CollaborationTitle/rail → PressRecognitionTitle/press → circuit → ContactTitle/footer. Projects-before-graph was tried and reverted; navigation gives projects skim access. GitHub was intentionally removed from contact links. Current circuit artwork is live, with final acceptance unrecorded.
 
----
+## Line and structural language
 
-## 2. The Sacred Line (ProgressLine)
+- One continuous journey, top to bottom. Only designed portals interrupt it: 14px dissolve, no visible rounded cap, sockets or ornaments. Horizontal crossings alternate sides.
+- Imperative same-paint drawing and horizontal-run slowdown are part of the experience. Never introduce scroll-snap.
+- Gap symmetry connects crossings and titles: vertical line-to-title gap relates to horizontal title-to-spine inset.
+- Bounded rhythm: compact lead-in, content, smaller trailing space. Tall screens may show the next section; sections need not fill a viewport.
+- Indices, expanding graph years, impact dots, slash/binary tapes, typewriters, bracket/arrow glyphs, footer cages and `//` story subheadings form the signature vocabulary.
+- Only story-backed graph dots/collaboration tiles advertise interaction. Empty entries should not look clickable.
 
-- **One line, top → bottom, never cut.** Only *portals* may interrupt it: at designed
-  gaps the last 14px dissolve to transparent and the line re-emerges — the rounded cap
-  must never be visible. No sockets, no caps, no ornaments at the break.
-- The tip is **pixel-locked to scroll** in the same paint (imperative draw, no React lag).
-- On horizontal runs (crossings above titles/graph) the page **slows** to focus
-  attention — 1px of wheel input always equals 1px of drawn path.
-- Crossings **alternate left/right** down the whole page. New sections must preserve the
-  alternation.
-- **Never add scroll-snap. Never break the anchors.**
+## Color and typography
 
-## 3. Color
+| Role | Intent / current values |
+|---|---|
+| Background | Black section surfaces (`#000`, `#050505`); global `#0b0b0d` and some card/chrome treatments remain differences. Do not silently recolor in cleanup. |
+| Text | White opacity ladder: 1 / .9 / .75 / .6 / .5 / .32. |
+| Hairlines | 1px rules, generally white at .08–.15 opacity; this range is intentional. |
+| Gold | `linear-gradient(135deg,#FEF3C7 0%,#FDE047 25%,#FFD60A 50%,#F59E0B 75%,#B45309 100%)`; solid amber `#F59E0B` / `rgba(255,214,10,…)`. |
+| Impact | Graph/achievement semantic color scale from `graphData.ts`; retain impact-colored glass captions. |
 
-| Role | Value | Notes |
-|---|---|---|
-| Page black | `#050505` / `#000` | Sections are PURE black — no gray washes, no subtle white gradients on section backgrounds |
-| Text ladder | `#fff` → `rgba(255,255,255,.9 / .75 / .6 / .5 / .32)` | Hierarchy comes from opacity, not from new colors |
-| Hairlines | `rgba(255,255,255,0.1)` (≈0.08–0.15) | 1px everywhere: borders, rules, cages |
-| **Site gold** | `linear-gradient(135deg, #FEF3C7 0%, #FDE047 25%, #FFD60A 50%, #F59E0B 75%, #B45309 100%)` | Warm amber ramp, usually clipped to text. Solid-color uses: `rgba(255,214,10,…)` / `#F59E0B` |
-| Impact scale | graph legend colors (Lesson→Exceptional) | Data coloring lives only in the graph + achievement modals |
+Gold marks earned achievements, invitations and current position: `EVERY WIN.`, `READY`, collaboration/CV accents, active nav index and locked graph year. Pure web-yellow `rgb(255,215,0)` is not intended gold; an existing graph use remains future visual debt.
 
-**Gold is earned.** It marks wins, invitations, and "you are here": `EVERY WIN.`,
-`READY` in the contact title, COLLABORATE/CV accents, active nav index, locked graph
-year. Never use it as generic decoration, and **never** pure web-yellow
-`rgb(255,215,0)` — always the amber ramp.
+Rajdhani 400/600/700 is loaded, with monospace fallback. Labels are uppercase/tracked; body text uses sentence case, generally 1.6–1.75 line height. Georgia quote glyphs and requested 800/900 weights are existing exceptions to reconcile explicitly. Establish readable type roles in the responsive phase rather than retaining tiny text because the old root scale produces it.
 
-## 4. Typography
+| Element | Existing relationship at 1440px |
+|---|---|
+| Root | `clamp(.6875rem,.25rem + .833vw,1.375rem)` ≈16px; clamps at 11–22px. |
+| Hero title / subtitle | 5.6rem (~89.6px) / 1.375rem (~22px); intentionally quieter over the portrait. |
+| TitleReveal | Dramatic ~79.5 / 159 / 79.5px three-line hierarchy; intentionally differs from section titles. |
+| Five section titles | `0.785 × clamp(64px,8.4cqi,160px)` ≈95px. |
+| Content gutter | `clamp(2rem,8.5vw,6.25rem)` ≈100px. |
+| Spine inset mirror | `clamp(18px,min(6.944vw,6.25rem),160px)`. |
 
-- **One face: Rajdhani** (400/600/700), monospace fallback. Font unification pass comes
-  last; until then all new work uses Rajdhani.
-- **Labels are uppercase with wide tracking** (`letter-spacing: 0.08–0.2em`), tiny
-  (9–11px @1440). Body text is sentence case, `1.6–1.75` line-height.
-- **Type sizes in rem** — the root font scales with viewport width
-  (`clamp(0.6875rem, 0.25rem + 0.833vw, 1.375rem)` → 16px @1440, clamped 11–22px).
-  Never raw `vw` per element (staggered lock-points), **never coupled to viewport
-  height** (`vh`, `vmin`) for *page* type. Inside modals, `vmin` clamps are the law
-  instead (the modal is a square scaled by `min(90vmin, 900px)`).
-- Section header titles share one formula (~95px @1440, `scale` prop 0.785); Hero and
-  TitleReveal deliberately differ (see the size map in V3). Don't invent new title sizes.
+Mixed rem, cqi, vw, fixed-pixel, viewport-height and JS measurements do **not** form a coherent responsive system. Per-element lock points and height-coupled page type caused previous failures; these lessons do not justify freezing the current formula. Coordinate type, readable line length, media aspect/crop, container bounds, reflow and anchor-bearing geometry in the next phase.
 
-## 5. Layout Systems
+Keep purposeful breakpoints until that system is designed: nav 980px, footer columns 640px, graph controls 1100px, projects 1200/900px and the matrix's 8→3-column sequence. Matrix 1/2/3-square density and hidden compact-card details are deliberate current presentation, not proof of legibility everywhere.
 
-- **Reference viewport: 1440×900 logical.** Every responsive change must be a **no-op
-  at 1440** — the site is hand-tuned there.
-- **The gutter**: `--gutter: clamp(2rem, 8.5vw, 6.25rem)` = content edge (100px @1440).
-  Chrome (nav, footer bar) and section content align to it.
-- **Spine-x mirror**: the CSS mirror of the line's inset is
-  `clamp(18px, min(6.944vw, 6.25rem), 160px)` — used by title gaps and tunnels.
-- **Gap law**: the vertical gap from a horizontal line-run down to a title equals the
-  title's horizontal inset from the vertical spine. Symmetry is the point.
-- **Bounded Journey rhythm**: compact lead-in → content → *smaller* trailing space.
-  The next section may peek on tall screens.
-- **Modals are squares**: `min(90vmin, 900px)`, everything inside scaled with `vmin`
-  clamps, one centered ~550px story column, sticky 3-column header (context chip /
-  section dots / close). All three modals share this skeleton — don't fork it.
+## Motion, dialogs and interaction contracts
 
-## 6. Signature Elements (what makes it *this* site)
+- Calm ease-out: `cubic-bezier(.16,1,.3,1)`, generally .3–.6s. Graph caption duration is length-driven; do not normalize blindly. Reveals commonly use opacity plus 40px rise. No perpetual bouncing.
+- Scroll drives titles, graph focus and the line. Ambient tape/gallery motion should pause appropriately and respect reduced motion. Current rail/counter/autoplay exceptions are known defects, not approved exemptions.
+- Preserve existing square dialogs (`min(90vmin,900px)`), vmin interiors, centered story column and sticky context/navigation/close header. They share intent but duplicate implementation. Defer visual extraction until responsive architecture is settled.
+- Target dialog behavior: Escape closes, arrows navigate/scroll, Tab stays inside, focus enters and returns to the opener, background scrolling yields through the shared lock. ProjectModal is the behavioral reference; other dialogs do not meet every requirement yet.
+- Use visible keyboard-only focus (`:focus-visible`), such as the thin white outline or equivalent expansion/glow. Removing default rectangles does not authorize invisible focus.
+- Group-hover dimming, small lifts and corner glyphs preserve layout. Graph caption hover scales (1.14/.9) and dot growth are intentional exceptions to generic small-hover guidance.
 
-1. **Section indices** — `[00] Introduction`, `01 WORK … 05 COLLABORATE`, `01 SUMMARY`.
-   Everything is numbered like a schematic. Active/current index turns gold.
-2. **The tape** — thin marquee strips with `/////////` slash runs, binary flicker codes,
-   tiny uppercase labels, 1px top/bottom borders. Slashes double as separators elsewhere
-   (nav). The flicker language: characters flip to random 0/1, then settle — in the nav
-   it *waves* left→right (30ms/char stagger, ~500ms per char).
-3. **Typewriter titles** — scroll-driven character reveal with a block cursor
-   (TimelineTitle, ContactTitle). Cursor takes zero layout width.
-4. **Portal fades** — the line's only permitted interruption (14px dissolve).
-5. **The graph** — dots colored by impact, expanding years, collision-avoided labels;
-   the crown jewel. Its dot language leaks outward deliberately: nav section dots,
-   footer year strip, modal section dots.
-6. **Corner glyph** — clickable tiles get the bracket + arrow glyph in the corner.
-   **Graph-dot rule: only story-backed things are interactive** — if there's nothing
-   behind it, it gets no pointer cursor, no glyph, no hover invitation.
-7. **Cage lines** — the footer's 1px construction lines (`cage-v/l/r/h`) that run to
-   the browser edge. Structure shown, not hidden.
-8. **`//` prefixes** on sub-headings (story h3), `/` dividers between meta chips
-   (`INTERNSHIP / 2023 / HAMBURG`).
-9. **Hairline everything** — 1px rules define regions; solid fills are rare and black.
-
-## 7. Motion Rules
-
-- **The easing**: `cubic-bezier(0.16, 1, 0.3, 1)` (ease-out, slightly overshooting
-  calm). Durations 0.3–0.6s. Nothing bounces forever — one-shot animations (the modal
-  scroll arrow bounces *once*, replays on hover).
-- **Reveals**: `opacity 0 → 1` + `translateY(40px) → 0` on scroll into view
-  (IntersectionObserver, threshold ~0.05).
-- **Scroll drives, autoplay doesn't.** Typewriters, line drawing, graph focus — all
-  scroll-coupled. Ambient motion (tape drift, slideshow advance) is slow, pausable on
-  hover, and only runs in-view.
-- **Flicker is the glitch accent** — used sparingly: tape codes on a random 4–8s cycle,
-  nav labels on hover. 10–35ms randomize cadence, ~500ms duration, fixed-width slots so
-  layout never shifts.
-- **`prefers-reduced-motion` is always honored** — CSS *and* JS-driven motion
-  (`matchMedia` short-circuit: render final state, no typing, no flicker).
-- Hover effects change color/opacity/border — transforms are small (≤3px lifts, ≤1.09
-  scale) and never move layout.
-
-## 8. Interaction Rules
-
-- **Scroll is the product.** The wheel engine glides stepped mice, keeps trackpads
-  instant, and adopts external scrolls exactly. Nothing may fight it: overlays use the
-  shared `useScrollLock` (body overflow hidden + `data-scroll-locked`), never
-  `position:fixed` body hacks.
-- **Focus without rectangles**: the owner hates default focus boxes. Use
-  `:focus-visible` (keyboard-only) with custom outlines (1px white, offset) or reuse the
-  element's own hover/expansion state as the indicator.
-- **Esc closes, arrows navigate** in every modal; Tab is trapped inside dialogs.
-- Group-hover recede: when exploring a link group, siblings dim (~0.28) and the hovered
-  item holds full strength.
-
-## 9. Content Voice
-
-- Labels: `THE STAKES`, `FULL DETAILS`, `IMPACT SCALE` — short, uppercase, technical.
-- Claims are **numbers-backed**; third-party validation (quotes from judges, press)
-  beats self-praise.
-- Story markdown: h2 chapters with arrow markers, `//` h3s, bold for load-bearing
-  phrases, blockquotes for external voices, media embedded via markdown image syntax
-  (one convention for pictures and videos).
-- Placeholders are styled, complete, and **never render broken** — a missing image gets
-  an empty-state, not a broken frame.
-
-## 10. Hard Rules (never break)
-
-1. The line is sacred — never cut it; only portals; the cap never shows.
-2. No scroll-snap, anywhere, ever.
-3. Every responsive change is a no-op at 1440×900.
-4. Page type scales in rem with width only; modal type in vmin clamps.
-5. Gold = the amber ramp, used for earned moments only.
-6. Section backgrounds are pure black — no gray washes.
-7. Interactive affordances only on things that actually open something.
-8. All motion respects `prefers-reduced-motion`.
-9. Mobile is a dedicated later pass — don't half-fix it inside desktop work.
-10. Design changes: diagnose → propose → **agree on the picture** → build.
+Copy/media rules and provisional facts are in [CONTENT_GUIDE.md](CONTENT_GUIDE.md). Missing media should eventually produce deliberate empty states; that contract is not universally implemented. No visual/responsive fixes belong to repository cleanup.
