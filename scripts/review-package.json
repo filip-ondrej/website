@@ -1,0 +1,1233 @@
+{
+  "task": {
+    "id": "2026-12-13-engineering-modal-prototype",
+    "date": "2026-12-13",
+    "title": "Kestrel — comprehensive engineering modal prototype",
+    "summary": "An isolated fictional engineering case study demonstrates the available and proposed modal content patterns while preserving the approved production modals.",
+    "changes": [
+      "Create a separate local prototype with five content-generated chapter entries and 17 optional body block types plus the hero.",
+      "Add three coherent generated photos, stationary hero copy with gallery dissolve, a playable local simulated video, and an on-demand interactive CAD assembly.",
+      "Supply six genuine downloadable concept/model/drawing/document files and a lightweight viewer evaluation; add no dependencies or published routes."
+    ],
+    "results": [
+      "28 focused checks pass; all 98 runtime/public/config input hashes match task start.",
+      "Approved shell dimensions match at mobile/tablet/desktop/ultrawide profiles; native compositions and full-length desktop/mobile story exports included.",
+      "Hero copy stays fixed during image changes. Optional/empty chapters regenerate navigation. CAD activation/controls/idle/disposal/fallback, video playback, downloads, focus and reduced motion pass."
+    ],
+    "decisions": [
+      "Stages 1–7B.2 stay owner-approved; current production/manual owner changes remain authoritative.",
+      "Use a bounded native WebGL viewer only for the isolated concept; defer the shared production viewer/architecture choice until design review.",
+      "Stop for owner design review and component selection. No consolidation, production Stage 7B.3, commit, push or deployment."
+    ],
+    "limitations": [
+      "Live headless Edge 159 / DPR 1; no physical-device, Firefox or screen-reader certification.",
+      "All names, roles, metrics, quotes and outcomes are fictional. Generated images, simulated video and concept CAD are explicitly labelled.",
+      "Concept meshes intersect and the drawing is schematic; files are not validated for manufacture.",
+      "No production build or broad regression suite repeated because production inputs are unchanged."
+    ],
+    "questions": [
+      "Which content patterns should be selected or refined before designing the future shared modal architecture?"
+    ],
+    "links": [
+      {
+        "label": "Local preview and launch instructions",
+        "path": "deliverables/engineering-modal/README.md"
+      },
+      {
+        "label": "Full-length screenshots and representative compositions",
+        "path": "deliverables/engineering-modal/index.html"
+      },
+      {
+        "label": "Concise component inventory",
+        "path": "deliverables/engineering-modal/COMPONENTS.md"
+      },
+      {
+        "label": "Lightweight 3D viewer evaluation",
+        "path": "deliverables/engineering-modal/VIEWER_EVALUATION.md"
+      },
+      {
+        "label": "Dimensions and focused results",
+        "path": "deliverables/engineering-modal/RESULTS.json"
+      },
+      {
+        "label": "Interactive prototype source",
+        "path": "deliverables/engineering-modal/prototype/index.html"
+      },
+      {
+        "label": "Verification",
+        "path": "VERIFICATION.json"
+      }
+    ]
+  },
+  "history": [
+    {
+      "date": "2026-12-01",
+      "text": "Repository/documentation cleanup and P02/P03 decorative scheduling, P04 anchor ownership and P05 batched measurement prerequisites completed."
+    },
+    {
+      "date": "2026-12-02",
+      "text": "Loader, fractional PromoVideo synchronization and global scroll interpolation corrections accepted; earlier deployed work retained."
+    },
+    {
+      "date": "2026-12-03",
+      "text": "Touchpad continuity correction owner-approved. No deployment claim is added for the later local tuning."
+    },
+    {
+      "date": "2026-12-03",
+      "text": "Responsive proposal and 1920/2560/2880 comparison completed; 2560px candidate owner-approved and study closed."
+    },
+    {
+      "date": "2026-12-03",
+      "text": "Responsive production stage 1 implemented locally; build and focused checks pass. Seven-width screenshots await visual review; no push."
+    },
+    {
+      "date": "2026-12-03",
+      "text": "Permanent REVIEW export workflow established and current responsive handover populated."
+    },
+    {
+      "date": "2026-12-04",
+      "text": "Mandatory lightweight REVIEW_UPLOAD.zip added to the existing export; complete local REVIEW preserved. No production changes or additional testing."
+    },
+    {
+      "date": "2026-12-04",
+      "text": "Upload location centralized at REVIEW/REVIEW_UPLOAD.zip; legacy root-level upload removed after replacement verification. Future exports use the REVIEW folder."
+    },
+    {
+      "date": "2026-12-04",
+      "text": "Stage 1 production visuals owner-approved. Stage 2 Hero/TitleReveal/PromoVideo implemented locally, with unchanged base architecture and choreography. Build, 67 focused checks and nine source/media contracts pass; visuals await approval. Vimeo restricts capture playback; no push."
+    },
+    {
+      "date": "2026-12-04",
+      "text": "Opening refinement preserves 1100–1920 reference; restores full-viewport large Hero and tightens compact/portrait type, rails and film. Build, 46 focused checks and nine source/media contracts pass. Visual approval pending; no further migration/push."
+    },
+    {
+      "date": "2026-12-04",
+      "text": "Four opening corrections implemented locally: rail continuity through existing crossings, cinematic Hero type, media-derived statement/film spacing and permanent tabletop blend. Nine complete sequences inspected. One production build passed before final 1px rounding fix; final TypeScript and 76 focused checks pass. Owner visual approval pending; no push."
+    },
+    {
+      "date": "2026-12-04",
+      "text": "Owner accepts the four opening corrections. Final minor spacing below 1000px adds space before TitleReveal and reduces film/timeline lead, tapering to zero at 1000. Final production build matches all runtime source and passes with nine existing warnings; affected captures and desktop controls verified. No extensive testing or push."
+    },
+    {
+      "date": "2026-12-04",
+      "text": "Owner approves stages 1 and 2, including final opening spacing. Stage 3 timeline inspection confirms the portrait structure gate. Two standalone options and bounded desktop studies prepared; unchanged-source production build and focused baseline/prototype checks pass. No production migration or push; owner selection pending."
+    },
+    {
+      "date": "2026-12-04",
+      "text": "Owner selects compact A. Stage 3 TimelineTitle/ProgressTimeline implemented locally with canonical metrics, bounded desktop graph, original motion/impact identity and readable selected-year detail. Focused checks/final production captures pass; completed Next build has qualified PowerShell logging status. Visual approval pending; no push."
+    },
+    {
+      "date": "2026-12-05",
+      "text": "Owner states stage 3 is unapproved and compact A is too complicated. Single upward portrait graph prototyped with original data/paint/story interactions and unchanged caption routing, compared at five widths. Large-screen canonical rail gap and reverse page-reading trade-off shown. No production migration/build or push; owner review pending."
+    },
+    {
+      "date": "2026-12-05",
+      "text": "Refined upward portrait timeline integrated locally with canonical right rail, necessary downstream anchors and synchronized normal-flow geometry. Seven-width production comparisons and 104 focused assertions pass. Stage 3 awaits visual approval; caption routing deferred."
+    },
+    {
+      "date": "2026-12-06",
+      "text": "Stage 3B caption routing, measured wrapping, explicit collision-free fallback and responsive info control implemented locally. Seven-width production comparisons, focused synthetic/interaction checks and final build pass. Owner visual approval pending; no push."
+    },
+    {
+      "date": "2026-12-07",
+      "text": "Owner accepts caption appearance; rejects incomplete placement and detached list. Complete connected constraint layout implemented with full-plot search, backtracking and multiple bends. All 24 regression compositions pass without increased graph dimensions; one production build. Placement awaits owner review; no push."
+    },
+    {
+      "date": "2026-12-07",
+      "text": "Year-local caption bounds and exact layout/successful-size caching implemented. 112/112 primary captions across 16 scenes plus eight repeats pass; zero omissions/collisions/year escapes. Feedback 3–40ms, cold computation still exceeds 16ms in some cases. One build passes; visual approval pending, no push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Owner accepts the latest caption locality/latency corrections. Focused portrait slowdown, single-line TitleReveal and independent readable tooltip corrections implemented locally. One build passes; final portrait integration line uses separate TypeScript/live checks. Caption/graph/media preserved; owner approval pending, no push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Stages 1–3B owner-approved; Stage 4A homepage showcase implemented locally as three configurable provisional features plus a matching 5×4-mosaic archive card. One production build, ten-width review, 123 layout/source and 36 interaction checks pass. Other sections and /projects preserved. Visual approval pending; no push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Stage 4A composition accepted subject to two refinements. Archive gold navigation/title arrow and content-width tablet grid implemented locally. Eight widths, 18 preservation/layout and 7 interaction checks, TypeScript/component lint pass; no repeat production build. Mosaic, selection, desktop/rail composition and other sections preserved. Refinement approval pending; Stage 4B not begun."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Stage 4A four-card concept retained; rectangular proportions rejected and replaced by square outer tiles with concise homepage copy, card-width type/padding and flexible media. Fourteen production widths/56 outer cards: square at 360–3840px, readable natural-height exceptions at 320px, no overflow. Build, 28 source/layout and 39 interaction/font-size checks pass. Other sections/rail geometry/records/media preserved; square visuals await approval. No Stage 4B or push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Stage 4A square outer cards accepted; archive interior redesigned using direction C: full-card twenty-cell mosaic, 2016–2026 and single ALL PROJECTS label. Collaboration-tab glyph/hover reused with keyboard parity. Seven production widths, 22 source/layout and 15 arrow/navigation checks and one build pass. Featured cards/shared layout/rail geometry/data preserved. Archive visual approval pending; no Stage 4B or push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Stage 4A archive direction B refinement: restored [04] · 2016–2026 top bar, 5×5 mosaic, single-line ALL PROJECTS and gold VIEW PROJECT ARCHIVE with the existing collaboration arrow. Outer geometry matches task start at seven widths. 28 source/layout checks, 17 interactions and one production build pass. Visual approval pending; no Stage 4B or push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Stage 4A media follow-up: featured photos now fill fixed 16:9 frames with proportional cover crops and all four complete cards are square including 320px. Narrow density and resize-safe tag transitions preserve fit. 57 rendered/interaction and 11 source checks pass; final production build passes with 12 existing warnings. Archive direction B and protected runtime/media preserved. Visual approval pending; no Stage 4B or push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Stage 5A Collaborations migrated locally to canonical limits/type/spacing/rails, with deliberate compact tiles and visible touch story cues. Seven production widths, 53 focused checks and one build pass; final decoration containment separately typechecked/rendered. Press visuals/content and Phase 2 preserved/deferred. Visual approval pending; no push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Owner visually rejects first Stage 5A migration. Restore original collaboration strip/logo density, thin bright tapes, title/spacing/hover; retain canonical rails and Press bindings. Original/rejected sheets precede edits, seven restored previews and final production widths inspected. One final-source build and 20 focused checks pass. Visual approval pending; no push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Owner almost approves restored Stage 5A; small portal-only refinement scales/fits both rings, mirrors distance to strip and fixes lower legacy-X offset. Restored composition/interactions and controller remain preserved. Desktop/tablet/mobile plus 320/3840 captures, ten focused checks and final TypeScript/title lint pass; preceding production build retained. Visual approval pending; no push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Owner reports fade gap at resized collaboration portals. Scope fade to mouth half-height for the two boundaries; other portal fades retain 14px. Native desktop/tablet/mobile details, four visual/source checks and TypeScript/lint pass. Geometry/controller/title/strip/interactions preserved; visual approval pending, no push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Owner clarifies line should cross first portal rim and nearly touch opposite rim before fading. Extend terminal markers and use short late fade, mirrored upper/lower. Native desktop/tablet/mobile details, four source/gradient checks and TypeScript/title lint pass. Portal geometry and ProgressLine/controller source preserved. Visual approval pending; no push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Owner requests slightly longer portal fade. Increase only CSS fade factor .04→.05, retaining far-rim endpoints and portal geometry. Four-width native details and three rendered/source checks pass; no broad testing/build repeated. Visual approval pending; no push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Owner requests twice the current portal fade. Double only scoped CSS fade factor/cap, retaining far-rim endpoints and geometry. Four-width native details and three rendered/source checks confirm exact doubling. No broad testing/build repeated; visual approval pending, no push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Owner requests phone portals 25% larger. Enlarge both dimensions, preserve canonical centers/spacing and relative fade/depth; fit full phone rail width and smooth 640px transition. Tablet/desktop references unchanged. Native details and five rendered/source checks pass; no build/broad tests, visual approval pending, no push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Owner requests more portal/line clearance at 320px and asks current distance. Measure 33.2px rim-to-logo row (12.7px to tape); add 4px outward to 37.2px (16.7px to tape), tapering to unchanged 390px. Five rendered/source checks pass; title/strip/portal size/fade and interactions preserved. No broad tests/build, visual approval pending, no push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Final collaboration title/spacing refinement: preserve title size/single-line desktop, balance necessary wraps as TRUSTED BY / THE BEST, use a single-line compact following-space reference. Eight before/after scenes, same-width extra-line independence, 11 contracts and TypeScript/title lint pass. Owner manual portal/fade sources/geometry preserved byte-for-byte. Visual approval pending; no push."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Final glyph-based collaboration spacing: accepted identity/typography/strip/interactions preserved. One responsive gap equalizes visible title clearances; lower crossing mirrors a single-line composition independent of wrapping. Six production widths inspected, 81-width sweep, 42 assertions and one final-source build pass. Manual portal/fade source parameters preserved. Visual approval pending; no push."
+    },
+    {
+      "date": "2026-12-10",
+      "text": "Owner approves Stage 5A including manual adjustments. Stage 5B Press title/carousel responsive adaptation completed locally: seven before/after compositions, 140 production + 4 emulated-touch checks and 11 preservation contracts pass; one final-source build passes with 12 existing warnings. Preserve approved sections; Stage 5B visual approval pending. No push/deployment."
+    },
+    {
+      "date": "2026-12-10",
+      "text": "Press right-edge follow-up: clip and horizontal frame endpoints now share the existing canonical right rail. Exact card/layout/type/interaction preservation; four native production comparisons, 24 focused checks, three source/build contracts and one final-source build pass (12 existing warnings). Awaiting owner approval; no push."
+    },
+    {
+      "date": "2026-12-10",
+      "text": "Owner rejects clipping Press at the exit rail. Exact pre-correction carousel overflow is restored; only decorative framing endpoints remain aligned. Four native reference/restored scenes, 28 focused checks, four source/build contracts and one final-source build pass (12 existing warnings). Awaiting visual approval; no push."
+    },
+    {
+      "date": "2026-12-10",
+      "text": "Press geometry clarified: full-width horizontal rules and open previews, vertical division/exit at a real cell boundary, no extra rule through preview cards. Original source/screenshots inspected first; 390/1920 visual-first checks then limited 768/1440 confirmation. Accepted card/pitch/type/control geometry preserved; 33 focused checks and seven contracts pass. Final-source build passes (12 warnings); three refinement builds documented. Awaiting approval; no push."
+    },
+    {
+      "date": "2026-12-10",
+      "text": "Stages 1–5B owner-approved; Stage 6A PCB responsive candidate preserves desktop art, bounds large growth, adds compact rail clearance and shortens the Press join. Five-width comparisons, 56/56 focused checks and one final-source build pass. Manual task-start rails preserved. Visual approval pending; no push."
+    },
+    {
+      "date": "2026-12-10",
+      "text": "Stage 6B Contact/Footer migrated with canonical typography, intentional mobile wrapping, glyph-based optical clearance, bounded desktop content and compact reflow. Five-width visuals, five layout records, nine focused checks and one final-source build pass (12 existing warnings). Latest task-start PCB/Press source preserved and built. Awaiting visual approval; no push."
+    },
+    {
+      "date": "2026-12-10",
+      "text": "Stage 6B footer visually unapproved; complete composition replaces incremental sizing overrides. Six requested production widths plus 743/744 transition inspected; 16 focused checks and one final-source build pass (12 existing warnings). Accepted ContactTitle/ProgressLine/portal/fade source preserved. Awaiting owner visual approval; no push."
+    },
+    {
+      "date": "2026-12-10",
+      "text": "Stage 7A.1 desktop navbar migrated locally to canonical composition/rails and existing responsive tokens; requested order and /collaborate link implemented. Five desktop widths, mobile transition and existing hover/scroll checks pass; TypeScript/scoped lint pass. Only NavigationBar changes at runtime; no production build or extensive tests. Stop for design review."
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Stage 7A.2 implemented locally: continuous compact-desktop fit, permanent mobile PROJECTS, booking-style MENU/CLOSE binary rewrite and reversible downward masked dropdown. All requested widths, 16 focused checks, TypeScript/scoped lint and actual WebM recording ready for owner review. Approved desktop above 1400px and all other runtime/media preserved; no production build, commit, push or deployment."
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Owner rejects preceding Stage 7A.2. Refined candidate uses shared cap-centered booking/MENU action, deliberate gaps, measured conditional gold invitation and slower primary-easing choreography. Nine widths, 20 focused checks, TypeScript/scoped lint and actual old/new animation recordings ready for owner review. Only NavigationBar runtime changes; no build, commit, push or deployment."
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Owner accepts desktop/MENU/header architecture. Stage 7A.2 now restores MENU hover flicker, matches shortcut label type, keeps canonical dropdown indices, bounds tablet width and coordinates row-driven expansion without shortening the 800ms reveal. 18 focused checks and phone/tablet recordings pass; Stage 7C planned after Stage 7B only. No build, commit, push or deployment."
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Owner approves Stage 7A in full. Current navigation implementation is frozen. Stage 7B assessment only: five-width three-dialog visual/structural comparisons and six focused keyboard/lock samples identify shared desktop hero collision, Project matrix focus/reset lifecycle, missing containment and compact reading/reveal concerns. All 92 runtime/media files unchanged; no implementation, build, commit, push or deployment. Stop for owner review."
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Stage 7B.2 shells implemented locally with canonical geometry, isolated 4:3 heroes, 44px header navigation, stable focus and visible story entry. Native five-width comparisons plus 320px containment, 162 checks and final build pass. Four runtime files change; approved sections preserved. Owner review pending; no push."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Owner rejects first Stage 7B.2 visuals. Original desktop square, centered chapter/dot/glow/close geometry, type hierarchy and margins restored locally; technical fixes/tall mobile portraits retained. Six-width original/restored comparisons and 206 focused checks pass, final build passes. Owner review pending; no Stage 7B.3, consolidation or push."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Focused Stage 7B.2 follow-up: two-row phone headers 97→69px; hero invitations gain intrinsic flow space and 12px gap. Twelve before/after pairs at four widths, 60 focused checks, TypeScript/scoped lint pass. Restored desktop, type, motion and unrelated sources preserved. Owner review pending; no build/deployment."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Focused Stage 7B.2: one 53px header row below 800px, narrow story title hidden, centered chapters/status/Close aligned, lower hero group and reduced arrow trailing space. Five-width native pairs, 49 focused checks, TypeScript/scoped lint pass; 800px/desktop unchanged. Owner review pending; no build/deployment."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Owner rejects viewport-based modal candidate. Actual Sydney Achievement reveals 800/1000 breakpoint mismatch and styled-jsx shift override. Canonical modal-width header roles, continuous shell envelope, removed reading title and meaningful photo lead implemented; ten-width native CSS/visual comparisons retained. Original 1440 entry preserved, 92 checks and final build pass. Owner review pending; no deployment."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Owner visually approves the current modal header. One shared hero expression increases tablet photographic allowance to approximately 60–80px with phone/desktop taper; text remains bottom-anchored. Native Sydney crop comparisons retained. Header/type/spacing/motion/source preservation confirmed; hero review pending, no build/test suite or deployment."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Owner clarifies portrait hero placement: do not grow the photograph; lower all copy only below 1000px when viewport height exceeds width. Shared flow row moves copy 144px at 900×1800 with the exact same 808×686 photo/crop. Phone/tablet and square/desktop controls retained; approved header preserved. Hero review pending; no build, broad tests or deployment."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Owner permits a slight desktop hero copy drop. Shared canonical spacing adds 24px at 1440/1920 desktop; original photograph/header/type/spacing preserved. 900×1800 stronger portrait placement is unchanged. Native Sydney comparisons included; visual review pending, no build or deployment."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Owner corrects the misunderstood photo enlargement. Remove photographic allowance and linked top reserve; return all modal images to original 4:3 row. Sydney at900 returns808×686→808×606, lifting unwanted displacement80px. Portrait/24px desktop copy-drop settings remain independent. Native five-view comparisons and other-modal geometry retained; hero review pending, no deployment."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Owner rejects full-square image at1200×1200. No runtime changes. Exact Edge resize/direct-entry captures show4:3, but native inventory identifies Firefox as the open site browser. Its inspection is blocked by unsupported browser URL-policy enforcement. Issue is unresolved; no CSS fix or cross-browser correctness claim."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Owner requires width-and-height responsive coverage.372 Edge combinations and174 native current hero/reading views across all three modals expose/correct clipped810px shells in short windows. One coordinated shell envelope now fits width and height; header/hero CSS and1920square reference preserved. Original desktop references retained. Firefox report remains unverified; owner review pending, no deployment."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "ProjectModal1920×1080 owner rejection remains unresolved. Four actual-image/opener samples render4:3 in Edge; isolated Firefox162 automation fails before site inspection. Native comparisons retained, no runtime changes or fix claim."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Explicit4:3 media removes reliance on absolute-grid sizing; mandatory24px/up-to160px copy row removed so first chapters return upward.24 matched Edge scenes and four homepage Project confirmations pass; header/shell/image crop protected. Firefox remains unverified; owner review pending."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Independent1.5rem copy offset lowers all hero text/invitations24px without changing photographs, hero height, modal/header or following-section position.24 matched scenes pass with14px minimum heading clearance; reading clipping preserved. Owner review pending; Firefox remains unverified."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Owner approves Stages 1–7A and Stage 7B.2 including original desktop design, responsive single-row header and latest hero position. Final quick check retains existing square desktop bounds and portrait composition; all runtime/public/config inputs unchanged. Stage 7B.2 completed; stop before 7B.3/consolidation/motion work. No commit, push or deployment."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Isolated Kestrel fictional engineering modal prototype prepared for owner design review: comprehensive optional content, content-generated chapters, coherent galleries, simulated local video, on-demand no-dependency CAD and real concept downloads. Approved production sources/records remain byte-identical; no shared extraction or deployment."
+    }
+  ],
+  "upload": {
+    "targetBytes": 20000000,
+    "implementationChanges": {
+      "taskId": "2026-12-13-engineering-modal-prototype",
+      "path": "deliverables/engineering-modal/RESULTS.json"
+    },
+    "exclude": [
+      {
+        "pattern": "deliverables/stage-7b2-copy-offset/before/**.jpg",
+        "reason": "All before modal regions are retained without scaling in the eight current native comparison sheets; duplicate full viewports stay in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-copy-offset/after/**.jpg",
+        "reason": "All after modal regions are retained without scaling in the eight current native comparison sheets; duplicate full viewports stay in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-photo-frame/**.jpg",
+        "reason": "Prior hero-copy position is superseded by current copy-offset before/after sheets. Its reports/geometry remain provenance; original pre7B.2 desktop references are retained separately."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-photo-frame/index.html",
+        "reason": "Superseded copy-position viewer; use current copy-offset viewer. Full local REVIEW retains prior viewer and assets."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-photo-frame/before/**.jpg",
+        "reason": "All before hero/reading modal pixels are retained without scaling in the eight current native comparison sheets; duplicate full viewports stay in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-photo-frame/after/**.jpg",
+        "reason": "All after hero/reading modal pixels are retained without scaling in the eight current native comparison sheets; duplicate full viewports stay in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-matrix/compositions/**.jpg",
+        "reason": "Superseded hero composition. Current photo-frame native before/after sheets carry the active eight-profile review; older width/height calculations remain historical evidence in reports and full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-matrix/comparisons/**.jpg",
+        "reason": "Superseded hero-composition checkpoint; use current native photo-frame comparisons. Original pre7B.2 desktop authority remains included under matrix/reference; full local REVIEW retains prior pairs."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-matrix/index.html",
+        "reason": "Superseded hero viewer; current photo-frame viewer is the active candidate. Matrix computations remain historical and full local REVIEW retains the viewer."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-project-route/**.jpg",
+        "reason": "Prior investigation imagery is superseded by current photo-frame before/after captures and actual homepage opener confirmation; prior reports and blocker remain provenance."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-project-route/index.html",
+        "reason": "Prior unresolved investigation viewer; use current photo-frame viewer. Full local REVIEW retains it."
+      },
+      {
+        "pattern": "deliverables/footer-composition/**.webp",
+        "reason": "Out-of-scope PCB/footer imagery for this modal review. Their runtime/media hashes match task start. Existing reports remain and all native prior evidence stays in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/footer-composition/**.png",
+        "reason": "Out-of-scope PCB/footer imagery for this modal review. Their runtime/media hashes match task start. Existing reports remain and all native prior evidence stays in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/footer-composition/**.jpg",
+        "reason": "Out-of-scope PCB/footer imagery for this modal review. Their runtime/media hashes match task start. Existing reports remain and all native prior evidence stays in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-6a/**.webp",
+        "reason": "Out-of-scope PCB/footer imagery for this modal review. Their runtime/media hashes match task start. Existing reports remain and all native prior evidence stays in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-6a/**.png",
+        "reason": "Out-of-scope PCB/footer imagery for this modal review. Their runtime/media hashes match task start. Existing reports remain and all native prior evidence stays in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-6a/**.jpg",
+        "reason": "Out-of-scope PCB/footer imagery for this modal review. Their runtime/media hashes match task start. Existing reports remain and all native prior evidence stays in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-desktop-copy/**.jpg",
+        "reason": "Superseded modal checkpoint imagery. Current width/height native compositions, actual task-start/final pairs and six copied original desktop references provide the active evidence. Reports/measurements remain provenance; full local REVIEW retains original images."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-desktop-copy/index.html",
+        "reason": "Superseded modal checkpoint viewer. Use current stage-7b2-matrix viewer; full local REVIEW retains old viewer and assets."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-square1200/**.jpg",
+        "reason": "Superseded modal checkpoint imagery. Current width/height native compositions, actual task-start/final pairs and six copied original desktop references provide the active evidence. Reports/measurements remain provenance; full local REVIEW retains original images."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-square1200/index.html",
+        "reason": "Superseded modal checkpoint viewer. Use current stage-7b2-matrix viewer; full local REVIEW retains old viewer and assets."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-original-photo/**.jpg",
+        "reason": "Superseded modal checkpoint imagery. Current width/height native compositions, actual task-start/final pairs and six copied original desktop references provide the active evidence. Reports/measurements remain provenance; full local REVIEW retains original images."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-original-photo/index.html",
+        "reason": "Superseded modal checkpoint viewer. Use current stage-7b2-matrix viewer; full local REVIEW retains old viewer and assets."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-tall-portrait/**.jpg",
+        "reason": "Superseded modal checkpoint imagery. Current width/height native compositions, actual task-start/final pairs and six copied original desktop references provide the active evidence. Reports/measurements remain provenance; full local REVIEW retains original images."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-tall-portrait/index.html",
+        "reason": "Superseded modal checkpoint viewer. Use current stage-7b2-matrix viewer; full local REVIEW retains old viewer and assets."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-refinement/**.jpg",
+        "reason": "Superseded modal checkpoint imagery. Current width/height native compositions, actual task-start/final pairs and six copied original desktop references provide the active evidence. Reports/measurements remain provenance; full local REVIEW retains original images."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-refinement/index.html",
+        "reason": "Superseded modal checkpoint viewer. Use current stage-7b2-matrix viewer; full local REVIEW retains old viewer and assets."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-sydney/**.jpg",
+        "reason": "Superseded modal checkpoint imagery. Current width/height native compositions, actual task-start/final pairs and six copied original desktop references provide the active evidence. Reports/measurements remain provenance; full local REVIEW retains original images."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-sydney/index.html",
+        "reason": "Superseded modal checkpoint viewer. Use current stage-7b2-matrix viewer; full local REVIEW retains old viewer and assets."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-matrix/comparisons/*-1440x720.jpg",
+        "reason": "Redundant supporting pair: current native composition, computed before/after geometry and source preservation carry this profile; the full pair remains in full local REVIEW. The1920 square comparison is retained as the desktop authority."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-matrix/comparisons/*-1200x1200.jpg",
+        "reason": "Redundant supporting pair: current native composition, computed before/after geometry and source preservation carry this profile; the full pair remains in full local REVIEW. The1920 square comparison is retained as the desktop authority."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-matrix/comparisons/*-390x844.jpg",
+        "reason": "Redundant supporting pair: current native composition, computed before/after geometry and source preservation carry this profile; the full pair remains in full local REVIEW. The1920 square comparison is retained as the desktop authority."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-matrix/before/**.jpg",
+        "reason": "Full native modal regions are retained in current before/after sheets; duplicate full before viewports remain in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-matrix/after/**.jpg",
+        "reason": "All174 final modal states are retained without rescaling in29 native composition sheets. Duplicate full viewport captures remain in full local REVIEW; computed viewport/shell bounds are included."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-desktop-copy/before/**.jpg",
+        "reason": "Superseded desktop-only baseline is fully represented in its native comparison sheets; full local REVIEW retains original captures."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-desktop-copy/after/**.jpg",
+        "reason": "Superseded desktop-only final is fully represented in its native comparison sheets; current original-photo and unresolved1200 captures remain included. Full local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-original-photo/before/**.jpg",
+        "reason": "All complete before modal regions are retained at native resolution in current side-by-side comparisons; duplicate full before viewports remain in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-photo-room/**.jpg",
+        "reason": "Owner explicitly undid this misunderstood photographic enlargement. Current original-photo native before/after series retains the actual expanded baseline and restored geometry; prior reports/measurements remain provenance and full local REVIEW retains original images."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-photo-room/index.html",
+        "reason": "Superseded photo-enlargement viewer. Use current original-photo comparisons; complete old viewer and assets remain in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-desktop-copy/before/**.jpg",
+        "reason": "All complete before modal regions are retained at native resolution in current side-by-side comparisons; duplicate full before viewports remain in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-tall-portrait/before/**.jpg",
+        "reason": "The complete modal regions are retained at native resolution in current side-by-side comparisons; duplicate full before viewports remain in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/footer-composition/before/**.jpg",
+        "reason": "All six requested task-start footer scenes are included at native resolution in comparison sheets. Separate before captures remain in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/footer-composition/final/**-footer.jpg",
+        "reason": "Complete native final footer images are retained in comparison sheets and full composition captures. Separate panel-only originals remain in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-6b/**.jpg",
+        "reason": "Superseded visually unapproved candidate. The current footer handover retains its actual task-start comparison and original 1920 reference; preceding title/build records remain provenance and full local REVIEW retains original images."
+      },
+      {
+        "pattern": "deliverables/stage-6b/index.html",
+        "reason": "Superseded footer candidate viewer; use current footer-composition viewer with original reference, task-start/final and transition."
+      },
+      {
+        "pattern": "deliverables/stage-6b/before/**-composition.jpg",
+        "reason": "The full native-pixel before section remains in comparison sheets and separate before-complete originals. These viewport duplicates remain in complete local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-6a/before/**.jpg",
+        "reason": "The current native-pixel comparison sheets retain every before capture in full; separate before originals remain in complete REVIEW. Final originals are included."
+      },
+      {
+        "pattern": "deliverables/stage-5b-cell-geometry/before/**.jpg",
+        "reason": "All four complete task-start captures remain at native resolution in current comparison sheets; final originals are included. Separate before originals remain in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-5b-cell-geometry/initial/**.jpg",
+        "reason": "Pre-build visual-first previews are equivalent to final primary production scenes; process/measurements retained and final originals included. Initial previews remain in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-5b-overflow-restore/**.jpg",
+        "reason": "Superseded framing-only restoration. Current before/final comparisons retain its task-start geometry; original pre-migration references are included. Prior results remain provenance, full local REVIEW retains original images."
+      },
+      {
+        "pattern": "deliverables/stage-5b-overflow-restore/index.html",
+        "reason": "Superseded framing-only viewer; current cell-geometry viewer carries original references and final comparisons."
+      },
+      {
+        "pattern": "deliverables/stage-5b-overflow-restore/reference/**.jpg",
+        "reason": "All four pre-correction originals are included at native resolution in the current comparison sheets; final originals are included. Separate reference originals remain in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-5b-right-edge/**.jpg",
+        "reason": "Owner-rejected rail clipping. The current restoration compares against the authoritative implementation before that correction. Rejected measurements/results remain for provenance; full local REVIEW retains rejected captures."
+      },
+      {
+        "pattern": "deliverables/stage-5b-right-edge/index.html",
+        "reason": "Owner-rejected clipped-carousel viewer; current reference/restored viewer replaces it. Rejection provenance and results remain included."
+      },
+      {
+        "pattern": "deliverables/stage-5b-right-edge/before/**.jpg",
+        "reason": "All four complete native baseline captures are included in the before/after comparison sheets. Final originals are included too; separate baseline originals remain in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-5b/before/**.jpg",
+        "reason": "Native before/after comparison sheets for every requested width include the complete baseline at original CSS-pixel resolution. Final originals are included; complete local REVIEW also retains separate baseline originals."
+      },
+      {
+        "pattern": "deliverables/stage-5a-title-spacing/index.html",
+        "reason": "Superseded spacing iteration images/viewer. Current final-spacing task includes the authoritative task-start baseline and all six final production scenes, with protected manual settings and measured comparisons. Earlier reports remain; full local REVIEW retains original images."
+      },
+      {
+        "pattern": "deliverables/stage-5a-title-spacing/**.jpg",
+        "reason": "Superseded spacing iteration images/viewer. Current final-spacing task includes the authoritative task-start baseline and all six final production scenes, with protected manual settings and measured comparisons. Earlier reports remain; full local REVIEW retains original images."
+      },
+      {
+        "pattern": "deliverables/stage-5a-320-gap/**.jpg",
+        "reason": "Superseded portal/fade/spacing iteration imagery. Current title-spacing working-tree baseline/final captures and protected-parameter evidence carry this review; prior reports remain and complete local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-5a-320-gap/index.html",
+        "reason": "Superseded portal/fade/spacing iteration imagery. Current title-spacing working-tree baseline/final captures and protected-parameter evidence carry this review; prior reports remain and complete local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-5a-phone-portals/**.jpg",
+        "reason": "Superseded portal/fade/spacing iteration imagery. Current title-spacing working-tree baseline/final captures and protected-parameter evidence carry this review; prior reports remain and complete local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-5a-phone-portals/index.html",
+        "reason": "Superseded portal/fade/spacing iteration imagery. Current title-spacing working-tree baseline/final captures and protected-parameter evidence carry this review; prior reports remain and complete local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-5a-double-fade/**.jpg",
+        "reason": "Superseded portal/fade/spacing iteration imagery. Current title-spacing working-tree baseline/final captures and protected-parameter evidence carry this review; prior reports remain and complete local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-5a-double-fade/index.html",
+        "reason": "Superseded portal/fade/spacing iteration imagery. Current title-spacing working-tree baseline/final captures and protected-parameter evidence carry this review; prior reports remain and complete local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-5a-fade-length/**.jpg",
+        "reason": "Superseded portal/fade/spacing iteration imagery. Current title-spacing working-tree baseline/final captures and protected-parameter evidence carry this review; prior reports remain and complete local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-5a-fade-length/index.html",
+        "reason": "Superseded portal/fade/spacing iteration imagery. Current title-spacing working-tree baseline/final captures and protected-parameter evidence carry this review; prior reports remain and complete local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-5a-portal-crossing/**.jpg",
+        "reason": "Superseded portal/fade/spacing iteration imagery. Current title-spacing working-tree baseline/final captures and protected-parameter evidence carry this review; prior reports remain and complete local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-5a-portal-crossing/index.html",
+        "reason": "Superseded portal/fade/spacing iteration imagery. Current title-spacing working-tree baseline/final captures and protected-parameter evidence carry this review; prior reports remain and complete local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-5a-portal-fade/**.jpg",
+        "reason": "Superseded portal/fade/spacing iteration imagery. Current title-spacing working-tree baseline/final captures and protected-parameter evidence carry this review; prior reports remain and complete local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-5a-portal-fade/index.html",
+        "reason": "Superseded portal/fade/spacing iteration imagery. Current title-spacing working-tree baseline/final captures and protected-parameter evidence carry this review; prior reports remain and complete local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-5a-portals/**.jpg",
+        "reason": "Superseded portal/fade/spacing iteration imagery. Current title-spacing working-tree baseline/final captures and protected-parameter evidence carry this review; prior reports remain and complete local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-5a-portals/index.html",
+        "reason": "Superseded portal/fade/spacing iteration imagery. Current title-spacing working-tree baseline/final captures and protected-parameter evidence carry this review; prior reports remain and complete local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-5a-fidelity/preview/**",
+        "reason": "Pre-build scenes are visually equivalent to final-source production screenshots at the same widths; all seven final captures and preflight record are included. Complete local REVIEW retains previews."
+      },
+      {
+        "pattern": "deliverables/stage-5a/**.jpg",
+        "reason": "Visually rejected migration. Current native original/rejected/restored comparison sheets and seven-width original/rejected/final captures carry the relevant decision evidence."
+      },
+      {
+        "pattern": "deliverables/stage-5a/index.html",
+        "reason": "Superseded rejected migration viewer; current fidelity viewer leads with original/rejected/restored comparisons."
+      },
+      {
+        "pattern": "deliverables/stage-5a/before/**.jpg",
+        "reason": "Native 1440/390 before-after comparison sheets are included. Complete local REVIEW retains every original baseline."
+      },
+      {
+        "pattern": "deliverables/stage-4a-archive-b/index.html",
+        "reason": "Previous flexible-photo compositions are superseded by current fixed 16:9 evidence. Current native comparison sheets retain the necessary baseline. Complete local REVIEW retains original screenshots; prior reports remain in the upload."
+      },
+      {
+        "pattern": "deliverables/stage-4a-archive-b/**.jpg",
+        "reason": "Previous flexible-photo compositions are superseded by current fixed 16:9 evidence. Current native comparison sheets retain the necessary baseline. Complete local REVIEW retains original screenshots; prior reports remain in the upload."
+      },
+      {
+        "pattern": "deliverables/stage-4a-archive/index.html",
+        "reason": "Direction C imagery is superseded by current direction B. Current native comparison sheets include its necessary baseline. Previous reports remain in the upload and complete local REVIEW retains original images."
+      },
+      {
+        "pattern": "deliverables/stage-4a-archive/**.jpg",
+        "reason": "Direction C imagery is superseded by current direction B. Current native comparison sheets include its necessary baseline. Previous reports remain in the upload and complete local REVIEW retains original images."
+      },
+      {
+        "pattern": "deliverables/stage-4a-square/index.html",
+        "reason": "Outer-card square composition is approved and the archive interior is superseded. Current direction C includes native task-start comparisons and all new original-resolution evidence; prior measurements/decisions remain and full local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-4a-square/**.jpg",
+        "reason": "Outer-card square composition is approved and the archive interior is superseded. Current direction C includes native task-start comparisons and all new original-resolution evidence; prior measurements/decisions remain and full local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/stage-4a-refinement/index.html",
+        "reason": "Rectangular card proportions are superseded. Current square-tile review contains native task-start comparisons and all new original-resolution evidence; prior measurements/decisions remain and full local REVIEW retains original viewer/images."
+      },
+      {
+        "pattern": "deliverables/stage-4a-refinement/**.jpg",
+        "reason": "Rectangular card proportions are superseded. Current square-tile review contains native task-start comparisons and all new original-resolution evidence; prior measurements/decisions remain and full local REVIEW retains original viewer/images."
+      },
+      {
+        "pattern": "deliverables/stage-4a/index.html",
+        "reason": "Initial Stage 4A composition is owner-accepted; current refinement includes relevant accepted-baseline comparisons and all new original-resolution evidence. Keep preceding production measurements/reports; full local REVIEW retains the accepted viewer/images."
+      },
+      {
+        "pattern": "deliverables/stage-4a/**.jpg",
+        "reason": "Initial Stage 4A composition is owner-accepted; current refinement includes relevant accepted-baseline comparisons and all new original-resolution evidence. Keep preceding production measurements/reports; full local REVIEW retains the accepted viewer/images."
+      },
+      {
+        "pattern": "deliverables/timeline-locality/**.jpg",
+        "reason": "Stage 3B is owner-approved and its visual decision is closed. Current Stage 4A includes all new production scenes and task-start project comparisons; accepted caption measurements/reports remain. Complete local REVIEW retains original caption images."
+      },
+      {
+        "pattern": "deliverables/timeline-locality/index.html",
+        "reason": "Closed, owner-approved Stage 3B visual viewer; associated measurements/reports remain. Complete local REVIEW retains the original viewer/assets. The current Stage 4A visual review is included in full."
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/assets/**",
+        "reason": "Duplicated original media/fonts; screenshots retain visual evidence"
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/baseline/**",
+        "reason": "Redundant baseline originals; comparison sheets remain in complete local REVIEW"
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/screenshots/**",
+        "reason": "Superseded initial prototype captures; current production and approved limit comparisons retained"
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/*-comparison-*.png",
+        "reason": "Superseded initial prototype comparison; retained in complete local REVIEW"
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/reference-1440-comparison.png",
+        "reason": "Superseded initial prototype reference; current production evidence retained"
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/index.html",
+        "reason": "Superseded executable prototype viewer"
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/prototype.*",
+        "reason": "Superseded executable prototype"
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/project-data.js",
+        "reason": "Superseded prototype runtime data"
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/tokens.css",
+        "reason": "Superseded prototype styling; approved formulas and current source retained"
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/serve.cjs",
+        "reason": "Superseded prototype server"
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/composition-limits/index.html",
+        "reason": "Closed study executable viewer; dimensions and comparison sheets retained"
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/composition-limits/study.*",
+        "reason": "Closed study executable prototype; approved formulas and current source retained"
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/composition-limits/dimensions.js",
+        "reason": "Duplicate viewer data; dimensions JSON/CSV/Markdown retained"
+      },
+      {
+        "pattern": "**/review-page.png",
+        "reason": "Redundant screenshot of review UI"
+      },
+      {
+        "pattern": "**/review-check.json",
+        "reason": "Raw review-UI diagnostic; final evidence retained"
+      },
+      {
+        "pattern": "**/visual-checks.json",
+        "reason": "Raw prototype visual preflight; dimensions and final results retained"
+      },
+      {
+        "pattern": "**/preservation-before.json",
+        "reason": "Redundant raw before-hash snapshot; preservation summary retained"
+      },
+      {
+        "pattern": "**/*.log",
+        "reason": "Raw execution log; build exit/result and focused measurements retained"
+      },
+      {
+        "pattern": "deliverables/responsive-stage-1/screenshots/**",
+        "reason": "Owner-approved earlier stage; full local REVIEW retains original captures"
+      },
+      {
+        "pattern": "deliverables/responsive-stage-1/*-contact-sheet.png",
+        "reason": "Owner-approved earlier stage; current upload prioritizes the opening sequence"
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/composition-limits/*-contact-sheet.png",
+        "reason": "Closed, approved composition study; dimensions/specification retained, images in full local REVIEW"
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/**.png",
+        "reason": "Closed approved architecture/stage-one imagery; current nine-width native comparisons and canonical specifications/measurements carry the review. Originals remain in complete local REVIEW."
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/**.jpg",
+        "reason": "Closed approved architecture/stage-one imagery; current nine-width native comparisons and canonical specifications/measurements carry the review. Originals remain in complete local REVIEW."
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/**.jpeg",
+        "reason": "Closed approved architecture/stage-one imagery; current nine-width native comparisons and canonical specifications/measurements carry the review. Originals remain in complete local REVIEW."
+      },
+      {
+        "pattern": "deliverables/responsive-proposal/**.webp",
+        "reason": "Closed approved architecture/stage-one imagery; current nine-width native comparisons and canonical specifications/measurements carry the review. Originals remain in complete local REVIEW."
+      },
+      {
+        "pattern": "deliverables/responsive-stage-1/**.png",
+        "reason": "Closed approved architecture/stage-one imagery; current nine-width native comparisons and canonical specifications/measurements carry the review. Originals remain in complete local REVIEW."
+      },
+      {
+        "pattern": "deliverables/responsive-stage-1/**.jpg",
+        "reason": "Closed approved architecture/stage-one imagery; current nine-width native comparisons and canonical specifications/measurements carry the review. Originals remain in complete local REVIEW."
+      },
+      {
+        "pattern": "deliverables/responsive-stage-1/**.jpeg",
+        "reason": "Closed approved architecture/stage-one imagery; current nine-width native comparisons and canonical specifications/measurements carry the review. Originals remain in complete local REVIEW."
+      },
+      {
+        "pattern": "deliverables/responsive-stage-1/**.webp",
+        "reason": "Closed approved architecture/stage-one imagery; current nine-width native comparisons and canonical specifications/measurements carry the review. Originals remain in complete local REVIEW."
+      },
+      {
+        "pattern": "deliverables/opening-corrections/before/**",
+        "reason": "Owner-accepted earlier correction: redundant native baseline; all nine comparison sheets retained, originals remain in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/opening-corrections/index.html",
+        "reason": "Owner-accepted previous interactive viewer; current spacing viewer and retained nine-width sheets cover this review. Full offline viewer remains in local REVIEW."
+      },
+      {
+        "pattern": "deliverables/timeline-stage-3/assets/**",
+        "reason": "Superseded option-study runtime/raw captures; selected A reference, native before/after implementation comparisons and current production evidence are included in the stage-three implementation handover. Prior specifications/results remain decision history."
+      },
+      {
+        "pattern": "deliverables/timeline-stage-3/proposal.*",
+        "reason": "Superseded option-study runtime/raw captures; selected A reference, native before/after implementation comparisons and current production evidence are included in the stage-three implementation handover. Prior specifications/results remain decision history."
+      },
+      {
+        "pattern": "deliverables/timeline-stage-3/graph-data.js",
+        "reason": "Superseded option-study runtime/raw captures; selected A reference, native before/after implementation comparisons and current production evidence are included in the stage-three implementation handover. Prior specifications/results remain decision history."
+      },
+      {
+        "pattern": "deliverables/timeline-stage-3/index.html",
+        "reason": "Superseded option-study runtime/raw captures; selected A reference, native before/after implementation comparisons and current production evidence are included in the stage-three implementation handover. Prior specifications/results remain decision history."
+      },
+      {
+        "pattern": "deliverables/timeline-stage-3/baseline/**",
+        "reason": "Superseded option-study runtime/raw captures; selected A reference, native before/after implementation comparisons and current production evidence are included in the stage-three implementation handover. Prior specifications/results remain decision history."
+      },
+      {
+        "pattern": "deliverables/timeline-stage-3/proposed/**",
+        "reason": "Superseded option-study runtime/raw captures; selected A reference, native before/after implementation comparisons and current production evidence are included in the stage-three implementation handover. Prior specifications/results remain decision history."
+      },
+      {
+        "pattern": "deliverables/timeline-stage-3/comparisons/**",
+        "reason": "Superseded option-study runtime/raw captures; selected A reference, native before/after implementation comparisons and current production evidence are included in the stage-three implementation handover. Prior specifications/results remain decision history."
+      },
+      {
+        "pattern": "deliverables/timeline-stage-3-implementation/after/**",
+        "reason": "Prior unapproved A viewer/captures superseded by the current five-width three-way comparison. Prior results, dimensions and source contracts remain; all current proposal evidence is included."
+      },
+      {
+        "pattern": "deliverables/timeline-stage-3-implementation/comparisons/**",
+        "reason": "Prior unapproved A viewer/captures superseded by the current five-width three-way comparison. Prior results, dimensions and source contracts remain; all current proposal evidence is included."
+      },
+      {
+        "pattern": "deliverables/timeline-stage-3-implementation/selected-A-reference.jpg",
+        "reason": "Prior unapproved A viewer/captures superseded by the current five-width three-way comparison. Prior results, dimensions and source contracts remain; all current proposal evidence is included."
+      },
+      {
+        "pattern": "deliverables/timeline-stage-3-implementation/index.html",
+        "reason": "Prior unapproved A viewer/captures superseded by the current five-width three-way comparison. Prior results, dimensions and source contracts remain; all current proposal evidence is included."
+      },
+      {
+        "pattern": "deliverables/timeline-vertical-proposal/prototype/**",
+        "reason": "Superseded standalone executable/scene captures. Prior proposal comparison sheets and specifications remain; current live seven-width renders, dense years and geometry evidence replace its static line diagram."
+      },
+      {
+        "pattern": "deliverables/timeline-vertical-proposal/desktop/**",
+        "reason": "Superseded standalone executable/scene captures. Prior proposal comparison sheets and specifications remain; current live seven-width renders, dense years and geometry evidence replace its static line diagram."
+      },
+      {
+        "pattern": "deliverables/timeline-vertical-proposal/current/**",
+        "reason": "Superseded standalone executable/scene captures. Prior proposal comparison sheets and specifications remain; current live seven-width renders, dense years and geometry evidence replace its static line diagram."
+      },
+      {
+        "pattern": "deliverables/timeline-vertical-proposal/proposal/**",
+        "reason": "Superseded standalone executable/scene captures. Prior proposal comparison sheets and specifications remain; current live seven-width renders, dense years and geometry evidence replace its static line diagram."
+      },
+      {
+        "pattern": "deliverables/timeline-vertical-proposal/index.html",
+        "reason": "Superseded standalone executable/scene captures. Prior proposal comparison sheets and specifications remain; current live seven-width renders, dense years and geometry evidence replace its static line diagram."
+      },
+      {
+        "pattern": "deliverables/timeline-vertical-refinement/before/**",
+        "reason": "Redundant before originals: native-pixel complete before/after comparison sheets are included for every requested width; complete local REVIEW retains originals."
+      },
+      {
+        "pattern": "deliverables/timeline-vertical-refinement/**.jpg",
+        "reason": "Earlier graph architecture study imagery; current Stage 3B native before/after comparisons show the retained architecture. Originals remain in complete local REVIEW."
+      },
+      {
+        "pattern": "deliverables/timeline-vertical-refinement/**.png",
+        "reason": "Earlier graph architecture study imagery; current Stage 3B native before/after comparisons show the retained architecture. Originals remain in complete local REVIEW."
+      },
+      {
+        "pattern": "deliverables/timeline-vertical-refinement/index.html",
+        "reason": "Earlier executable comparison viewer; current Stage 3B viewer includes the retained graph baseline and all current caption comparisons."
+      },
+      {
+        "pattern": "deliverables/timeline-vertical-proposal/**.jpg",
+        "reason": "Earlier graph architecture study imagery; current Stage 3B native before/after comparisons show the retained architecture. Originals remain in complete local REVIEW."
+      },
+      {
+        "pattern": "deliverables/timeline-vertical-proposal/**.png",
+        "reason": "Earlier graph architecture study imagery; current Stage 3B native before/after comparisons show the retained architecture. Originals remain in complete local REVIEW."
+      },
+      {
+        "pattern": "deliverables/timeline-vertical-proposal/index.html",
+        "reason": "Earlier executable comparison viewer; current Stage 3B viewer includes the retained graph baseline and all current caption comparisons."
+      },
+      {
+        "pattern": "deliverables/timeline-stage-3b/**.jpg",
+        "reason": "Superseded detached-caption evidence; the current six-width before/after series includes the same starting implementation and all requested regression years. Originals remain in complete local REVIEW."
+      },
+      {
+        "pattern": "deliverables/timeline-stage-3b/**.png",
+        "reason": "Superseded detached-caption evidence; the current six-width before/after series includes the same starting implementation and all requested regression years. Originals remain in complete local REVIEW."
+      },
+      {
+        "pattern": "deliverables/timeline-stage-3b/index.html",
+        "reason": "Superseded detached-caption viewer; current complete-connected viewer contains native starting/final comparisons."
+      },
+      {
+        "pattern": "deliverables/timeline-connected/**.jpg",
+        "reason": "Superseded whole-plot caption imagery/viewer. Current year-local task includes its task-start comparisons plus all final native scenes; prior measurements/decisions remain and complete local REVIEW retains original images."
+      },
+      {
+        "pattern": "deliverables/timeline-connected/index.html",
+        "reason": "Superseded whole-plot caption imagery/viewer. Current year-local task includes its task-start comparisons plus all final native scenes; prior measurements/decisions remain and complete local REVIEW retains original images."
+      },
+      {
+        "pattern": "deliverables/stage-7a1/**.jpg",
+        "reason": "Stage 7A is now owner-approved and closed. Current upload contains the complete Stage 7B modal assessment; prior navbar candidate reports/measurements remain, with full original assets in local REVIEW. Latest approved coordination evidence is retained as the navigation reference."
+      },
+      {
+        "pattern": "deliverables/stage-7a1/**.png",
+        "reason": "Stage 7A is now owner-approved and closed. Current upload contains the complete Stage 7B modal assessment; prior navbar candidate reports/measurements remain, with full original assets in local REVIEW. Latest approved coordination evidence is retained as the navigation reference."
+      },
+      {
+        "pattern": "deliverables/stage-7a1/**.webm",
+        "reason": "Stage 7A is now owner-approved and closed. Current upload contains the complete Stage 7B modal assessment; prior navbar candidate reports/measurements remain, with full original assets in local REVIEW. Latest approved coordination evidence is retained as the navigation reference."
+      },
+      {
+        "pattern": "deliverables/stage-7a2/**.jpg",
+        "reason": "Stage 7A is now owner-approved and closed. Current upload contains the complete Stage 7B modal assessment; prior navbar candidate reports/measurements remain, with full original assets in local REVIEW. Latest approved coordination evidence is retained as the navigation reference."
+      },
+      {
+        "pattern": "deliverables/stage-7a2/**.png",
+        "reason": "Stage 7A is now owner-approved and closed. Current upload contains the complete Stage 7B modal assessment; prior navbar candidate reports/measurements remain, with full original assets in local REVIEW. Latest approved coordination evidence is retained as the navigation reference."
+      },
+      {
+        "pattern": "deliverables/stage-7a2/**.webm",
+        "reason": "Stage 7A is now owner-approved and closed. Current upload contains the complete Stage 7B modal assessment; prior navbar candidate reports/measurements remain, with full original assets in local REVIEW. Latest approved coordination evidence is retained as the navigation reference."
+      },
+      {
+        "pattern": "deliverables/stage-7a2-refinement/**.jpg",
+        "reason": "Stage 7A is now owner-approved and closed. Current upload contains the complete Stage 7B modal assessment; prior navbar candidate reports/measurements remain, with full original assets in local REVIEW. Latest approved coordination evidence is retained as the navigation reference."
+      },
+      {
+        "pattern": "deliverables/stage-7a2-refinement/**.png",
+        "reason": "Stage 7A is now owner-approved and closed. Current upload contains the complete Stage 7B modal assessment; prior navbar candidate reports/measurements remain, with full original assets in local REVIEW. Latest approved coordination evidence is retained as the navigation reference."
+      },
+      {
+        "pattern": "deliverables/stage-7a2-refinement/**.webm",
+        "reason": "Stage 7A is now owner-approved and closed. Current upload contains the complete Stage 7B modal assessment; prior navbar candidate reports/measurements remain, with full original assets in local REVIEW. Latest approved coordination evidence is retained as the navigation reference."
+      },
+      {
+        "pattern": "deliverables/stage-7b-assessment/**.jpg",
+        "reason": "Prior assessment image/viewer duplicates the thirty current native before/after sheets. Full baseline remains in local REVIEW; current upload retains all Stage 7B.2 comparisons/current viewport captures plus representative original focus-reset and hidden-story failure views."
+      },
+      {
+        "pattern": "deliverables/stage-7b-assessment/index.html",
+        "reason": "Prior assessment image/viewer duplicates the thirty current native before/after sheets. Full baseline remains in local REVIEW; current upload retains all Stage 7B.2 comparisons/current viewport captures plus representative original focus-reset and hidden-story failure views."
+      },
+      {
+        "pattern": "deliverables/stage-7b2/**.jpg",
+        "reason": "Visually rejected first Stage 7B.2 candidate. Current refinement includes native original/rejected/restored desktop sheets and all original/restored six-width pairs. Full prior evidence remains in local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2/index.html",
+        "reason": "Visually rejected first Stage 7B.2 candidate. Current refinement includes native original/rejected/restored desktop sheets and all original/restored six-width pairs. Full prior evidence remains in local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-refinement/original/**.jpg",
+        "reason": "Every original image is retained at native pixel scale in its paired original/restored comparison. Separate full original viewport captures remain in local REVIEW; all current full viewport captures are included."
+      },
+      {
+        "pattern": "deliverables/stage-7a2-coordination/**.jpg",
+        "reason": "Stage 7A is owner-approved and unchanged. This upload prioritizes the complete six-width original/restored modal comparisons; canonical navigation approval, measurements and reports remain included. Full approved navigation imagery/recordings remain in local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7a2-coordination/**.png",
+        "reason": "Stage 7A is owner-approved and unchanged. This upload prioritizes the complete six-width original/restored modal comparisons; canonical navigation approval, measurements and reports remain included. Full approved navigation imagery/recordings remain in local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7a2-coordination/**.webm",
+        "reason": "Stage 7A is owner-approved and unchanged. This upload prioritizes the complete six-width original/restored modal comparisons; canonical navigation approval, measurements and reports remain included. Full approved navigation imagery/recordings remain in local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7a2-coordination/index.html",
+        "reason": "Stage 7A is owner-approved and unchanged. This upload prioritizes the complete six-width original/restored modal comparisons; canonical navigation approval, measurements and reports remain included. Full approved navigation imagery/recordings remain in local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-refinement/candidate/**.jpg",
+        "reason": "Current focused spacing comparisons contain the relevant restored before views at native scale and all current full viewport captures. Prior full candidate images remain in local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-refinement/comparison-*-320-*.jpg",
+        "reason": "Superseded at affected widths by current focused header/hero spacing comparisons. Original-design reference sources, dimensions, large-desktop comparisons and original/rejected/restored sheets remain."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-refinement/comparison-*-390-*.jpg",
+        "reason": "Superseded at affected widths by current focused header/hero spacing comparisons. Original-design reference sources, dimensions, large-desktop comparisons and original/rejected/restored sheets remain."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-refinement/comparison-*-768-*.jpg",
+        "reason": "Superseded at affected widths by current focused header/hero spacing comparisons. Original-design reference sources, dimensions, large-desktop comparisons and original/rejected/restored sheets remain."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-refinement/comparison-*-1440-*.jpg",
+        "reason": "Superseded at affected widths by current focused header/hero spacing comparisons. Original-design reference sources, dimensions, large-desktop comparisons and original/rejected/restored sheets remain."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-refinement/index.html",
+        "reason": "Use the current focused spacing viewer; earlier original-design measurements, reports, source provenance and selected desktop comparison sheets remain included."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-single-row/before/**.jpg",
+        "reason": "All fifteen task-start compositions are retained at native scale in current comparison sheets. Separate original viewport/header captures remain in local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-spacing/**.jpg",
+        "reason": "Prior two-row header/hero placement is superseded by current single-row five-width comparisons. Prior reports/measurements remain as provenance, and full images remain in local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-spacing/index.html",
+        "reason": "Prior two-row header/hero placement is superseded by current single-row five-width comparisons. Prior reports/measurements remain as provenance, and full images remain in local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-sydney/before/**.jpg",
+        "reason": "All actual Sydney before compositions and reading headers are retained at native scale in current comparison sheets. Separate original viewport images remain in local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-single-row/**.jpg",
+        "reason": "Visually rejected candidate used other stories and viewport-based breakpoints. The current upload prioritizes the complete actual Sydney investigation and ten-width comparisons. Prior source/measurement reports remain provenance; full imagery remains in local REVIEW."
+      },
+      {
+        "pattern": "deliverables/stage-7b2-single-row/index.html",
+        "reason": "Visually rejected candidate used other stories and viewport-based breakpoints. The current upload prioritizes the complete actual Sydney investigation and ten-width comparisons. Prior source/measurement reports remain provenance; full imagery remains in local REVIEW."
+      }
+    ],
+    "screenshotSeries": [
+      {
+        "directory": "deliverables/responsive-stage-1/screenshots",
+        "widths": [
+          390,
+          1440,
+          3840
+        ]
+      },
+      {
+        "directory": "deliverables/responsive-proposal/composition-limits",
+        "widths": []
+      },
+      {
+        "directory": "deliverables/opening-corrections/after",
+        "widths": [
+          390,
+          1440,
+          3840
+        ]
+      },
+      {
+        "directory": "deliverables/stage-4a-media",
+        "widths": [
+          390,
+          1440,
+          3840
+        ]
+      }
+    ]
+  },
+  "artifactRoots": [
+    {
+      "source": ".audit/2026-12-13/engineering-modal/deliverable",
+      "target": "deliverables/engineering-modal"
+    },
+    {
+      "source": ".audit/2026-12-13/stage-7b2-complete/evidence",
+      "target": "deliverables/stage-7b2-complete"
+    },
+    {
+      "source": ".audit/2026-12-13/stage-7b2-copy-offset/evidence",
+      "target": "deliverables/stage-7b2-copy-offset"
+    },
+    {
+      "source": ".audit/2026-12-13/stage-7b2-photo-frame/evidence",
+      "target": "deliverables/stage-7b2-photo-frame"
+    },
+    {
+      "source": ".audit/2026-12-13/stage-7b2-project-route/evidence",
+      "target": "deliverables/stage-7b2-project-route"
+    },
+    {
+      "source": ".audit/2026-12-13/stage-7b2-matrix/evidence",
+      "target": "deliverables/stage-7b2-matrix"
+    },
+    {
+      "source": ".audit/2026-12-13/stage-7b2-square1200/evidence",
+      "target": "deliverables/stage-7b2-square1200"
+    },
+    {
+      "source": ".audit/2026-12-13/stage-7b2-original-photo/evidence",
+      "target": "deliverables/stage-7b2-original-photo"
+    },
+    {
+      "source": ".audit/2026-12-13/stage-7b2-desktop-copy/evidence",
+      "target": "deliverables/stage-7b2-desktop-copy"
+    },
+    {
+      "source": ".audit/2026-12-13/stage-7b2-tall-portrait/evidence",
+      "target": "deliverables/stage-7b2-tall-portrait"
+    },
+    {
+      "source": ".audit/2026-12-13/stage-7b2-photo-room/evidence",
+      "target": "deliverables/stage-7b2-photo-room"
+    },
+    {
+      "source": ".audit/2026-12-13/stage-7b2-sydney/evidence",
+      "target": "deliverables/stage-7b2-sydney"
+    },
+    {
+      "source": ".audit/2026-12-13/stage-7b2-single-row/evidence",
+      "target": "deliverables/stage-7b2-single-row"
+    },
+    {
+      "source": ".audit/2026-12-13/stage-7b2-spacing/evidence",
+      "target": "deliverables/stage-7b2-spacing"
+    },
+    {
+      "source": ".audit/2026-12-13/stage-7b2-refinement/evidence",
+      "target": "deliverables/stage-7b2-refinement"
+    },
+    {
+      "source": ".audit/2026-12-12/stage-7b2/evidence",
+      "target": "deliverables/stage-7b2"
+    },
+    {
+      "source": ".audit/2026-12-12/stage-7b-assessment/evidence",
+      "target": "deliverables/stage-7b-assessment"
+    },
+    {
+      "source": ".audit/2026-12-12/stage-7a2-coordination/evidence",
+      "target": "deliverables/stage-7a2-coordination"
+    },
+    {
+      "source": ".audit/2026-12-12/stage-7a2-refinement/evidence",
+      "target": "deliverables/stage-7a2-refinement"
+    },
+    {
+      "source": ".audit/2026-12-12/stage-7a2/evidence",
+      "target": "deliverables/stage-7a2"
+    },
+    {
+      "source": ".audit/2026-12-10/stage-7a1/evidence",
+      "target": "deliverables/stage-7a1"
+    },
+    {
+      "source": ".audit/2026-12-10/footer-composition/evidence",
+      "target": "deliverables/footer-composition"
+    },
+    {
+      "source": ".audit/2026-12-10/stage-6b/evidence",
+      "target": "deliverables/stage-6b"
+    },
+    {
+      "source": ".audit/2026-12-10/stage-6a/evidence",
+      "target": "deliverables/stage-6a"
+    },
+    {
+      "source": "public/images/projects/archive",
+      "target": "deliverables/implementation/public/images/projects/archive"
+    },
+    {
+      "source": "scripts/generate-project-mosaic.mjs",
+      "target": "deliverables/implementation/scripts/generate-project-mosaic.mjs"
+    },
+    {
+      "source": "src",
+      "target": "deliverables/implementation/src"
+    },
+    {
+      "source": "scripts/export-review.mjs",
+      "target": "deliverables/review-workflow/scripts/export-review.mjs"
+    },
+    {
+      "source": "scripts/review-upload.mjs",
+      "target": "deliverables/review-workflow/scripts/review-upload.mjs"
+    },
+    {
+      "source": "scripts/review-package.json",
+      "target": "deliverables/review-workflow/scripts/review-package.json"
+    },
+    {
+      "source": "scripts/review-global-instructions.md",
+      "target": "deliverables/review-workflow/scripts/review-global-instructions.md"
+    },
+    {
+      "source": "scripts/install-review-instructions.ps1",
+      "target": "deliverables/review-workflow/scripts/install-review-instructions.ps1"
+    },
+    {
+      "source": "package.json",
+      "target": "deliverables/implementation/package.json"
+    },
+    {
+      "source": "package-lock.json",
+      "target": "deliverables/implementation/package-lock.json"
+    },
+    {
+      "source": "next.config.mjs",
+      "target": "deliverables/implementation/next.config.mjs"
+    },
+    {
+      "source": "tsconfig.json",
+      "target": "deliverables/implementation/tsconfig.json"
+    },
+    {
+      "source": "eslint.config.mjs",
+      "target": "deliverables/implementation/eslint.config.mjs"
+    },
+    {
+      "source": "postcss.config.js",
+      "target": "deliverables/implementation/postcss.config.js"
+    },
+    {
+      "source": "netlify.toml",
+      "target": "deliverables/implementation/netlify.toml"
+    },
+    {
+      "source": ".gitignore",
+      "target": "deliverables/implementation/.gitignore"
+    }
+  ]
+}

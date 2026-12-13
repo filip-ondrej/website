@@ -3,6 +3,7 @@
 import * as React from 'react';
 import clsx from 'clsx';
 import { LineAnchor } from '@/components/00_LineAnchor';
+import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
 
 export type CollaborationTitleProps = {
     lines?: string[];
@@ -19,16 +20,16 @@ const styles = `
 .ct-wrap {
   position: relative;
   width: 100%;
+  --ct-line-radius: calc(var(--r-line-active) / 2);
+  --ct-right: calc(var(--ct-spine-x) + var(--ct-gap) + var(--ct-line-radius) - var(--ct-ink-right, 0px));
   container-type: inline-size;
   isolation: isolate;
   z-index: 1;
-  /* Bounded Journey: content-driven height = compact lead-in + title + small
-     trailing, instead of a fixed box. The lead-in is constant across all title
-     sections regardless of line count, so every gap matches and nothing clips
-     at any width. */
+  /* One visible clearance on all three sides. Font insets compensate the
+     line box; the reserve is part of the strip clearance, never added to it. */
   display: flex;
   flex-direction: column;
-  padding-top: calc(var(--ct-lead) + var(--ct-gap));
+  padding-top: calc(var(--ct-lead) + var(--ct-gap) + var(--ct-line-radius) - var(--ct-ink-top, 0px));
   padding-bottom: var(--ct-trail);
 }
 
@@ -37,6 +38,7 @@ const styles = `
   position: relative;
   align-self: flex-end;
   margin: 0 var(--ct-right) 0 0;
+  max-width: calc(100% - var(--ct-right) - 20px);
 
   display: flex;
   flex-direction: column;
@@ -51,8 +53,7 @@ const styles = `
   font-weight: 900;
   pointer-events: none;
 
-  /* --ct-scale and --ct-right are set inline on .ct-wrap from the scale and
-     rightOffsetPx props (prop-driven, no-op at the 1440 reference). */
+  /* Preserve the original section-specific display size and weight. */
   --ct-size: calc(var(--ct-scale) * clamp(64px, 8.4cqi, 160px));
 }
 @supports not (font-size: 1cqi) {
@@ -65,6 +66,7 @@ const styles = `
   font-size: var(--ct-size);
   overflow: hidden;
 }
+.ct-phrase { display: inline-block; white-space: nowrap; }
 
 /* Word slide-up animation */
 .ct-word {
@@ -99,12 +101,12 @@ const styles = `
 /* ---------------------- TUNNEL ELLIPSE (SVG) ---------------------- */
 .ct-tunnel-svg {
   position: absolute;
-  bottom: 12px;
+  bottom: calc(var(--r-collab-portal-gap) - var(--ct-reserve-below));
   /* Track the spine exactly — one source of truth (--ct-spine-x, set inline on .ct-wrap). */
   right: var(--ct-spine-x);
-  width: clamp(80px, 11vw, 100px);
-  height: clamp(16px, 2.5vw, 20px);
-  transform: translateX(50%) translateY(3px);
+  width: var(--r-collab-portal-width);
+  height: calc(var(--r-collab-portal-width) / 5);
+  transform: translate(50%, 50%);
   pointer-events: none;
   overflow: visible;
 }
@@ -154,6 +156,76 @@ export default function CollaborationTitle({
 
     const [visible, setVisible] = React.useState(false);
     const [tunnelReady, setTunnelReady] = React.useState(false);
+
+    React.useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const followingTitle = el.closest('#collaborate')?.nextElementSibling?.querySelector<HTMLElement>('.prt-wrap');
+        const property = '--ct-single-line-reference';
+        let ownedReference = '';
+        const context = document.createElement('canvas').getContext('2d');
+        let disposed = false;
+        const syncReference = () => {
+            if (disposed) return;
+            const title = el.querySelector<HTMLElement>('.ct-title');
+            const line = el.querySelector<HTMLElement>('.ct-line');
+            const crossing = el.querySelector<HTMLElement>('[data-line-anchor="ct-middle-right"]');
+            if (context && title && line && crossing) {
+                const lineHeight = parseFloat(getComputedStyle(line).lineHeight);
+                let top = Infinity, bottom = Infinity, right = Infinity;
+                const titleRight = title.getBoundingClientRect().right;
+                for (const word of title.querySelectorAll<HTMLElement>('.ct-word')) {
+                    const style = getComputedStyle(word);
+                    context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+                    context.letterSpacing = style.letterSpacing;
+                    const metrics = context.measureText(word.textContent ?? '');
+                    // A zero-size inline probe gives the real DOM baseline, including
+                    // the font's leading. Its Y animation cancels against its parent.
+                    const probe = document.createElement('span');
+                    probe.style.cssText = 'display:inline-block;width:0;height:0;padding:0;margin:0;vertical-align:baseline';
+                    word.append(probe);
+                    const bounds = word.getBoundingClientRect();
+                    const baseline = probe.getBoundingClientRect().top - bounds.top;
+                    probe.remove();
+                    top = Math.min(top, baseline - metrics.actualBoundingBoxAscent);
+                    bottom = Math.min(bottom, lineHeight - baseline - metrics.actualBoundingBoxDescent);
+                    right = Math.min(right, titleRight - bounds.left - metrics.actualBoundingBoxRight);
+                }
+                if (![top, bottom, right].every(Number.isFinite)) return;
+                for (const [name, value] of [['top', top], ['bottom', bottom], ['right', right]] as const) {
+                    const property = `--ct-ink-${name}`;
+                    const length = `${value.toFixed(3)}px`;
+                    if (el.style.getPropertyValue(property) !== length) el.style.setProperty(property, length);
+                }
+                // Equivalent one-line composition: top clearance + one line's ink
+                // + bottom clearance. Actual wrapped title height never enters it.
+                const titleGap = title.getBoundingClientRect().top - crossing.getBoundingClientRect().top;
+                const wrapper = getComputedStyle(el);
+                const trail = parseFloat(wrapper.paddingBottom) + parseFloat(wrapper.marginBottom);
+                if (followingTitle && Number.isFinite(lineHeight) && Number.isFinite(trail)) {
+                    const reference = `${(titleGap + lineHeight + trail).toFixed(3)}px`;
+                    if (followingTitle.style.getPropertyValue(property) !== reference) {
+                        followingTitle.style.setProperty(property, reference);
+                    }
+                    ownedReference = reference;
+                }
+            }
+            requestAnchorMeasurements();
+        };
+        const observer = new ResizeObserver(syncReference);
+        observer.observe(el);
+        document.fonts.addEventListener('loadingdone', syncReference);
+        void document.fonts.ready.then(syncReference);
+        syncReference();
+        return () => {
+            disposed = true;
+            observer.disconnect();
+            document.fonts.removeEventListener('loadingdone', syncReference);
+            if (followingTitle?.style.getPropertyValue(property) === ownedReference) {
+                followingTitle.style.removeProperty(property);
+            }
+        };
+    }, [reserveBelowPx]);
 
     // Title words: start when this section enters viewport
     React.useEffect(() => {
@@ -213,35 +285,40 @@ export default function CollaborationTitle({
         () => lines.map((line) => line.split(' ').filter(Boolean)),
         [lines]
     );
+    const renderWords = (words: string[], lineIdx: number, offset = 0) => words.map((word, wordIdx) => (
+        <React.Fragment key={`${lineIdx}-${offset + wordIdx}-${word}`}>
+            <span className="ct-word" style={{ '--ct-i': lineIdx * 10 + offset + wordIdx } as React.CSSProperties}>{word}</span>
+            {wordIdx < words.length - 1 && ' '}
+        </React.Fragment>
+    ));
 
-    // Shared CSS variables: title positioned from RIGHT. Bounded Journey: the line
-    // + title sit at a compact, constant lead-in from the top (not 50% of a tall
-    // box), so the gap matches the other title sections regardless of line count.
-    // The section is fully content-driven.
+    // Keep the original section lead and responsive optical gap. Ink insets and
+    // stroke radius turn that one gap into equal visible clearances; wrapped
+    // lines add normal-flow height above the strip only.
     const wrapperStyle: React.CSSProperties & {
         ['--ct-scale']: string;
-        ['--ct-right']: string;
+        ['--ct-reference-right']: string;
         ['--ct-spine-x']: string;
         ['--ct-lead']: string;
         ['--ct-gap']: string;
         ['--ct-trail']: string;
         ['--ct-under']: string;
+        ['--ct-reserve-below']: string;
     } = {
         ['--ct-scale']: String(scale),
         // Fluid right-edge offset (see --ct-right in styles): floors at gutter, caps at rem,
         // tracks vw so it stays glued to the spine on resize. No-op at 1440.
-        ['--ct-right']: `clamp(var(--gutter), ${rightOffsetPx / 14.4}vw, ${rightOffsetPx / 16}rem)`,
-        // The vertical spine's x-position (from either edge), mirroring 00_LineAnchor's uiScale.
-        ['--ct-spine-x']: 'clamp(18px, min(6.944vw, 6.25rem), 160px)',
+        ['--ct-reference-right']: `clamp(var(--gutter), ${rightOffsetPx / 14.4}vw, calc(${rightOffsetPx / 16} * var(--legacy-rem)))`,
+        // Canonical viewport rail, shared with every title anchor and the tunnel.
+        ['--ct-spine-x']: 'var(--r-spine-content-inset)',
         // lead-in (space above the line) — compact, the gap from the previous section
         ['--ct-lead']: 'clamp(140px, 26vh, 300px)',
-        // line→title gap == the title's RIGHT inset (spine→title, this title is right-
-        // aligned), so top & right stay equal and both scale with width. 100px at 1440.
-        ['--ct-gap']: 'calc(var(--ct-right) - var(--ct-spine-x))',
-        // trailing below the title — smaller than the lead-in
-        ['--ct-trail']: 'clamp(20px, 4vh, 50px)',
+        // Retain the original responsive optical spacing, shared by every side.
+        ['--ct-gap']: 'calc(var(--ct-reference-right) - clamp(18px, min(6.944vw, calc(6.25 * var(--legacy-rem))), 160px))',
+        ['--ct-trail']: 'max(0px, calc(var(--ct-gap) - var(--ct-ink-bottom, 0px) - var(--ct-reserve-below)))',
         // title top / under-anchor point
-        ['--ct-under']: 'calc(var(--ct-lead) + var(--ct-gap))',
+        ['--ct-under']: 'calc(var(--ct-lead) + var(--ct-gap) + var(--ct-line-radius) - var(--ct-ink-top, 0px))',
+        ['--ct-reserve-below']: `min(${reserveBelowPx}px, max(0px, calc(var(--ct-gap) - var(--ct-ink-bottom, 0px))))`,
     };
 
     return (
@@ -254,7 +331,7 @@ export default function CollaborationTitle({
                     visible && 'ct-wrap--visible',
                     tunnelReady && 'ct-wrap--tunnel-ready'
                 )}
-                style={{ ...wrapperStyle, marginBottom: reserveBelowPx }}
+                style={{ ...wrapperStyle, marginBottom: 'var(--ct-reserve-below)' }}
                 aria-hidden="true"
             >
                 <style>{styles}</style>
@@ -270,22 +347,22 @@ export default function CollaborationTitle({
                     <div className="pointer-events-none absolute inset-0 z-[5]">
                         {/* MIRRORED: start/top on the LEFT */}
                         <div className="absolute left-0 top-[12px]">
-                            <LineAnchor id="ct-start-left-top" position="left" offsetX={100} />
+                        <LineAnchor id="ct-start-left-top" position="left" offsetX={100} rail="content" />
                         </div>
                         {/* Middle horizontal line - rides the title's lead-in (Bounded Journey) */}
                         <div className="absolute left-0 w-0" style={{ top: 'var(--ct-lead)' }}>
-                            <LineAnchor id="ct-middle-left" position="left" offsetX={100} />
+                        <LineAnchor id="ct-middle-left" position="left" offsetX={100} rail="content" />
                         </div>
                         <div className="absolute right-0 w-0" style={{ top: 'var(--ct-lead)' }}>
-                            <LineAnchor id="ct-middle-right" position="right" offsetX={100} />
+                            <LineAnchor id="ct-middle-right" position="right" offsetX={100} rail="content" />
                         </div>
                         {/* Under anchor on the RIGHT */}
                         <div className="absolute right-0 w-0" style={{ top: 'var(--ct-under)' }}>
-                            <LineAnchor id="ct-under-right" position="right" offsetX={100} />
+                            <LineAnchor id="ct-under-right" position="right" offsetX={100} rail="content" />
                         </div>
                         {/* Bottom anchor on the RIGHT */}
-                        <div className="absolute right-0 bottom-[12px]">
-                            <LineAnchor id="ct-bottom-right" position="right" offsetX={100} />
+                        <div className="absolute right-0" style={{ bottom: 'calc(var(--r-collab-portal-gap) - var(--ct-reserve-below) - var(--r-collab-portal-depth))' }}>
+                            <LineAnchor id="ct-bottom-right" position="right" offsetX={100} rail="content" />
                         </div>
 
                         {/* SVG Tunnel ellipse around bottom anchor - layered rings with strokes */}
@@ -388,26 +465,10 @@ export default function CollaborationTitle({
                 <h1 className={clsx('ct-title', visible && 'ct-visible')}>
                     {allLines.map((words, lineIdx) => (
                         <span key={lineIdx} className="ct-line">
-                            {words.map((word, wordIdx) => {
-                                const idx = lineIdx * 10 + wordIdx;
-                                const isLast = wordIdx === words.length - 1;
-
-                                return (
-                                    <React.Fragment key={`${lineIdx}-${wordIdx}-${word}`}>
-                                        <span
-                                            className="ct-word"
-                                            style={
-                                                {
-                                                    ['--ct-i']: idx,
-                                                } as React.CSSProperties
-                                            }
-                                        >
-                                            {word}
-                                        </span>
-                                        {!isLast && ' '}
-                                    </React.Fragment>
-                                );
-                            })}
+                            {allLines.length === 1 && words.join(' ') === 'TRUSTED BY THE BEST' ? <>
+                                <span className="ct-phrase">{renderWords(words.slice(0, 2), lineIdx)}</span>{' '}
+                                <span className="ct-phrase">{renderWords(words.slice(2), lineIdx, 2)}</span>
+                            </> : renderWords(words, lineIdx)}
                         </span>
                     ))}
                 </h1>

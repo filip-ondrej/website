@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { LineAnchor } from '@/components/00_LineAnchor';
+import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
 
 type Props = {
     className?: string;
@@ -15,9 +16,8 @@ type Props = {
     staggerMs?: number;
     threshold?: number;
     rootMargin?: string;
-    /* Lead-in gap (vh) from the section top to where the spine turns horizontal.
-       This is the dramatic empty space after the Hero. Clamped [180px, 460px] so
-       it stays bounded on very short/tall screens. Lower = tighter top. */
+    /* Requested viewport lead, bounded by the canonical opening rhythm.
+       Portrait uses the content spacing role rather than this landscape lead. */
     leadInVH?: number;
 };
 
@@ -37,6 +37,13 @@ export default function TitleRevealPro({
                                        }: Props) {
     const wrapRef = React.useRef<HTMLDivElement | null>(null);
     const hasRevealedRef = React.useRef(false);
+
+    React.useEffect(() => {
+        if (!wrapRef.current) return;
+        const resize = new ResizeObserver(requestAnchorMeasurements);
+        resize.observe(wrapRef.current);
+        return () => resize.disconnect();
+    }, []);
 
     React.useEffect(() => {
         const el = wrapRef.current;
@@ -68,75 +75,44 @@ export default function TitleRevealPro({
     return (
         <section
             className={`trp-section relative ${className ?? ''}`}
-            style={{
-                /* Height is content-driven (lead-in + offset + title + trailing),
-                   NOT a flat vh box — a vh box made the trailing grow with screen
-                   height; this keeps it small & consistent (Bounded-Journey model).
-                   These MUST be inline (not styled-jsx): the line anchors measure
-                   their position on mount, so the height has to exist at first
-                   paint or the section collapses and the spine draws above it. */
-                ['--trp-small' as string]: `calc(${fontScale} * 4.32rem)`,   // ≈ 4.8vw @1440
-                ['--trp-xlarge' as string]: `calc(${fontScale} * 8.64rem)`,  // ≈ 9.6vw @1440
-                ['--trp-block-h' as string]: 'calc((2 * var(--trp-small) + var(--trp-xlarge)) * 0.95)',
-                ['--trp-lead' as string]: `clamp(180px, ${leadInVH}vh, 460px)`,
-                ['--trp-trail' as string]: '0px',
-                /* Line→title gap, width-scaled to mirror the spine's inset (= 100px
-                   at 1440, no-op there) so it shrinks with the title instead of
-                   staying a fixed 100px. Matches §4 TimelineTitle's --tt-gap law. */
-                ['--trp-gap' as string]: 'clamp(18px, min(6.944vw, 6.25rem), 160px)',
-                height: `calc(var(--trp-lead) + var(--trp-gap) + var(--trp-block-h) + var(--trp-trail))`,
-                position: 'relative',
-                overflow: 'clip',
-                isolation: 'isolate',
-            } as React.CSSProperties}
         >
+            <div className="r-frame"><div className="trp-layout opening-layout r-layout" style={{
+                '--trp-font-factor': fontScale / 1.15,
+                '--trp-requested-lead': `${leadInVH}svh`,
+            } as React.CSSProperties}>
             {/* ===== Anchors overlay (fills section) ===== */}
             <div className="pointer-events-none absolute inset-0 z-[10]">
                 {/* Top: where the line enters this section */}
-                <div className="absolute left-0 top-[40px]">
-                    <LineAnchor id="titlereveal-top" position="left" offsetX={100} />
+                <div className="absolute inset-x-0" style={{ top: 'var(--r-space-6)' }}>
+                    <LineAnchor id="titlereveal-top" position="left" space="composition" />
                 </div>
 
                 {/* Middle pair: horizontal run - at the end of the lead-in gap */}
-                <div className="absolute left-0 w-0" style={{ top: 'var(--trp-lead)' }}>
-                    <LineAnchor id="titlereveal-left" position="left" offsetX={100} />
+                <div className="absolute inset-x-0" style={{ top: 'var(--trp-lead)' }}>
+                    <LineAnchor id="titlereveal-left" position="left" space="composition" />
                 </div>
-                <div className="absolute right-0 w-0" style={{ top: 'var(--trp-lead)' }}>
-                    <LineAnchor id="titlereveal-right" position="right" offsetX={100} />
+                <div className="absolute inset-x-0" style={{ top: 'var(--trp-lead)' }}>
+                    <LineAnchor id="titlereveal-right" position="right" space="composition" />
                 </div>
 
                 {/* Below point: line→title gap below the horizontal line */}
-                <div className="absolute left-0 w-0" style={{ top: `calc(var(--trp-lead) + var(--trp-gap))` }}>
-                    <LineAnchor id="titlereveal-below" position="right" offsetX={100} />
+                <div className="absolute inset-x-0" style={{ top: `calc(var(--trp-lead) + var(--trp-gap))` }}>
+                    <LineAnchor id="titlereveal-below" position="right" space="composition" />
                 </div>
 
                 {/* Bottom: where the line exits this section */}
-                <div className="absolute right-0 bottom-[40px]">
-                    <LineAnchor id="titlereveal-bottom" position="right" offsetX={100} />
+                <div className="absolute inset-x-0" style={{ bottom: 'var(--r-space-6)' }}>
+                    <LineAnchor id="titlereveal-bottom" position="right" space="composition" />
                 </div>
             </div>
 
             {/* Title positioned below the horizontal line */}
             <div
                 ref={wrapRef}
-                className="trp-wrap"
+                className="trp-wrap r-content"
                 data-reveal="0"
                 aria-label="Intro title"
-                style={{
-                    position: 'absolute',
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    /* Sits a width-scaled gap below the spine's horizontal run. The
-                       section grows to fit it (see .trp-section height), so it
-                       can't clip and needs no height-based lift hack. */
-                    top: `calc(var(--trp-lead) + var(--trp-gap))`,
-                    width: '100%',
-                    /* Stay inside the gutters so the title never overlaps the
-                       progressline spine (which sits at 6.25rem from each edge). */
-                    maxWidth: 'min(calc(100vw - 2 * var(--gutter)), 1400px)',
-                    textAlign: 'center',
-                    pointerEvents: 'none',
-                }}
+
             >
                 <div>
                     <h1 className="trp-title">
@@ -145,7 +121,7 @@ export default function TitleRevealPro({
                         </span>
                         <span className="trp-line trp-xlarge trp-gold">{mid}</span>
                         <span className="trp-line trp-small">
-                            {botLeft} <span className="trp-gold">{botGold}</span>
+                            <span>{botLeft}</span> <span className="trp-gold trp-invitation">{botGold}</span>
                         </span>
                     </h1>
                 </div>
@@ -168,17 +144,20 @@ export default function TitleRevealPro({
           will-change: transform, opacity;
         }
 
-        /* Width-only sizing: the type rides the fluid root (vars defined inline on
-           .trp-section) and no longer shrinks with viewport HEIGHT — that was the
-           scaling inconsistency vs. the Hero. The section grows to fit the type,
-           so there's no clipping to compensate for. */
+        /* Canonical statement roles; the section grows with the actual text. */
         .trp-small {
           font-weight: 800;
-          font-size: var(--trp-small);
+          font-size: min(var(--trp-small), calc((100cqw - var(--r-content-inset) - var(--r-content-end)) * .09));
+          white-space: nowrap;
         }
         .trp-xlarge {
           font-weight: 900;
           font-size: var(--trp-xlarge);
+        }
+        @media (max-width: 639px) {
+          .trp-small {
+            font-size: min(var(--trp-small), calc((100cqw - var(--r-content-inset) - var(--r-content-end)) * .085));
+          }
         }
 
         .trp-gold {
@@ -276,19 +255,6 @@ export default function TitleRevealPro({
           }
         }
 
-        @media (max-width: 768px) {
-          .trp-wrap {
-            max-width: calc(100vw - 2 * var(--gutter)) !important;
-          }
-        }
-        /* XXS phones: drop the desktop px floors so the title shrinks with the
-           narrow viewport. Caps match the base floors (28px / 48px) so the size
-           is CONTINUOUS at the 480px boundary (no upward bump) and only shrinks
-           below it. */
-        @media (max-width: 480px) {
-          .trp-small  { font-size: calc(${fontScale} * clamp(16px, 5.8vw, 28px)); }
-          .trp-xlarge { font-size: calc(${fontScale} * clamp(26px, 10vw, 48px)); }
-        }
         @media (prefers-reduced-motion: reduce) {
           .trp-wrap[data-reveal] .trp-line {
             animation: none !important;
@@ -301,6 +267,7 @@ export default function TitleRevealPro({
           }
         }
       `}</style>
+            </div></div>
         </section>
     );
 }

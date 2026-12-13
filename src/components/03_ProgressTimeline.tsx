@@ -1,12 +1,15 @@
 'use client';
 
 import React from 'react';
+import { layoutTimelineCaptions, wrapCaption, inflate, CaptionRoute } from '@/lib/timelineCaptionLayout';
+import { flushSync } from 'react-dom';
 import clsx from 'clsx';
 import { motion, AnimatePresence, useReducedMotion, useMotionValue, useTransform, animate } from 'framer-motion';
 import { filipRealEvents, chapterLines, impactConfig } from '@/data/graphData';
 import AchievementModal, { AchievementData } from './AchievementModal';
 import { loadAchievement } from '@/lib/loadAchievement';
 import { LineAnchor } from '@/components/00_LineAnchor';
+import { requestAnchorMeasurements, requestAnchorLayoutFrame } from '@/lib/lineAnchorRegistry';
 
 // ==================== TYPES ====================
 export type ProgressEvent = {
@@ -68,56 +71,59 @@ function spansForGap(
     baseYearWidth: number,
     expandedFactor: number,
     FIXED_TOTAL_WIDTH: number,
-    gap: number
+    gap: number,
+    minimumWidth = 30
 ) {
     const sumWidths = FIXED_TOTAL_WIDTH - (TOTAL_YEARS - 1) * gap;
     const big = baseYearWidth * expandedFactor;
     const remaining = sumWidths - big;
-    const small = Math.max(30, remaining / (TOTAL_YEARS - 1));
+    const small = Math.max(minimumWidth, remaining / (TOTAL_YEARS - 1));
     return { normal: small, big };
 }
 
 // ==================== HOOKS ====================
-function useContainerWidth(ref: React.RefObject<HTMLDivElement | null>) {
-    const [width, setWidth] = React.useState(0);
-
+// Read the actual CSS-sized plots. Both SVGs and pointer transforms consume
+// these fractional dimensions; CSS owns all scale/height/reflow formulas.
+function useGraphMetrics(
+    plotRef: React.RefObject<HTMLDivElement | null>,
+    sectionRef: React.RefObject<HTMLDivElement | null>,
+) {
+    const [metrics, setMetrics] = React.useState({ width: 1240, height: 650, uiScale: 1, vertical: false, yearHeight: 140, eventSpace: 64, fontRevision: 0 });
     React.useEffect(() => {
-        const el = ref.current;
-        if (!el) return;
-
-        const updateWidth = () => {
-            // Measure the CONTENT width (clientWidth includes the wrap's L/R padding).
-            // The SVG renders at this content width, so the viewBox must use it too —
-            // otherwise the viewBox is ~200px wider than the SVG and xMidYMid "meet"
-            // scales the chart down + centers it, leaving empty letterbox bars at the
-            // top and bottom of the plot. Subtracting the padding kills the letterbox.
-            const cs = getComputedStyle(el);
-            const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-            const w = el.clientWidth - padX;
-            setWidth(Math.max(0, Math.round(w)));
+        const plot = plotRef.current, section = sectionRef.current;
+        if (!plot || !section) return;
+        let frame = 0, alive = true;
+        const read = () => {
+            frame = 0;
+            const box = plot.getBoundingClientRect(), cs = getComputedStyle(plot);
+            const baseHeight = plot.querySelector<HTMLElement>('[data-timeline-height]')?.getBoundingClientRect().height ?? box.height;
+            const next = { width: box.width, height: baseHeight,
+                uiScale: parseFloat(cs.getPropertyValue('--r-timeline-unit')) || 1,
+                vertical: cs.getPropertyValue('--r-timeline-vertical').trim() === '1',
+                yearHeight: parseFloat(cs.getPropertyValue('--r-timeline-year-height')) || 140,
+                eventSpace: parseFloat(cs.getPropertyValue('--r-timeline-event-space')) || 64 };
+            setMetrics(prev => Object.entries(next).every(([key, value]) => prev[key as keyof typeof next] === value) ? prev : { ...prev, ...next });
+            requestAnchorMeasurements();
         };
-
-        // rAF-batch (was a 150ms debounce). The debounce made width land ~150ms after
-        // the immediate height/scale updates on resize → a transient frame where the
-        // chart's width disagreed with its height/dot-scale. rAF keeps them in lockstep.
-        let scheduled = 0;
-        const scheduleUpdate = () => {
-            cancelAnimationFrame(scheduled);
-            scheduled = requestAnimationFrame(updateWidth);
+        const schedule = () => { if (!frame) frame = requestAnimationFrame(read); };
+        const fontsChanged = () => {
+            if (!alive) return;
+            setMetrics(prev => ({ ...prev, fontRevision: prev.fontRevision + 1 }));
+            schedule();
         };
-
-        const rafId = requestAnimationFrame(updateWidth);
-        const ro = new ResizeObserver(scheduleUpdate);
-        ro.observe(el);
-
+        const observer = new ResizeObserver(schedule);
+        observer.observe(plot); observer.observe(section);
+        window.addEventListener('resize', schedule);
+        document.fonts.addEventListener('loadingdone', fontsChanged);
+        void document.fonts.ready.then(fontsChanged);
+        read();
         return () => {
-            cancelAnimationFrame(rafId);
-            cancelAnimationFrame(scheduled);
-            ro.disconnect();
+            alive = false; cancelAnimationFrame(frame); observer.disconnect();
+            window.removeEventListener('resize', schedule);
+            document.fonts.removeEventListener('loadingdone', fontsChanged);
         };
-    }, [ref]);
-
-    return width;
+    }, [plotRef, sectionRef]);
+    return metrics;
 }
 
 function useHintVisibility() {
@@ -153,76 +159,13 @@ function useHintVisibility() {
     return { showHint, hasEverInteracted, onInteraction, toggleHint };
 }
 
-// Fluid chart metrics — both derive from the fluid root font, so they share ONE
-// rAF-batched resize listener (was two separate immediate listeners). Computing and
-// committing them together guarantees the dot/type scale and the height never update
-// on different frames.
-//   • uiScale = rootFont/16 — width-driven scale for SVG interior type + dots. 1 at
-//     the 1440 reference (no-op there), scales with the site otherwise.
-//   • height  = width-driven (rides uiScale) AND clamped to a fraction of viewport
-//     height, so the legend (top) and the bottom of the graph stay visible together
-//     on one screen — not just on tall 16:10 displays. On short viewports the vh cap
-//     wins and the chart shrinks to fit. Reference = 650 at 1440.
-// Updates on the same `resize` signal the spine LineAnchors listen to, so metrics +
-// anchors re-measure together and the spine never desyncs. SSR/initial == 1440 values
-// (no hydration mismatch).
-function useFluidMetrics() {
-    const [m, setM] = React.useState({ uiScale: 1, height: 650 });
-    React.useEffect(() => {
-        let scheduled = 0;
-        const compute = () => {
-            const rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-            const uiScale = rootPx / 16;                                     // 1 at 1440; tracks the fluid root
-            const base = 650 * uiScale;                                      // width-driven reference height
-            const cap = 0.73 * (window.innerHeight || 800);                  // fit legend + graph on one screen
-            const height = Math.round(Math.max(380, Math.min(base, cap, 840)));
-            setM(prev => (prev.uiScale === uiScale && prev.height === height) ? prev : { uiScale, height });
-        };
-        const onResize = () => {
-            cancelAnimationFrame(scheduled);
-            scheduled = requestAnimationFrame(compute);
-        };
-        compute();
-        window.addEventListener('resize', onResize);
-        return () => {
-            cancelAnimationFrame(scheduled);
-            window.removeEventListener('resize', onResize);
-        };
-    }, []);
-    return m;
-}
-
 // ==================== STYLES ====================
 const styles = `
-.tl-wrap {
-    position: relative;
-    overflow-x: hidden; /* no horizontal scroll */
-    overflow-y: visible;
-    /* rem so the side padding scales with the fluid engine and stays aligned
-       with the LineAnchor spine (also scaled). 6.25rem == 100px at the 1440
-       reference, matching the spine's offsetX={100}. */
-    padding: 1.25rem 6.25rem;
-    box-sizing: border-box;
-    min-height: 400px;
-    outline: none;
-}
 
-@media (max-width: 768px) {
-    .tl-wrap {
-        padding-left: 1.25rem;
-        padding-right: 1.25rem;
-    }
-}
 
-.tl-rail {
-    position: relative;
-    margin: 0 auto;
-    will-change: width;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 0;
-}
+
+
+
 
 .tl-plot { position: relative; }
 
@@ -232,32 +175,32 @@ const styles = `
     right: auto;
     display: flex;
     align-items: center;
-    gap: clamp(8px, 1.5vw, 12px);
+    gap: var(--r-space-3);
     pointer-events: none;
     background: transparent;
     /* Stay one rigid unit on the controls line so the legend never interleaves
        mid-row. When the line gets tight the WHOLE legend drops to its own line
        (see the stacked media query below), where wrapping is re-enabled. */
-    flex-wrap: nowrap;
-    row-gap: clamp(6px, 1vw, 8px);
+    flex-wrap: wrap;
+    row-gap: var(--r-space-2);
 }
 .tl-legend-title{
-    font:600 clamp(9px, 1.2vw, 10px)/1 'Rajdhani','Rajdhani Fallback',monospace;
+    font:600 var(--r-timeline-label)/1 'Rajdhani','Rajdhani Fallback',monospace;
     letter-spacing:.18em;
     color:rgba(255,255,255,.52);
     text-transform:uppercase;
-    margin-right:clamp(4px, 0.8vw, 6px);
+    margin-right:var(--r-space-2);
 }
 .tl-legend-item{
     display:inline-flex;
     align-items:center;
-    gap:clamp(4px, 0.8vw, 6px);
-    font:500 clamp(10px, 1.4vw, 12px)/1 'Rajdhani','Rajdhani Fallback',monospace;
+    gap:var(--r-space-2);
+    font:500 var(--r-timeline-label)/1 'Rajdhani','Rajdhani Fallback',monospace;
     color:rgba(255,255,255,.85);
 }
 .tl-legend-dot{
-    width:clamp(7px, 1vw, 9px);
-    height:clamp(7px, 1vw, 9px);
+    width:calc(8 * var(--r-timeline-unit));
+    height:calc(8 * var(--r-timeline-unit));
     border-radius:50%;
     border:1px solid rgba(255,255,255,.25);
 }
@@ -273,7 +216,7 @@ const styles = `
 .tl-toggle-container{
   display:flex; 
   align-items:center; 
-  gap:clamp(12px, 2vw, 18px); 
+  gap:var(--r-space-3); 
   background:transparent; 
   border:none; 
   padding:0; 
@@ -281,7 +224,7 @@ const styles = `
 }
 .tl-toggle-label-left,
 .tl-toggle-label-right{
-  font:400 clamp(11px, 1.6vw, 14px)/1 'Rajdhani','Rajdhani Fallback',monospace;
+  font:400 var(--r-timeline-control)/1 'Rajdhani','Rajdhani Fallback',monospace;
   letter-spacing:.08em; text-transform:uppercase;
   color:rgba(255,255,255,.35);
   transition:color .35s cubic-bezier(.22,1,.36,1), transform .35s cubic-bezier(.22,1,.36,1);
@@ -295,10 +238,10 @@ const styles = `
 }
 
 .tl-toggle-track{
-  --track-w:clamp(40px, 5vw, 46px);
-  --track-h:clamp(20px, 2.8vw, 24px);
+  --track-w:calc(46 * var(--r-timeline-unit));
+  --track-h:calc(24 * var(--r-timeline-unit));
   --pad:3px;
-  --thumb:clamp(13px, 1.8vw, 15px);
+  --thumb:calc(15 * var(--r-timeline-unit));
   --tx: calc(var(--track-w) - var(--thumb) - var(--pad)*2 - 3px);
   position:relative;
   width:var(--track-w); height:var(--track-h);
@@ -350,46 +293,16 @@ const styles = `
 }
 
 /* Controls row between line and graph */
-.tl-controls-row {
-  margin-top: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;  /* everything starts from the left */
-  gap: 16px;
-  /* Wrap instead of overflowing/clipping (tl-wrap has overflow-x:hidden) when
-     the toggle + 8-item legend can't share one line at mid widths. A no-op at
-     1440 where everything fits on a single line. */
-  flex-wrap: wrap;
-  row-gap: 12px;
-}
+
 
 /* info button + hint wrapper */
-.tl-controls-left {
-  position: relative;           /* so .tl-hint can sit under the info button */
-  display: flex;
-  align-items: flex-start;
-}
+
 
 /* toggle */
-.tl-controls-center {
-  display: flex;
-  align-items: center;
-  flex: 0 0 auto;               /* just its own width */
-  /* distance from info button: shrinks on narrower viewports, == 32px at 1440
-     (2.5vw = 36px at 1440, so clamp pins to the 32px max at/above ~1280) */
-  margin-left: clamp(16px, 2.5vw, 32px);
-}
+
 
 /* Impact Scale legend */
-.tl-controls-right {
-  display: flex;
-  align-items: center;
-  flex: 0 0 auto;
-  margin-left: auto;            /* push this group to the right edge */
-  /* small inset from the right; shrinks on narrower viewports, == 25px at 1440
-     (2vw = 28.8px at 1440, so clamp pins to the 25px max at/above ~1250) */
-  margin-right: clamp(0px, 2vw, 25px);
-}
+
 
 /* Deliberate 2-row fallback. The old single row wrapped chaotically at mid widths
    (legend interleaving with / overflowing the toggle). Below this threshold the
@@ -397,48 +310,10 @@ const styles = `
    full-width line, left-aligned, where it may wrap internally. No-op at/above the
    threshold (incl. 1440). The 1100px point is tunable — bump it up if you still see
    the single line getting tight just above it. */
-@media (max-width:1100px){
-  .tl-controls-right{
-    flex: 1 1 100%;        /* force the legend onto its own line */
-    margin-left: 0;        /* override the line-1 right-push so it left-aligns */
-    margin-right: 0;
-  }
-  .tl-legend-inline{
-    flex-wrap: wrap;       /* now that it has the full width, let swatches wrap */
-  }
-}
+
 
 /* Responsive */
-@media (max-width:768px){
-  .tl-toggle-track{
-    --track-w:42px; --track-h:22px; --thumb:13px; --pad:3px;
-    --tx: calc(var(--track-w) - var(--thumb) - var(--pad)*2 - 3px);
-  }
-  .tl-legend-inline{
-    gap:6px;
-  }
-  .tl-legend-title{
-    font-size:8px;
-    margin-right:3px;
-  }
-  .tl-legend-item{
-    gap:4px;
-    font-size:9px;
-  }
-  .tl-legend-dot{
-    width:6px;
-    height:6px;
-  }
-  .tl-controls-row {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .tl-controls-center,
-  .tl-controls-right {
-    justify-content: flex-start;
-    flex: 0;
-  }
-}
+
 
 /* ============ /TOGGLE ============ */
 
@@ -468,7 +343,7 @@ const styles = `
 }
 
 .tl-month-label {
-    font: 500 0.625rem/1 'Rajdhani', 'Rajdhani Fallback', monospace;
+    font: 500 var(--r-timeline-label)/1 'Rajdhani', 'Rajdhani Fallback', monospace;
     letter-spacing: 0.05em;
     fill: rgba(255, 255, 255, 0.64);
 }
@@ -477,7 +352,7 @@ const styles = `
 .tl-dot-glow { filter: blur(10px); transition: opacity 420ms cubic-bezier(0.22,1,0.36,1); }
 
 .tl-dot-label {
-    font: 600 0.8125rem/1 'Rajdhani', 'Rajdhani Fallback', monospace;
+    font: 600 var(--r-timeline-caption)/1 'Rajdhani', 'Rajdhani Fallback', monospace;
     letter-spacing: 0.06em;
     fill: #fff;
     pointer-events: none;
@@ -485,7 +360,7 @@ const styles = `
 }
 
 .tl-dot-label-exceptional {
-    font: 600 0.8125rem/1 'Rajdhani', 'Rajdhani Fallback', monospace;
+    font: 600 var(--r-timeline-caption)/1 'Rajdhani', 'Rajdhani Fallback', monospace;
     letter-spacing: 0.06em;
     fill: #FFD60A !important;
     filter: drop-shadow(0 0 4px rgba(255, 214, 10, 0.6)) drop-shadow(0 0 8px rgba(255, 214, 10, 0.3));
@@ -521,7 +396,7 @@ const styles = `
     fill: currentColor;
     font-family: 'Rajdhani', 'Rajdhani Fallback', monospace;
     font-weight: 600;
-    font-size: 0.6875rem;
+    font-size: var(--r-timeline-label);
     letter-spacing: 0.16em;
     text-transform: uppercase;
     transition: font-size 160ms cubic-bezier(0.22,1,0.36,1), fill 160ms cubic-bezier(0.22,1,0.36,1), opacity 160ms cubic-bezier(0.22,1,0.36,1);
@@ -529,7 +404,7 @@ const styles = `
 
 .tl-level-label {
     fill: rgba(255, 255, 255, 0.72);
-    font: 600 0.625rem/1 'Rajdhani', 'Rajdhani Fallback', monospace;
+    font: 600 var(--r-timeline-label)/1 'Rajdhani', 'Rajdhani Fallback', monospace;
     letter-spacing: .10em;
 }
 
@@ -541,7 +416,7 @@ const styles = `
 }
 
 .tl-chapter-label {
-    font: 600 0.75rem/1 'Rajdhani', 'Rajdhani Fallback', monospace;
+    font: 600 var(--r-timeline-label)/1 'Rajdhani', 'Rajdhani Fallback', monospace;
     letter-spacing: 0.16em;
     fill: rgba(255,255,255,0.92);
     text-anchor: start;
@@ -549,7 +424,7 @@ const styles = `
 }
 
 .tl-chapter-caption {
-    font: 500 0.625rem/1 'Rajdhani', 'Rajdhani Fallback', monospace;
+    font: 500 var(--r-timeline-label)/1 'Rajdhani', 'Rajdhani Fallback', monospace;
     letter-spacing: 0.12em;
     fill: rgba(255,255,255,0.75);
     text-anchor: start;
@@ -558,8 +433,8 @@ const styles = `
 
 .tl-hint {
     position: absolute;
-    top: 32px;                  /* directly under the button */
-    left: 8px;
+    top: calc(var(--r-control-min) + var(--r-space-2));                  /* directly under the button */
+    left: 0;
     background: rgba(20, 20, 20, 0.96);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.25);
@@ -572,7 +447,7 @@ const styles = `
     pointer-events: none;
     animation: tlHintFadeIn 0.4s ease-out;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-    white-space: nowrap;
+    white-space: normal;
 }
 
 @keyframes tlHintFadeIn {
@@ -587,36 +462,20 @@ const styles = `
 }
 
 .tl-info-btn {
-    position: absolute;
-    top: 0px;
-    left: 8px;
-    background: rgba(30, 30, 30, 0.9);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.65);
-    border-radius: 50%;
-    width: 22px;
-    height: 22px;
-    color: rgba(255, 255, 255, 0.85);
-    cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.22,1,0.36,1);
-    pointer-events: auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    z-index: 16;
+    position: relative; flex: none;
+    width: var(--r-control-min); height: var(--r-control-min); min-width: 44px; min-height: 44px;
+    display: grid; place-items: center; padding: 0; border: 0;
+    background: transparent; color: rgba(255,255,255,.85); cursor: pointer; pointer-events: auto;
+}
+.tl-info-face {
+    width: var(--r-control-face); height: var(--r-control-face); aspect-ratio: 1;
+    display: grid; place-items: center; border-radius: 50%;
+    background: rgba(30,30,30,.9); border: 1px solid rgba(255,255,255,.65);
     animation: tlInfoPulse 3s ease-in-out infinite;
-    font-size: 13px;
-    font-weight: 600;
 }
-
-.tl-info-btn:hover {
-    background: rgba(255, 255, 255, 0.25);
-    color: rgba(255, 255, 255, 1);
-    border-color: rgba(255, 255, 255, 0.9);
-    transform: scale(1.08);
-    animation: none;
-}
+.tl-info-face svg { width: var(--r-control-icon); height: var(--r-control-icon); }
+.tl-info-btn:hover .tl-info-face { background: rgba(255,255,255,.25); color: #fff; border-color: #fff; animation: none; }
+.tl-info-btn:focus-visible { outline: 1px solid #fff; outline-offset: 2px; border-radius: 50%; }
 
 @keyframes tlInfoPulse {
     0%, 100% {
@@ -658,51 +517,9 @@ const styles = `
     }
 }
 
-@media (max-width: 768px) {
-    .tl-hint {
-        font-size: 11px;
-        padding: 6px 10px;
-    }
 
-    .tl-info-btn {
-        width: 26px;
-        height: 26px;
-    }
-    
-    .tl-legend-title {
-        display: none; /* Hide "IMPACT SCALE" text on mobile */
-    }
-}
 
-@media (max-width: 480px) {
-    .tl-toggle-label-left,
-    .tl-toggle-label-right {
-        font-size: 10px;
-    }
-    
-    .tl-legend-item {
-        font-size: 9px;
-        gap: 3px;
-    }
-    
-    .tl-legend-dot {
-        width: 6px;
-        height: 6px;
-    }
-    
-    .tl-info-btn {
-        width: 24px;
-        height: 24px;
-        font-size: 12px;
-    }
 
-    /* On phones the expanded year is too narrow (~10px per month slot) for the
-       numeric month labels not to overlap; hide just the text (ticks stay).
-       No-op at 1440. */
-    .tl-month-label {
-        display: none;
-    }
-}
 
 @media (prefers-reduced-motion: reduce) {
     .tl-month-group,
@@ -712,6 +529,7 @@ const styles = `
     .tl-chapter-label,
     .tl-hint,
     .tl-info-btn,
+    .tl-info-face,
     .tl-teaser-pulse,
     .tl-year-lock-hint,
     .tl-label-entrance,
@@ -793,6 +611,7 @@ type CaptionPlacement = {
     key: string; evIdx: number; category: string; isExceptional: boolean; color: string;
     dotX: number; dotY: number; boxX: number; boxY: number; boxW: number; boxH: number;
     baseFontSize: number; leaderD: string; leaderLen: number; goUp: boolean;
+    lines: string[]; entry: 'left' | 'right' | 'top' | 'bottom'; connX: number; connY: number; route?: CaptionRoute;
 };
 
 const REVEAL_EASE = [0.16, 1, 0.3, 1] as const;   // shared by line + wipe so they're one motion
@@ -812,14 +631,14 @@ const CaptionItem = React.memo(function CaptionItem({
     const col = isExc ? '#FFD60A' : p.color;
 
     // wipe axis + the exact edge the leader touches.
-    const horizontal = Math.abs(p.boxX - p.dotX) > 0.5;    // sideways leader -> horizontal wipe
-    const anchorRight = horizontal && p.dotX > p.boxX;     // box left of dot -> reveal grows R->L (from box's right edge)
-    const anchorBottom = !horizontal && p.boxY <= p.dotY;  // box above dot -> reveal grows up (from box's bottom edge)
+    const horizontal = p.entry === 'left' || p.entry === 'right';    // sideways leader -> horizontal wipe
+    const anchorRight = p.entry === 'right';     // box left of dot -> reveal grows R->L (from box's right edge)
+    const anchorBottom = p.entry === 'bottom';  // box above dot -> reveal grows up (from box's bottom edge)
     // the exact point where the leader meets the box. Hover-scaling from HERE (not the box
     // centre) keeps the connecting edge pinned, so the line never pokes inside on grow or
     // detaches on shrink.
-    const connX = horizontal ? (anchorRight ? p.boxX + p.boxW / 2 : p.boxX - p.boxW / 2) : p.boxX;
-    const connY = horizontal ? p.boxY : (anchorBottom ? p.boxY + p.boxH / 2 : p.boxY - p.boxH / 2);
+    const connX = p.connX;
+    const connY = p.connY;
     const wipeDist = horizontal ? p.boxW : p.boxH;
 
     // ONE shared progress over the whole (leader + wipe) length, single ease -> continuous.
@@ -904,7 +723,7 @@ const CaptionItem = React.memo(function CaptionItem({
     }, [progress, leaderFrac, horizontal, anchorRight, anchorBottom, FX, FY, FW, FH, p.boxX, p.boxY, p.boxW, p.boxH]);
 
     return (
-        <g>
+        <g data-caption-id={p.evIdx} data-caption-route={p.route ? JSON.stringify(p.route) : undefined}>
             {/* leader — dim via a plain <g> (framer manages the path itself, so inline opacity is ignored) */}
             <g style={{ opacity: dim, transition: 'opacity 220ms cubic-bezier(0.16,1,0.3,1)' }}>
                 <motion.path
@@ -978,12 +797,12 @@ const CaptionItem = React.memo(function CaptionItem({
                     />
                     <text
                         x={p.boxX}
-                        y={p.boxY + p.baseFontSize * 0.35}
+                        y={p.boxY - (p.lines.length - 1) * p.baseFontSize * 0.65 + p.baseFontSize * 0.35}
                         textAnchor="middle"
                         className={isExc ? 'tl-dot-label-exceptional' : 'tl-dot-label'}
                         style={{ fontSize: `${p.baseFontSize}px`, fontWeight: isHov ? 700 : 600 }}
                     >
-                        {p.category}
+                        {p.lines.map((line, i) => <tspan key={i} x={p.boxX} dy={i ? p.baseFontSize * 1.3 : 0}>{line}</tspan>)}
                     </text>
                 </g>
                 <rect
@@ -1015,7 +834,7 @@ const DotItem = React.memo(function DotItem({
     const dotOpacity = isVisible ? 1 : 0;
     const showGlow = !isNone && (isExceptional || isHovered);
     return (
-        <g style={{ opacity: dotOpacity, transition: 'opacity 320ms cubic-bezier(0.23, 1, 0.32, 1)' }}>
+        <g data-event-id={evIdx} style={{ opacity: dotOpacity, transition: 'opacity 320ms cubic-bezier(0.23, 1, 0.32, 1)' }}>
             {showGlow && (
                 <circle
                     cx={x} cy={y} r={hoveredSize + 6}
@@ -1098,7 +917,6 @@ export default function ProgressTimeline({
 
     // Animated horizontal line Y position
     const HORIZONTAL_LINE_Y = 25;
-    const CONTROLS_OFFSET_FROM_LINE = 0;
 
     const containerRef = React.useRef<HTMLDivElement>(null);
     const widthsRef = React.useRef<Float64Array>(new Float64Array(TOTAL_YEARS));
@@ -1108,24 +926,20 @@ export default function ProgressTimeline({
     const prevActiveRef = React.useRef<number | null>(null);
     const currActiveRef = React.useRef<number | null>(null);
 
-    const containerWidth = useContainerWidth(containerRef);
-    const FIXED_TOTAL_WIDTH = Math.max(320, containerWidth);
+    const plotRef = React.useRef<HTMLDivElement>(null);
+    const metrics = useGraphMetrics(plotRef, containerRef);
+    const isVertical = metrics.vertical;
+    const containerWidth = metrics.width;
+    const FIXED_TOTAL_WIDTH = Math.max(1, containerWidth);
 
-    // Fluid metrics (one shared rAF-batched listener). `height`: 650 at the 1440
-    // reference, capped against short viewports; a `height` prop overrides it. When it
-    // settles it changes the document height, which the global body-ResizeObserver in
-    // 00_ProgressLine picks up to re-measure the spine — so no section-specific nudge
-    // is needed here. `uiScale`: width-driven scale for SVG interior type + dots
-    // (no-op at 1440).
-    const { uiScale, height: fluidHeight } = useFluidMetrics();
-    const height = heightProp ?? fluidHeight;
+    const { uiScale, fontRevision } = metrics;
 
     const derivedBaseYearWidth = React.useMemo(() => {
         const sum = FIXED_TOTAL_WIDTH - (TOTAL_YEARS - 1) * BASE_GAP;
         return sum / TOTAL_YEARS;
     }, [FIXED_TOTAL_WIDTH, TOTAL_YEARS, BASE_GAP]);
 
-    const effectiveBaseYearWidth = baseYearWidth ?? derivedBaseYearWidth;
+    const effectiveBaseYearWidth = isVertical ? metrics.yearHeight : (baseYearWidth ?? derivedBaseYearWidth);
 
     const [modalData, setModalData] = React.useState<AchievementData | null>(null);
     const [isModalOpen, setIsModalOpen] = React.useState(false);
@@ -1152,13 +966,14 @@ export default function ProgressTimeline({
 
     const focusedYear = activeYear ?? hoverYear;
     const targetGap = focusedYear >= 0 ? EXPANDED_GAP : BASE_GAP;
-    const activeIdx = activeYear ?? hoverYear;
+    const activeIdx = focusedYear;
 
     const [showAllEvents, setShowAllEvents] = React.useState(true);
 
     // Track when the year-expansion animation completes (gates the dot labels).
-    const [expansionComplete, setExpansionComplete] = React.useState(false);
-    const expansionTimerRef = React.useRef<number | null>(null);
+    const [captionSpace, setCaptionSpace] = React.useState(0);
+    const captionSizeCache = React.useRef(new Map<string, number>());
+    const [captionReadyKey, setCaptionReadyKey] = React.useState('');
 
     const handleToggle = React.useCallback(() => {
         setShowAllEvents(prev => !prev);
@@ -1170,7 +985,6 @@ export default function ProgressTimeline({
         return () => {
             if (hoverDelayRef.current) clearTimeout(hoverDelayRef.current);
             if (hoverRAF.current) cancelAnimationFrame(hoverRAF.current);
-            if (expansionTimerRef.current) clearTimeout(expansionTimerRef.current);
         };
     }, []);
 
@@ -1210,31 +1024,14 @@ export default function ProgressTimeline({
         }
     }, [activeIdx, onInteraction]);
 
-    React.useEffect(() => {
-        if (focusedYear >= 0) {
-            setExpansionComplete(false);
-            if (expansionTimerRef.current) clearTimeout(expansionTimerRef.current);
-
-            // Wait until the column has fully settled (expand is ~460ms) before drawing
-            // the caption leaders — they read off the final dot positions, so they must
-            // not start while the dots are still sliding.
-            expansionTimerRef.current = window.setTimeout(() => {
-                setExpansionComplete(true);
-            }, 480);
-        } else {
-            setExpansionComplete(false);
-            if (expansionTimerRef.current) {
-                clearTimeout(expansionTimerRef.current);
-                expansionTimerRef.current = null;
-            }
-        }
-
-        return () => {
-            if (expansionTimerRef.current) {
-                clearTimeout(expansionTimerRef.current);
-            }
-        };
-    }, [focusedYear]);
+    // The vertical time axis grows in normal flow. Unselected years keep their
+    // full CSS-owned height; SVG coordinates, hit regions and anchors see one size.
+    const timeExtent = animatedWidths.reduce((sum, h) => sum + h, 0) + (TOTAL_YEARS - 1) * animatedGap;
+    const timeTop = 48, timeBottom = timeTop + timeExtent;
+    const horizontalTimeCapacity = Math.max(0, FIXED_TOTAL_WIDTH - (TOTAL_YEARS - 1) * targetGap - (TOTAL_YEARS - 1) * 30 - effectiveBaseYearWidth * expandedFactor);
+    const horizontalTimeExtra = Math.min(captionSpace, horizontalTimeCapacity);
+    const height = isVertical ? timeBottom + 24 : (heightProp ?? metrics.height) + Math.max(0, captionSpace - horizontalTimeCapacity);
+    const levelX = React.useCallback((level: number) => 76 + Math.max(0, Math.min(LEVEL_TOP, level)) / LEVEL_TOP * Math.max(1, FIXED_TOTAL_WIDTH - 92), [LEVEL_TOP, FIXED_TOTAL_WIDTH]);
 
     const yOf = React.useCallback((level: number) => {
         const innerH = height - PAD_TOP - PAD_BOTTOM;
@@ -1253,12 +1050,19 @@ export default function ProgressTimeline({
     }, [effectiveBaseYearWidth, TOTAL_YEARS]);
 
     const targetWidths = React.useMemo(() => {
+        if (isVertical) {
+            return Array.from({ length: TOTAL_YEARS }, (_, year) => {
+                if (year !== focusedYear) return metrics.yearHeight;
+                const count = events.filter(ev => yearIndex(ev.year) === year && ev.category).length;
+                return Math.max(metrics.yearHeight, 6 * metrics.eventSpace, (count + 1) * metrics.eventSpace) + captionSpace;
+            });
+        }
         const sum = FIXED_TOTAL_WIDTH - (TOTAL_YEARS - 1) * targetGap;
         const arr = new Array(TOTAL_YEARS).fill(0);
         if (focusedYear >= 0 && focusedYear < TOTAL_YEARS) {
-            const big = effectiveBaseYearWidth * expandedFactor;
+            const big = effectiveBaseYearWidth * expandedFactor + horizontalTimeExtra;
             const remaining = sum - big;
-            const small = Math.max(30, remaining / (TOTAL_YEARS - 1));
+            const small = Math.max(isVertical ? 0 : 30, remaining / (TOTAL_YEARS - 1));
             arr.fill(small);
             arr[focusedYear] = big;
         } else {
@@ -1266,12 +1070,12 @@ export default function ProgressTimeline({
             arr.fill(normal);
         }
         return arr;
-    }, [FIXED_TOTAL_WIDTH, targetGap, focusedYear, effectiveBaseYearWidth, expandedFactor, TOTAL_YEARS]);
+    }, [FIXED_TOTAL_WIDTH, targetGap, focusedYear, effectiveBaseYearWidth, expandedFactor, TOTAL_YEARS, isVertical, metrics.yearHeight, metrics.eventSpace, events, captionSpace, horizontalTimeExtra]);
 
     React.useEffect(() => {
         const { DURATION, MAX_FPS, EASING } = ANIMATION_CONFIG;
         const frameBudget = 1000 / MAX_FPS;
-        let raf = 0, start: number | null = null, lastCommit = 0;
+        let raf = 0, start: number | null = null, lastCommit = 0, alive = true;
 
         const targetW = new Float64Array(TOTAL_YEARS);
         for (let i = 0; i < TOTAL_YEARS; i++) targetW[i] = targetWidths[i];
@@ -1280,6 +1084,7 @@ export default function ProgressTimeline({
         const initialG = gapRef.current;
 
         const tick = (now: number) => {
+            if (!alive) return;
             if (start === null) start = now;
             const t = Math.min(1, (now - start) / DURATION);
             const ease = EASING(t);
@@ -1301,23 +1106,33 @@ export default function ProgressTimeline({
 
             if (changed && (now - lastCommit) >= frameBudget) {
                 lastCommit = now;
-                setAnimatedWidths(Array.from(widthsRef.current));
-                setAnimatedGap(gapRef.current);
+                const commit = () => {
+                    setAnimatedWidths(Array.from(widthsRef.current));
+                    setAnimatedGap(gapRef.current);
+                };
+                // A vertical expansion changes normal-flow height. Commit before
+                // the registry's queued read so downstream anchors share this paint.
+                if (isVertical) flushSync(commit); else commit();
             }
 
             if (t < 1) {
-                raf = requestAnimationFrame(tick);
+                if (isVertical) requestAnchorLayoutFrame(tick);
+                else raf = requestAnimationFrame(tick);
             } else {
                 widthsRef.current.set(targetW);
                 gapRef.current = targetG;
-                setAnimatedWidths(Array.from(targetW));
-                setAnimatedGap(targetG);
+                const commit = () => {
+                    setAnimatedWidths(Array.from(targetW));
+                    setAnimatedGap(targetG);
+                };
+                if (isVertical) flushSync(commit); else commit();
             }
         };
 
-        raf = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(raf);
-    }, [targetWidths, targetGap, TOTAL_YEARS]);
+        if (isVertical) requestAnchorLayoutFrame(tick);
+        else raf = requestAnimationFrame(tick);
+        return () => { alive = false; cancelAnimationFrame(raf); };
+    }, [targetWidths, targetGap, TOTAL_YEARS, isVertical]);
 
     const { positions: xAtYear } = React.useMemo(
         () => cumulativeWithGaps(animatedWidths, animatedGap),
@@ -1386,7 +1201,7 @@ export default function ProgressTimeline({
         pt.x = e.clientX;
         pt.y = e.clientY;
         const svgP = pt.matrixTransform(svg.getScreenCTM()?.inverse());
-        const x = svgP.x;
+        const x = isVertical ? timeBottom - svgP.y : svgP.x;
 
         for (let y = 0; y < yearBounds.length; y++) {
             const { left, right } = yearBounds[y];
@@ -1395,7 +1210,7 @@ export default function ProgressTimeline({
                 return;
             }
         }
-    }, [yearBounds]);
+    }, [yearBounds, isVertical, timeBottom]);
 
     // Stable handlers for DotItem so the memoized dots don't see new function refs each render.
     const handleDotActivate = React.useCallback(async (ev: ProgressEvent) => {
@@ -1421,7 +1236,7 @@ export default function ProgressTimeline({
     const {
         normal,
         big
-    } = spansForGap(TOTAL_YEARS, effectiveBaseYearWidth, expandedFactor, FIXED_TOTAL_WIDTH, targetGap);
+    } = spansForGap(TOTAL_YEARS, effectiveBaseYearWidth, expandedFactor, FIXED_TOTAL_WIDTH, targetGap, isVertical ? 0 : 30);
     const rawRevealByYear = animatedWidths.map(w => {
         const denom = Math.max(1e-3, big - normal);
         return Math.max(0, Math.min(1, (w - normal) / denom));
@@ -1450,6 +1265,11 @@ export default function ProgressTimeline({
         return m;
     }, [events, TOTAL_YEARS]);
 
+    const projectVertical = React.useCallback((ev: ProgressEvent) => {
+        const year = yearIndex(ev.year), bounds = yearBounds[year];
+        return { x: levelX(ev.level), y: timeBottom - (bounds.left + (ev.month - 1) / 12 * (bounds.right - bounds.left)) };
+    }, [yearBounds, levelX, timeBottom]);
+
     const points = React.useMemo(() => {
         const pts: { x: number; y: number }[] = [];
         for (let y = 0; y < TOTAL_YEARS; y++) {
@@ -1461,11 +1281,11 @@ export default function ProgressTimeline({
             for (const ev of evs) {
                 const t = (ev.month - 1) / 12;
                 const x = yearStart + t * span;
-                pts.push({ x, y: yOf(ev.level) });
+                pts.push(isVertical ? projectVertical(ev) : { x, y: yOf(ev.level) });
             }
         }
         return pts;
-    }, [eventsByYear, xAtYear, animatedWidths, yOf, TOTAL_YEARS]);
+    }, [eventsByYear, xAtYear, animatedWidths, animatedGap, yOf, TOTAL_YEARS, isVertical, timeBottom, FIXED_TOTAL_WIDTH, projectVertical]);
 
     const pathD = React.useMemo(() => straightPath(points), [points]);
 
@@ -1584,7 +1404,7 @@ export default function ProgressTimeline({
 
     const interactionHint = showHint && (
         <div className="tl-hint">
-            💡 Hover years to expand • Click to lock
+            {isVertical ? 'Tap a year to expand · tap again to collapse.' : '💡 Hover years to expand • Click to lock'}
         </div>
     );
 
@@ -1593,49 +1413,40 @@ export default function ProgressTimeline({
             className="tl-info-btn"
             onClick={toggleHint}
             aria-label="Show interaction help"
+            aria-expanded={showHint}
+            type="button"
         >
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <text x="10" y="14.5" textAnchor="middle" fill="currentColor" fontSize="14" fontWeight="500">i</text>
-            </svg>
+            <span className="tl-info-face" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none">
+                <circle cx="10" cy="5.5" r="1" fill="currentColor"/>
+                <path d="M10 9V15" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
+            </svg></span>
         </button>
     );
 
     // SVG ref for measuring text
     const measureSvgRef = React.useRef<SVGSVGElement | null>(null);
 
-    // Cache measured label dimensions. getBBox() forces a synchronous layout reflow,
-    // and label sizing runs during render for every focused-year label — so without a
-    // cache we re-measure the same strings (re)flowing the page each time a year is
-    // focused. Keyed by text + font size (rounded), so it survives scale changes too.
+    // Measure caption glyphs without inserting SVG nodes or forcing layout per
+    // substring. Font notifications invalidate advances; semantic geometry keys
+    // below only change when the measured metrics actually change.
+    const textMeasureContext = React.useRef<CanvasRenderingContext2D | null>(null);
     const textDimCache = React.useRef<Map<string, { width: number; height: number }>>(new Map());
 
     const getTextDimensions = React.useCallback((text: string, fontPx = 13): { width: number; height: number } => {
-        const key = `${text}|${Math.round(fontPx * 10)}`;
+        const key = `${fontRevision}|${text}|${fontPx}`;
         const cached = textDimCache.current.get(key);
         if (cached) return cached;
 
-        if (!measureSvgRef.current) {
-            // No SVG yet — estimate, but DON'T cache (so the real measurement replaces it).
-            return { width: text.length * fontPx * 0.55, height: fontPx };
-        }
-
-        const tempText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        tempText.setAttribute('font-family', "'Rajdhani', 'Rajdhani Fallback', monospace");
-        tempText.setAttribute('font-size', String(fontPx));
-        tempText.setAttribute('font-weight', '600');
-        tempText.setAttribute('letter-spacing', '0.06em');
-        tempText.textContent = text;
-        tempText.style.visibility = 'hidden';
-        tempText.style.position = 'absolute';
-
-        measureSvgRef.current.appendChild(tempText);
-        const bbox = tempText.getBBox();
-        measureSvgRef.current.removeChild(tempText);
-
-        const dim = { width: Math.ceil(bbox.width), height: Math.ceil(bbox.height) };
+        const context = textMeasureContext.current ?? (textMeasureContext.current = document.createElement('canvas').getContext('2d'));
+        if (!context) return { width: text.length * fontPx, height: fontPx };
+        context.font = "700 " + fontPx + "px 'Rajdhani', 'Rajdhani Fallback', monospace";
+        context.letterSpacing = (fontPx * .06) + 'px';
+        const measured = context.measureText(text);
+        const dim = { width: Math.ceil(Math.max(measured.width, measured.actualBoundingBoxLeft + measured.actualBoundingBoxRight)) + 1,
+            height: Math.ceil(measured.actualBoundingBoxAscent + measured.actualBoundingBoxDescent) || fontPx };
         textDimCache.current.set(key, dim);
         return dim;
-    }, []);
+    }, [fontRevision]);
 
     // Static chart scaffold (level gridlines + level labels + Y-axis caption). Depends
     // only on the height-derived y-scale and the chart width — NOT on animatedWidths —
@@ -1657,251 +1468,130 @@ export default function ProgressTimeline({
         </>
     ), [yOf, FIXED_TOTAL_WIDTH, yTop5, yBottom]);
 
-    // ── Caption "journey" layout ───────────────────────────────────────────────
-    // On focusing a year we draw a caption for each of its events into an open pocket
-    // of empty space, connected by a leader that emanates VERTICALLY from the dot in
-    // the dot's colour — matching the spine's 90° routing. Low dots route UP (into the
-    // empty upper area), high dots route DOWN; a vertical leader at the dot's own x can't
-    // cross the path (one y per x) or hit another dot (all dots sit on the path), so the
-    // "never cross" rule holds by construction. Boxes stack at staggered heights to avoid
-    // overlap; a single 90° horizontal jog is added only to clear a chart edge.
-    const lit = focusedYear >= 0 && expansionComplete;
-    const prefersReduced = useReducedMotion();
-
-    const captionPlacements = React.useMemo(() => {
-        type Place = {
-            key: string; evIdx: number; category: string; isExceptional: boolean; color: string;
-            dotX: number; dotY: number; boxX: number; boxY: number; boxW: number; boxH: number;
-            baseFontSize: number; leaderD: string; leaderLen: number; goUp: boolean;
-        };
-        if (!lit) return [] as Place[];
-
-        const evs = visibleEvents
-            .filter(ev => {
-                const yIdx = yearIndex(ev.year);
-                const isVis = showAllEvents || ev.significant === true || ev.impactType === 'None';
-                return yIdx === focusedYear && ev.category && isVis;
-            })
-            .sort((a, b) => a.month - b.month);
-
-        const TOP = yTop6 + 32 * uiScale;   // clear the chapter-label strip; scales with the chart
-        const BOT = yBottom + 24 * uiScale;
-        const EDGE = 8 * uiScale;
-        const PAD = 6 * uiScale;         // box-vs-box padding
-        const DOT_R = 9 * uiScale;       // clearance bubble around every dot      (knob)
-        const LINE_PAD = 6 * uiScale;    // gap kept between a box and the path     (knob)
-        const MAX_JOG = 220 * uiScale;   // longest allowed sideways leader         (knob)
-
-        type Box = { x1: number; y1: number; x2: number; y2: number };
-        type Seg = { ax: number; ay: number; bx: number; by: number };
-
-        // obstacles: `points` are the dot centres AND the polyline vertices
-        const dots = points;
-        const pathSegs: Seg[] = [];
-        for (let i = 1; i < dots.length; i++)
-            pathSegs.push({ ax: dots[i - 1].x, ay: dots[i - 1].y, bx: dots[i].x, by: dots[i].y });
-
-        const placedUp: Box[] = [];
-        const placedDown: Box[] = [];
-        const placedLeaders: Seg[] = [];
-
-        const clampX = (x: number, bw: number) =>
-            Math.max(bw / 2 + EDGE, Math.min(FIXED_TOTAL_WIDTH - bw / 2 - EDGE, x));
-
-        const boxHitsDot = (b: Box, ownX: number, ownY: number) => dots.some(d => {
-            if (Math.abs(d.x - ownX) < 0.5 && Math.abs(d.y - ownY) < 0.5) return false;
-            const nx = Math.max(b.x1, Math.min(d.x, b.x2));
-            const ny = Math.max(b.y1, Math.min(d.y, b.y2));
-            const dx = d.x - nx, dy = d.y - ny;
-            return dx * dx + dy * dy < DOT_R * DOT_R;
+    // Routing is screen-space and orientation-aware. Hover is deliberately absent
+    // from the inputs: the solver reserves the full hover envelope up front.
+    const dimensionsSettled = animatedWidths.every((width, i) => Math.abs(width - targetWidths[i]) < .01) && Math.abs(animatedGap - targetGap) < .01;
+    const captionSizingKey = React.useMemo(() => JSON.stringify([focusedYear, metrics.width, metrics.height, metrics.yearHeight, metrics.eventSpace,
+        isVertical, uiScale, expandedFactor, baseYearWidth, showAllEvents, events,
+        visibleEvents.filter(ev => yearIndex(ev.year) === focusedYear).map(ev => [ev.category, ...ev.category.split(/\s+/)].map(text => getTextDimensions(text, 13 * uiScale)))]),
+    [focusedYear, metrics.width, metrics.height, metrics.yearHeight, metrics.eventSpace, isVertical, uiScale, expandedFactor, baseYearWidth, showAllEvents, events, visibleEvents, getTextDimensions]);
+    const captionGeometryKey = `${captionSizingKey}/${captionSpace}`;
+    // Reserve chronological clearance for edge-clustered origins with only one
+    // normal face. Otherwise a neighbouring point can seal that face before
+    // the smallest intact-word caption fits. This uses base geometry, not the
+    // animated span; the full router still validates every resulting layout.
+    const originSpacing = React.useMemo(() => {
+        if (focusedYear < 0) return 0;
+        const selected = visibleEvents.filter(ev => yearIndex(ev.year) === focusedYear && ev.category);
+        const baseHeight = heightProp ?? metrics.height;
+        const count = events.filter(ev => yearIndex(ev.year) === focusedYear && ev.category).length;
+        const base = (isVertical ? Math.max(metrics.yearHeight, 6 * metrics.eventSpace, (count + 1) * metrics.eventSpace)
+            : effectiveBaseYearWidth * expandedFactor) + targetGap;
+        const lo = isVertical ? 72 : 38 * uiScale;
+        const hi = isVertical ? FIXED_TOTAL_WIDTH - 8 : baseHeight - PAD_BOTTOM - 8;
+        const origins = selected.map(ev => {
+            const normal = isVertical ? levelX(ev.level) : PAD_TOP + (LEVEL_TOP - ev.level) / LEVEL_TOP * (baseHeight - PAD_TOP - PAD_BOTTOM);
+            const wordExtent = Math.max(...ev.category.split(/\s+/).map(word => getTextDimensions(word, 13 * uiScale).width)) + 24 * uiScale;
+            const extent = isVertical ? wordExtent : 23 * uiScale;
+            const radius = (ev.dotSize ?? impactConfig.defaultDotSize) * uiScale * 1.6 + 3;
+            const room = 1.14 * extent + radius + 4;
+            const negative = normal - lo >= room, positive = hi - normal >= room;
+            const edgeRoom = Math.min((ev.month - 1) / 12, 1 - (ev.month - 1) / 12) * base;
+            const edgeCluster = edgeRoom < radius + 3 + .57 * (isVertical ? 23 * uiScale : wordExtent);
+            return { ev, normal, radius, side: negative === positive || !edgeCluster ? 0 : positive ? 1 : -1 };
         });
-
-        const cross = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number) =>
-            (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
-        const segCross = (s: Seg, t: Seg) => {
-            const d1 = cross(t.ax, t.ay, t.bx, t.by, s.ax, s.ay);
-            const d2 = cross(t.ax, t.ay, t.bx, t.by, s.bx, s.by);
-            const d3 = cross(s.ax, s.ay, s.bx, s.by, t.ax, t.ay);
-            const d4 = cross(s.ax, s.ay, s.bx, s.by, t.bx, t.by);
-            return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) &&
-                ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
-        };
-        const ptInBox = (x: number, y: number, b: Box) => x >= b.x1 && x <= b.x2 && y >= b.y1 && y <= b.y2;
-        const segHitsBox = (s: Seg, b: Box) => {
-            if (ptInBox(s.ax, s.ay, b) || ptInBox(s.bx, s.by, b)) return true;
-            const e: Seg[] = [
-                { ax: b.x1, ay: b.y1, bx: b.x2, by: b.y1 }, { ax: b.x2, ay: b.y1, bx: b.x2, by: b.y2 },
-                { ax: b.x2, ay: b.y2, bx: b.x1, by: b.y2 }, { ax: b.x1, ay: b.y2, bx: b.x1, by: b.y1 },
-            ];
-            return e.some(edge => segCross(s, edge));
-        };
-        const boxHitsPath = (b: Box) => {
-            const inf: Box = { x1: b.x1 - LINE_PAD, y1: b.y1 - LINE_PAD, x2: b.x2 + LINE_PAD, y2: b.y2 + LINE_PAD };
-            return pathSegs.some(seg => segHitsBox(seg, inf));
-        };
-
-        // Leader routing: vertical out of the dot, then — only if the box is offset sideways —
-        // a single 90° break that runs INTO THE MIDDLE OF THE BOX'S NEAR VERTICAL SIDE (the
-        // left or right edge facing the dot). With no sideways offset it just meets the middle
-        // of the box's near top/bottom edge. Returns the geometry, the SVG `d`, and the length.
-        const buildLeader = (dotX: number, dotY: number, cx: number, cy: number, bw: number, bh: number) => {
-            const jog = Math.abs(cx - dotX) > 0.5;
-            if (!jog) {
-                const ey = dotY < cy ? cy - bh / 2 : cy + bh / 2;       // near top/bottom edge centre
-                return {
-                    segs: [{ ax: dotX, ay: dotY, bx: dotX, by: ey }] as Seg[],
-                    d: `M ${dotX} ${dotY} V ${ey}`,
-                    len: Math.abs(dotY - ey),
-                };
-            }
-            const edgeX = dotX <= cx ? cx - bw / 2 : cx + bw / 2;        // near left/right side centre
-            return {
-                segs: [
-                    { ax: dotX, ay: dotY, bx: dotX, by: cy },           // vertical to the box's centre line
-                    { ax: dotX, ay: cy, bx: edgeX, by: cy },            // horizontal into the side, mid-height
-                ] as Seg[],
-                d: `M ${dotX} ${dotY} V ${cy} H ${edgeX}`,
-                len: Math.abs(dotY - cy) + Math.abs(edgeX - dotX),
-            };
-        };
-        const leaderBad = (dotX: number, dotY: number, cx: number, cy: number, bw: number, bh: number) => {
-            const { segs } = buildLeader(dotX, dotY, cx, cy, bw, bh);
-            const horiz = segs[1];
-            if (horiz) {
-                const lo = Math.min(horiz.ax, horiz.bx), hi = Math.max(horiz.ax, horiz.bx);
-                const hy = horiz.ay;
-                const dotHit = dots.some(d => {
-                    if (Math.abs(d.x - dotX) < 0.5 && Math.abs(d.y - dotY) < 0.5) return false;
-                    const nx = Math.max(lo, Math.min(d.x, hi));
-                    const dx = d.x - nx, dy = d.y - hy;
-                    return dx * dx + dy * dy < DOT_R * DOT_R;
-                });
-                if (dotHit) return true;
-                if (pathSegs.some(seg => segCross(horiz, seg))) return true;
-            }
-            const allBoxes = placedUp.concat(placedDown);
-            if (segs.some(s => allBoxes.some(b => segHitsBox(s, b)))) return true;   // leader vs caption box
-            return placedLeaders.some(pl => segs.some(s => segCross(s, pl)));        // leader vs leader
-        };
-
-        // ---- geometry per event, computed once ----
-        const meta = evs.map(ev => {
-            const yIdx = yearIndex(ev.year);
-            const yearStart = xAtYear[yIdx];
-            const yearEnd = yIdx < TOTAL_YEARS - 1 ? xAtYear[yIdx + 1] : xAtYear[yIdx] + animatedWidths[yIdx];
-            const span = yearEnd - yearStart;
-            const dotX = yearStart + ((ev.month - 1) / 12) * span;
-            const dotY = yOf(ev.level);
-            const dims = getTextDimensions(ev.category, 13 * uiScale);
-            return { ev, dotX, dotY, boxW: dims.width + 24 * uiScale, boxH: dims.height + 10 * uiScale };
-        });
-
-        // placed left-to-right (meta is month-sorted); each box avoids the ones already set
-        // to its left, which keeps the horizontal spread coherent.
-        const order = meta.map((_, i) => i);
-
-        let upN = 0, downN = 0;
-        const out: Place[] = new Array(meta.length);
-
-        for (const idx of order) {
-            const { ev, dotX, dotY, boxW, boxH } = meta[idx];
-            const evIdx = eventIndexMap.get(ev) ?? -1;
-            const color = impactConfig.legendColors[ev.impactType];
-            const baseFontSize = 13 * uiScale;
-            const dotR = (ev.dotSize ?? impactConfig.defaultDotSize) * uiScale;
-
-            // available room each way — used only to bias the preferred side
-            const roomUp = dotY - (TOP + boxH);
-            const roomDown = (BOT - boxH) - dotY;
-            let goUp: boolean;
-            if (roomUp < 36 * uiScale) goUp = false;
-            else if (roomDown < 36 * uiScale) goUp = true;
-            else goUp = upN <= downN;
-
-            const baseGap = dotR + 24 * uiScale;
-            const vStep = boxH + 10 * uiScale;
-            const xStep = boxW * 0.55;
-            const shifts: number[] = [0];
-            for (let k = 1; k <= 6; k++) shifts.push(k * xStep, -k * xStep);
-
-            const overlapArea = (b: Box, arr: Box[]) => arr.reduce((acc, q) => {
-                const w = Math.min(b.x2, q.x2) - Math.max(b.x1, q.x1);
-                const h = Math.min(b.y2, q.y2) - Math.max(b.y1, q.y1);
-                return acc + (w > 0 && h > 0 ? w * h : 0);
-            }, 0);
-
-            // SCORING MODEL (the actual fix for "random lengths"): hug the dots at ONE
-            // consistent vertical gap and spread SIDEWAYS; only drop to a deeper row when a row
-            // is genuinely full. Vertical distance beyond the ideal hug gap is EXPENSIVE; a
-            // sideways jog is CHEAP. Previously horizontal was punished MORE than vertical, so
-            // colliding boxes escaped by wandering vertically to different depths -> leaders of
-            // every length. Now they slide sideways at a uniform gap, so leaders stay short and
-            // even. The strong side bias sends captions into whichever side has the open space.
-            const V_WEIGHT = 5.0;    // cost per px the box sits beyond its ideal hug gap   (knob)
-            const H_JOG = 1.0;       // cost per px of sideways leader                       (knob)
-            const SIDE_BIAS = 2500;  // how hard we prefer the room-chosen side              (knob)
-            type Cand = { cx: number; cy: number; up: boolean; pen: number };
-            const placedAll = [...placedUp, ...placedDown];   // fixed during this event's search
-            let best: Cand | null = null;
-            const consider = (tx: number, ty: number, up: boolean) => {
-                if (up && ty - boxH / 2 < TOP) return;
-                if (!up && ty + boxH / 2 > BOT) return;
-                const box: Box = { x1: tx - boxW / 2 - PAD, x2: tx + boxW / 2 + PAD, y1: ty - boxH / 2 - PAD, y2: ty + boxH / 2 + PAD };
-                const { segs } = buildLeader(dotX, dotY, tx, ty, boxW, boxH);
-                const hJog = segs[1] ? Math.abs(segs[1].bx - segs[1].ax) : 0;
-                const vGap = up ? (dotY - (ty + boxH / 2)) : ((ty - boxH / 2) - dotY);   // dot -> near edge
-                const vExcess = Math.max(0, vGap - baseGap);                              // beyond the ideal hug
-                let pen = vExcess * V_WEIGHT + hJog * H_JOG;        // hug vertically, spread sideways
-                pen += overlapArea(box, placedAll) * 200;          // box overlaps near-forbidden
-                if (boxHitsDot(box, dotX, dotY)) pen += 200000;
-                if (boxHitsPath(box)) pen += 200000;
-                if (leaderBad(dotX, dotY, tx, ty, boxW, boxH)) pen += 120000;   // leader over a box / dot / other leader
-                if (up !== goUp) pen += SIDE_BIAS;                              // strongly prefer the open side
-                if (!best || pen < best.pen) best = { cx: tx, cy: ty, up, pen };
-            };
-
-            for (const up of [goUp, !goUp]) {
-                for (let step = 0; step < 14; step++) {
-                    const gap = baseGap + step * vStep;
-                    const ty = up ? dotY - gap - boxH / 2 : dotY + gap + boxH / 2;
-                    if (up && ty - boxH / 2 < TOP) break;
-                    if (!up && ty + boxH / 2 > BOT) break;
-                    for (const dx of shifts) {
-                        const tx = clampX(dotX + dx, boxW);
-                        if (Math.abs(tx - dotX) > MAX_JOG) continue;
-                        consider(tx, ty, up);
-                    }
-                }
-            }
-            // tiny-band safety so `best` is never null
-            if (!best) {
-                const midUp = Math.max(TOP + boxH / 2, Math.min(BOT - boxH / 2, dotY - baseGap - boxH / 2));
-                const midDn = Math.max(TOP + boxH / 2, Math.min(BOT - boxH / 2, dotY + baseGap + boxH / 2));
-                consider(clampX(dotX, boxW), midUp, true);
-                consider(clampX(dotX, boxW), midDn, false);
-            }
-            const chosen: Cand = best ?? { cx: clampX(dotX, boxW), cy: TOP + boxH / 2, up: true, pen: 0 };
-            goUp = chosen.up;
-            const res = { cx: chosen.cx, cy: chosen.cy };
-
-            const { cx, cy } = res;
-            const { segs: chosenSegs, d: leaderD, len: leaderLen } = buildLeader(dotX, dotY, cx, cy, boxW, boxH);
-            (goUp ? placedUp : placedDown).push({ x1: cx-boxW/2-PAD, x2: cx+boxW/2+PAD, y1: cy-boxH/2-PAD, y2: cy+boxH/2+PAD });
-            for (const s of chosenSegs) placedLeaders.push(s);
-            if (goUp) upN++; else downN++;
-
-            out[idx] = {
-                key: `cap-${evIdx}`,
-                evIdx,
-                category: ev.category,
-                isExceptional: ev.impactType === 'Exceptional',
-                color, dotX, dotY, boxX: cx, boxY: cy, boxW, boxH, baseFontSize,
-                leaderD, leaderLen, goUp,
-            };
+        let span = 0;
+        for (const a of origins) for (const b of origins) {
+            const months = Math.abs(a.ev.month - b.ev.month);
+            if (!a.side || a.side !== b.side || !months) continue;
+            const forward = (b.normal - a.normal) * a.side;
+            const guard = a.radius + 3, clearance = b.radius + 2.3;
+            if (forward > guard - clearance && forward < guard + clearance)
+                span = Math.max(span, (clearance + 2) * 12 / months);
         }
+        return Math.max(0, Math.ceil(span / metrics.eventSpace) * metrics.eventSpace - base);
+    }, [focusedYear, visibleEvents, heightProp, metrics.height, metrics.yearHeight, metrics.eventSpace, isVertical,
+        uiScale, FIXED_TOTAL_WIDTH, PAD_BOTTOM, PAD_TOP, LEVEL_TOP, levelX, getTextDimensions, events,
+        effectiveBaseYearWidth, expandedFactor, targetGap]);
+    React.useLayoutEffect(() => {
+        let alive = true;
+        requestAnchorLayoutFrame(() => { if (alive) flushSync(() => setCaptionSpace(captionSizeCache.current.get(captionSizingKey) ?? originSpacing)); });
+        return () => { alive = false; };
+    }, [captionSizingKey, originSpacing]);
+    React.useLayoutEffect(() => {
+        if (focusedYear >= 0 && dimensionsSettled) setCaptionReadyKey(captionGeometryKey);
+    }, [focusedYear, dimensionsSettled, captionGeometryKey]);
+    const lit = focusedYear >= 0 && dimensionsSettled && captionReadyKey === captionGeometryKey;
+    const prefersReduced = useReducedMotion();
+    const captionLayout = React.useMemo(() => {
+        const empty = { placements: [] as CaptionPlacement[], complete: true, diagnostics: { phase: 0, searchNodes: 0, candidates: [] as number[], cacheHit: false, computeMs: 0 } };
+        if (!lit) return empty;
+        const preparationStart = performance.now();
+        const project = (ev: ProgressEvent) => {
+            if (isVertical) return projectVertical(ev);
+            const yi = yearIndex(ev.year), start = xAtYear[yi];
+            const end = yi < TOTAL_YEARS - 1 ? xAtYear[yi + 1] : start + animatedWidths[yi];
+            return { x: start + (ev.month - 1) / 12 * (end - start), y: yOf(ev.level) };
+        };
+        const baseFontSize = 13 * uiScale;
+        const maxTextWidth = Math.max(24, Math.min(210 * uiScale, (FIXED_TOTAL_WIDTH - (isVertical ? 100 : 36)) / 1.14 - 32 * uiScale));
+        const meta = visibleEvents.filter(ev => yearIndex(ev.year) === focusedYear && ev.category)
+            .slice().sort((a, b) => a.month - b.month).map(ev => {
+                const id = eventIndexMap.get(ev)!;
+                const wordWidth = Math.min(maxTextWidth, Math.max(...ev.category.split(/\s+/).map(word => getTextDimensions(word, baseFontSize).width)));
+                const sizes = [1, .75, .55, .35].map(factor => {
+                    const lines = wrapCaption(ev.category, Math.max(wordWidth, maxTextWidth * factor), text => getTextDimensions(text, baseFontSize).width);
+                    return { lines, width: Math.max(...lines.map(line => getTextDimensions(line, baseFontSize).width)) + 24 * uiScale,
+                        height: baseFontSize * (1 + (lines.length - 1) * 1.3) + 10 * uiScale };
+                }).filter((size, i, all) => all.findIndex(s => s.width === size.width && s.height === size.height) === i);
+                return { ev, id, point: project(ev), ...sizes[0], variants: sizes.slice(1) };
+            });
+        // All scaffold text is an obstacle, including chapter captions and the
+        // selected year's months. SVG getBBox uses the same user-space as routing.
+        const obstacles = Array.from(measureSvgRef.current?.querySelectorAll('text') ?? [])
+            .filter(el => !el.closest('[data-caption-id]'))
+            .map(el => { const b = el.getBBox(); return inflate({ x1: b.x, y1: b.y, x2: b.x + b.width, y2: b.y + b.height }, 5); });
+        const year = yearBounds[focusedYear];
+        const frame = isVertical ? { x1: 68, y1: timeBottom - year.right, x2: FIXED_TOTAL_WIDTH - 8, y2: timeBottom - year.left }
+            : { x1: year.left, y1: 0, x2: year.right, y2: height };
+        const bounds = isVertical ? { x1: 72, x2: FIXED_TOTAL_WIDTH - 8, y1: frame.y1 + 4, y2: frame.y2 - 4 }
+            : { x1: frame.x1 + 4, x2: frame.x2 - 4, y1: 38 * uiScale, y2: yBottom - 8 };
+        const preparationMs = performance.now() - preparationStart;
+        const solved = layoutTimelineCaptions({ captions: meta, vertical: isVertical, scale: uiScale, frame, bounds,
+            graph: points.slice(1).map((b, i) => ({ a: points[i], b })),
+            dots: events.map((ev, id) => ({ id, point: project(ev), radius: (ev.dotSize ?? impactConfig.defaultDotSize) * uiScale * 1.6 + 3 })), obstacles });
+        const placement = (r: CaptionRoute): CaptionPlacement => {
+            const m = meta.find(m => m.id === r.id)!;
+            return { key: 'cap-' + m.id, evIdx: m.id, category: m.ev.category, isExceptional: m.ev.impactType === 'Exceptional',
+                color: impactConfig.legendColors[m.ev.impactType], dotX: m.point.x, dotY: m.point.y,
+                boxX: r.center.x, boxY: r.center.y, boxW: r.width, boxH: r.height, baseFontSize, lines: r.lines ?? m.lines,
+                leaderD: r.d, leaderLen: r.length, goUp: r.entry === 'bottom',
+                entry: r.entry, connX: r.end.x, connY: r.end.y, route: r };
+        };
+        const result = { placements: solved.placed.map(placement), complete: solved.complete, diagnostics: solved.diagnostics };
+        window.dispatchEvent(new CustomEvent('timeline-caption-plan', { detail: { preparationMs, computeMs: solved.diagnostics.computeMs,
+            totalMs: performance.now() - preparationStart, cacheHit: solved.diagnostics.cacheHit, complete: solved.complete } }));
+        return result;
+    }, [lit, focusedYear, visibleEvents, isVertical, projectVertical, xAtYear, animatedWidths, yOf, TOTAL_YEARS,
+        uiScale, FIXED_TOTAL_WIDTH, eventIndexMap, getTextDimensions, timeTop, timeBottom, yBottom, points, events, height, yearBounds]);
+    const captionPlacements = captionLayout.placements;
+    React.useLayoutEffect(() => {
+        if (!lit || !captionLayout.complete) return;
+        const cache = captionSizeCache.current;
+        cache.delete(captionSizingKey); cache.set(captionSizingKey, captionSpace);
+        if (cache.size > 48) cache.delete(cache.keys().next().value!);
+    }, [lit, captionLayout.complete, captionSizingKey, captionSpace]);
+    // Only after searching the current year region with joint placement/routing
+    // may additional normal-flow space be requested. Never publish a partial layout.
+    React.useLayoutEffect(() => {
+        if (!lit || captionLayout.complete) return;
+        let alive = true;
+        requestAnchorLayoutFrame(() => { if (alive) flushSync(() => {
+            setCaptionSpace(n => n + Math.max(240, visibleEvents.filter(ev => yearIndex(ev.year) === focusedYear && ev.category).length * 32));
+        }); });
+        return () => { alive = false; };
+    }, [lit, captionLayout.complete, visibleEvents, focusedYear]);
 
-        return out;
-    }, [lit, focusedYear, visibleEvents, showAllEvents, xAtYear, animatedWidths, yOf, uiScale, FIXED_TOTAL_WIDTH, yTop6, yBottom, TOTAL_YEARS, getTextDimensions, points, eventIndexMap]);
     // Bright copies of the focused year's dots — they stay lit on top while the base
     // chart dims. Tracks positions live (cheap) so they're correct during the expand too.
     const litDots = React.useMemo(() => {
@@ -1944,28 +1634,31 @@ export default function ProgressTimeline({
                     chart, and descends the RIGHT side (knee + exit) toward ProjectTitle.
                     Chart internals are untouched. */}
                 <div className="pointer-events-none absolute inset-0 z-[100]">
+                    <div className="r-frame timeline-layout relative h-full">
                     {/* Top entry */}
                     <div className="absolute left-0 top-[20px]">
-                        <LineAnchor id="timeline-top" position="left" offsetX={100} />
+                        <LineAnchor id="timeline-top" position="left" space="composition" />
                     </div>
 
                     {/* Horizontal run */}
                     <div className="absolute left-0 w-0" style={{ top: `${HORIZONTAL_LINE_Y}px` }}>
-                        <LineAnchor id="timeline-left" position="left" offsetX={100} />
+                        <LineAnchor id="timeline-left" position="left" space="composition" />
                     </div>
                     <div className="absolute right-0 w-0" style={{ top: `${HORIZONTAL_LINE_Y}px` }}>
-                        <LineAnchor id="timeline-right" position="right" offsetX={100} />
+                        <LineAnchor id="timeline-right" position="right" space="composition" rail="content" />
                     </div>
 
                     {/* Bottom exit */}
                     <div className="absolute right-0 bottom-[40px]">
-                        <LineAnchor id="timeline-bottom" position="right" offsetX={100} />
+                        <LineAnchor id="timeline-bottom" position="right" space="composition" rail="content" />
+                    </div>
                     </div>
                 </div>
 
+                <div className="r-frame timeline-layout">
                 <div className="tl-rail">
                     {/* Spacer so controls sit just under the horizontal line */}
-                    <div style={{ height: HORIZONTAL_LINE_Y + CONTROLS_OFFSET_FROM_LINE }} />
+
 
                     {/* Controls in the band between line and graph */}
                     <div className="tl-controls-row">
@@ -1984,30 +1677,86 @@ export default function ProgressTimeline({
                     {/* Graph, fixed height, starts below controls */}
                     <div
                         className="tl-plot"
-                        style={{
-                            position: 'relative',
-                            height,
-                            marginTop: 8,
-                        }}
+                        ref={plotRef}
+                        data-caption-complete={lit && captionLayout.complete}
+                        data-caption-space={captionSpace}
+                        data-caption-search={JSON.stringify(captionLayout.diagnostics)}
+                        style={isVertical || captionSpace > 0 ? { height } : heightProp === undefined ? undefined : { height: heightProp }}
                     >
-                        <svg
+                        <span data-timeline-height="" aria-hidden="true" style={{ position: 'absolute', width: 0, height: 'var(--r-timeline-height)', visibility: 'hidden', pointerEvents: 'none' }}/>
+                        {isVertical ? <svg className="tl-svg tl-vertical-svg" ref={measureSvgRef}
+                            viewBox={`0 0 ${FIXED_TOTAL_WIDTH} ${height}`}
+                            onClick={handleSvgClick} aria-label="Timeline: time progresses upward, impact levels run horizontally">
+                            {GRAPH_GRADIENTS}
+                            <text className="tl-v-axis" x={76} y={12}>IMPACT LEVEL →</text>
+                            <text className="tl-v-axis" x={0} y={12}>TIME ↑</text>
+                            {Array.from({ length: LEVEL_TOP + 1 }, (_, level) => <g key={level}>
+                                <line className="tl-v-level-line" x1={levelX(level)} x2={levelX(level)} y1={timeTop} y2={timeBottom}/>
+                                <text className="tl-v-level" x={levelX(level)} y={32} textAnchor="middle">{level}</text>
+                            </g>)}
+                            {yearBounds.map((bounds, year) => {
+                                const top = timeBottom - bounds.right, bottom = timeBottom - bounds.left;
+                                const span = bottom - top;
+                                return <g key={year}>
+                                    {focusedYear === year && <rect x={68} y={top} width={FIXED_TOTAL_WIDTH - 68} height={span} fill="#ffffff07"/>}
+                                    <line className="tl-v-year-line" x1={68} x2={FIXED_TOTAL_WIDTH - 8} y1={bottom} y2={bottom}/>
+                                    <rect className="tl-v-year-hit" data-year={2016 + year} x={0} y={top} width={FIXED_TOTAL_WIDTH} height={span}
+                                        fill="transparent" role="button" tabIndex={0} aria-label={`${activeYear === year ? 'Collapse' : 'Expand'} ${2016 + year}`}
+                                        aria-pressed={activeYear === year}
+                                        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault(); setHoverYear(-1); setActiveYear(prev => prev === year ? null : year); onInteraction();
+                                        } }}/>
+                                    <text className="tl-v-year" x={0} y={(top + bottom) / 2} dominantBaseline="central"
+                                        fill={activeYear === year ? '#FFD60A' : '#fff'}>{2016 + year}</text>
+                                    {focusedYear === year && Array.from({ length: 12 }, (_, month) => {
+                                        const y = bottom - month / 12 * span;
+                                        return <g key={month} pointerEvents="none">
+                                            <line className="tl-v-month-line" x1={68} x2={FIXED_TOTAL_WIDTH - 8} y1={y} y2={y}/>
+                                            <text className="tl-v-month" x={60} y={y} dominantBaseline="central" textAnchor="end">{String(month + 1).padStart(2, '0')}</text>
+                                        </g>;
+                                    })}
+                                </g>;
+                            })}
+                            <g style={{ opacity: focusedYear >= 0 ? .6 : 1, transition: 'opacity 420ms cubic-bezier(.16,1,.3,1)' }}>
+                                <path className="tl-path" d={pathD}/>
+                                {chapterLines.map((chapter, i) => {
+                                    const y = projectVertical({ year: chapter.year, month: chapter.month, level: 0 } as ProgressEvent).y;
+                                    return <g key={i} pointerEvents="none">
+                                        <line className="tl-chapter-line" x1={76} x2={FIXED_TOTAL_WIDTH - 16} y1={y} y2={y}/>
+                                        <text className="tl-v-chapter" x={FIXED_TOTAL_WIDTH - 16} y={y - 8} textAnchor="end">{chapter.label}</text>
+                                    </g>;
+                                })}
+                            </g>
+                            {events.map((ev, i) => {
+                                const p = projectVertical(ev), inFocusedYear = focusedYear === yearIndex(ev.year);
+                                return <DotItem key={i} ev={ev} evIdx={i} x={p.x} y={p.y}
+                                    baseSize={(ev.dotSize ?? impactConfig.defaultDotSize) * uiScale}
+                                    isHovered={inFocusedYear && hoveredEventIdx === i} inFocusedYear={inFocusedYear}
+                                    isVisible={showAllEvents || ev.significant === true || ev.impactType === 'None'}
+                                    isExceptional={ev.impactType === 'Exceptional'} isNone={ev.impactType === 'None'}
+                                    dotColor={impactConfig.colors[ev.impactType]} legendColor={impactConfig.legendColors[ev.impactType]}
+                                    hitR={14} onEnter={handleDotEnter} onLeave={handleDotLeave} onActivate={handleDotActivate}/>;
+                            })}
+                            <AnimatePresence>{focusedYear >= 0 && <motion.g key={`vertical-${focusedYear}`}
+                                exit={{ opacity: 0, transition: { duration: 0 } }} style={{ pointerEvents: 'none' }}>
+                                {lit && captionPlacements.map(p => <CaptionItem key={p.key} p={p}
+                                    isHov={hoveredEventIdx === p.evIdx} someHov={hoveredEventIdx !== null} prefersReduced={prefersReduced}/>)}
+                                {visibleEvents.filter(ev => yearIndex(ev.year) === focusedYear).map(ev => {
+                                    const p = projectVertical(ev), i = eventIndexMap.get(ev)!;
+                                    return <circle key={i} cx={p.x} cy={p.y} r={(ev.dotSize ?? impactConfig.defaultDotSize) * uiScale * (hoveredEventIdx === i ? 1.6 : 1)} fill={impactConfig.colors[ev.impactType]}/>;
+                                })}
+                            </motion.g>}</AnimatePresence>
+                        </svg>
+ : <svg
                             className="tl-svg"
                             ref={measureSvgRef}
                             width="100%"
-                            height={height}
+                            height="100%"
                             viewBox={`0 0 ${FIXED_TOTAL_WIDTH} ${height}`}
                             preserveAspectRatio="xMidYMid meet"
-                            style={{
-                                position: 'absolute',
-                                top: 0,
-                                left: 0,
-                                right: 0,
-                                bottom: 0,
-                                overflow: 'visible'
-                            }}
-                            onMouseMove={handleMouseMove}
-                            onMouseLeave={handleMouseLeave}
-                            onClick={handleSvgClick}
+                            onMouseMove={isVertical ? undefined : handleMouseMove}
+                            onMouseLeave={isVertical ? undefined : handleMouseLeave}
+                            onClick={isVertical ? undefined : handleSvgClick}
                         >
                             {GRAPH_GRADIENTS}
 
@@ -2143,12 +1892,12 @@ export default function ProgressTimeline({
                                     const isVisible = showAllEvents || ev.significant === true || ev.impactType === 'None';
                                     return (
                                         <DotItem
-                                            key={`dot-${ev.year}.${ev.month}`}
+                                            key={`dot-${evIdx}`}
                                             ev={ev} evIdx={evIdx} x={x} y={y}
                                             baseSize={(ev.dotSize ?? impactConfig.defaultDotSize) * uiScale}
                                             isHovered={inFocusedYear && hoveredEventIdx === evIdx}
                                             isVisible={isVisible}
-                                            inFocusedYear={inFocusedYear}
+                                            inFocusedYear={inFocusedYear && !isVertical}
                                             isExceptional={ev.impactType === 'Exceptional'}
                                             isNone={ev.impactType === 'None'}
                                             dotColor={impactConfig.colors[ev.impactType]}
@@ -2351,8 +2100,10 @@ export default function ProgressTimeline({
                                     </motion.g>
                                 )}
                             </AnimatePresence>
-                        </svg>
+                        </svg>}
                     </div>
+
+                </div>
                 </div>
             </div>
             <AchievementModal

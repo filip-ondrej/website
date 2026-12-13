@@ -164,29 +164,29 @@ export default function ProjectsMatrix() {
             <style jsx global>{`
                 .pm {
                     min-height: 100vh;
-                    padding: clamp(6rem, 14vh, 9rem) clamp(1rem, 5vw, 6.25rem) clamp(4rem, 10vh, 7rem);
+                    padding: clamp(calc(6 * var(--legacy-rem)), 14vh, calc(9 * var(--legacy-rem))) clamp(calc(1 * var(--legacy-rem)), 5vw, calc(6.25 * var(--legacy-rem))) clamp(calc(4 * var(--legacy-rem)), 10vh, calc(7 * var(--legacy-rem)));
                     background: #050505;
                 }
                 .pm-back {
-                    display: inline-flex; align-items: center; gap: 0.5rem;
-                    font: 600 0.6875rem/1 'Rajdhani', monospace;
+                    display: inline-flex; align-items: center; gap: calc(0.5 * var(--legacy-rem));
+                    font: 600 calc(0.6875 * var(--legacy-rem))/1 'Rajdhani', monospace;
                     letter-spacing: 0.16em; color: rgba(255,255,255,.5);
                     text-decoration: none; text-transform: uppercase;
                     transition: color .3s cubic-bezier(.16,1,.3,1);
                 }
                 .pm-back:hover, .pm-back:focus-visible { color: #fff; }
-                .pm-head { margin: clamp(2rem,6vh,3.5rem) 0 clamp(2.5rem,7vh,4.5rem); }
+                .pm-head { margin: clamp(calc(2 * var(--legacy-rem)),6vh,calc(3.5 * var(--legacy-rem))) 0 clamp(calc(2.5 * var(--legacy-rem)),7vh,calc(4.5 * var(--legacy-rem))); }
                 .pm-label, .pm-sub, .pm-note {
-                    font: 600 .6875rem/1.6 'Rajdhani', monospace;
+                    font: 600 calc(.6875 * var(--legacy-rem))/1.6 'Rajdhani', monospace;
                     letter-spacing: .16em; color: rgba(255,255,255,.5); text-transform: uppercase;
                 }
-                .pm-label { margin: 0 0 1rem; letter-spacing: .2em; line-height: 1; }
+                .pm-label { margin: 0 0 calc(1 * var(--legacy-rem)); letter-spacing: .2em; line-height: 1; }
                 .pm-title {
-                    margin: 0; font: 700 clamp(3rem,5.9rem,7rem)/.95 'Rajdhani', monospace;
+                    margin: 0; font: 700 clamp(calc(3 * var(--legacy-rem)),calc(5.9 * var(--legacy-rem)),calc(7 * var(--legacy-rem)))/.95 'Rajdhani', monospace;
                     letter-spacing: .01em; color: #fff; text-transform: uppercase;
                 }
-                .pm-sub { margin: 1.25rem 0 0; }
-                .pm-slash { margin: 0 .55rem; color: rgba(255,255,255,.25); }
+                .pm-sub { margin: calc(1.25 * var(--legacy-rem)) 0 0; }
+                .pm-slash { margin: 0 calc(.55 * var(--legacy-rem)); color: rgba(255,255,255,.25); }
                 .pm-matrix-shell { container-type: inline-size; width: 100%; }
                 .pm-grid {
                     display: grid;
@@ -226,23 +226,23 @@ export default function ProjectsMatrix() {
                 }
                 .pm-card:hover::after, .pm-card:focus-visible::after { opacity: 1; }
                 .pm-card-meta {
-                    display: flex; align-items: center; gap: clamp(5px,.65rem,10px); min-width: 0;
-                    padding: clamp(6px,.625rem,10px) clamp(7px,.875rem,14px);
+                    display: flex; align-items: center; gap: clamp(5px,calc(.65 * var(--legacy-rem)),10px); min-width: 0;
+                    padding: clamp(6px,calc(.625 * var(--legacy-rem)),10px) clamp(7px,calc(.875 * var(--legacy-rem)),14px);
                     border-bottom: 1px solid rgba(255,255,255,.08);
-                    font: 600 clamp(8px,.6875rem,11px)/1 'Rajdhani', monospace;
+                    font: 600 clamp(8px,calc(.6875 * var(--legacy-rem)),11px)/1 'Rajdhani', monospace;
                     letter-spacing: .13em; color: rgba(255,255,255,.56); text-transform: uppercase;
                     font-variant-numeric: tabular-nums;
                 }
                 .pm-card-dot { flex: 0 0 auto; width: 3px; height: 3px; border-radius: 999px; background: rgba(255,255,255,.25); }
                 .pm-card-title {
                     display: -webkit-box; min-width: 0;
-                    margin: clamp(5px,.625rem,10px) clamp(7px,.875rem,14px) clamp(4px,.5rem,8px);
-                    overflow: hidden; font: 800 clamp(11px,1.05rem,18px)/1.08 'Rajdhani', monospace;
+                    margin: clamp(5px,calc(.625 * var(--legacy-rem)),10px) clamp(7px,calc(.875 * var(--legacy-rem)),14px) clamp(4px,calc(.5 * var(--legacy-rem)),8px);
+                    overflow: hidden; font: 800 clamp(11px,calc(1.05 * var(--legacy-rem)),18px)/1.08 'Rajdhani', monospace;
                     letter-spacing: .01em; color: #fff; -webkit-box-orient: vertical;
                     -webkit-line-clamp: 2; text-wrap: balance;
                 }
-                .pm-card--2 .pm-card-title { font-size: clamp(14px,1.2rem,20px); }
-                .pm-card--3 .pm-card-title { margin-bottom: clamp(7px,.65rem,11px); font-size: clamp(17px,1.375rem,22px); }
+                .pm-card--2 .pm-card-title { font-size: clamp(14px,calc(1.2 * var(--legacy-rem)),20px); }
+                .pm-card--3 .pm-card-title { margin-bottom: clamp(7px,calc(.65 * var(--legacy-rem)),11px); font-size: clamp(17px,calc(1.375 * var(--legacy-rem)),22px); }
                 .pm-card-media {
                     position: relative; display: block; min-width: 0; min-height: 0; overflow: hidden;
                     border-top: 1px solid rgba(255,255,255,.05);
@@ -256,7 +256,7 @@ export default function ProjectsMatrix() {
                 .pm-card-media img.active { opacity: 1; }
                 .pm-card:hover .pm-card-media img, .pm-card:focus-visible .pm-card-media img { transform: scale(1.035); }
                 .pm-card-image-dots {
-                    position: absolute; left: 50%; bottom: clamp(7px,.75rem,12px);
+                    position: absolute; left: 50%; bottom: clamp(7px,calc(.75 * var(--legacy-rem)),12px);
                     display: flex; gap: 6px; transform: translateX(-50%);
                     opacity: 0; transition: opacity .3s ease; z-index: 2;
                 }
@@ -271,19 +271,19 @@ export default function ProjectsMatrix() {
                 }
                 .pm-card-blurb {
                     display: -webkit-box; margin: 0;
-                    padding: clamp(8px,.75rem,12px) clamp(8px,.875rem,14px) 0;
-                    overflow: hidden; font: 400 clamp(11px,.875rem,15px)/1.4 'Rajdhani', monospace;
+                    padding: clamp(8px,calc(.75 * var(--legacy-rem)),12px) clamp(8px,calc(.875 * var(--legacy-rem)),14px) 0;
+                    overflow: hidden; font: 400 clamp(11px,calc(.875 * var(--legacy-rem)),15px)/1.4 'Rajdhani', monospace;
                     color: rgba(255,255,255,.84); -webkit-box-orient: vertical; -webkit-line-clamp: 2;
                 }
                 .pm-card-tags {
-                    display: flex; align-items: center; gap: clamp(5px,.55rem,9px); min-width: 0;
-                    padding: clamp(6px,.625rem,10px) clamp(7px,.875rem,14px) clamp(7px,.75rem,12px);
+                    display: flex; align-items: center; gap: clamp(5px,calc(.55 * var(--legacy-rem)),9px); min-width: 0;
+                    padding: clamp(6px,calc(.625 * var(--legacy-rem)),10px) clamp(7px,calc(.875 * var(--legacy-rem)),14px) clamp(7px,calc(.75 * var(--legacy-rem)),12px);
                     overflow: hidden;
                 }
                 .pm-card-tags > span {
-                    min-width: 0; padding: clamp(3px,.35rem,5px) clamp(5px,.55rem,9px);
+                    min-width: 0; padding: clamp(3px,calc(.35 * var(--legacy-rem)),5px) clamp(5px,calc(.55 * var(--legacy-rem)),9px);
                     overflow: hidden; border: 1px solid rgba(255,255,255,.1);
-                    font: 400 clamp(8px,.625rem,10px)/1 'Rajdhani', monospace;
+                    font: 400 clamp(8px,calc(.625 * var(--legacy-rem)),10px)/1 'Rajdhani', monospace;
                     letter-spacing: .06em; color: rgba(255,255,255,.5); text-overflow: ellipsis;
                     text-transform: lowercase; white-space: nowrap;
                 }
@@ -291,8 +291,8 @@ export default function ProjectsMatrix() {
                 .pm-card--1 .pm-card-tags { padding-top: 4px; padding-bottom: 5px; }
                 .pm-card--1 .pm-card-tags > span { width: 100%; border: 0; padding: 0; color: rgba(255,255,255,.42); }
                 .pm-card-corner {
-                    position: absolute; top: clamp(6px,.625rem,10px); right: clamp(6px,.75rem,12px);
-                    width: clamp(18px,1.75rem,28px); height: clamp(18px,1.75rem,28px);
+                    position: absolute; top: clamp(6px,calc(.625 * var(--legacy-rem)),10px); right: clamp(6px,calc(.75 * var(--legacy-rem)),12px);
+                    width: clamp(18px,calc(1.75 * var(--legacy-rem)),28px); height: clamp(18px,calc(1.75 * var(--legacy-rem)),28px);
                     pointer-events: none; opacity: 0; transform: translate(-4px,4px) scale(.92);
                     transition: opacity .28s ease-out, transform .45s cubic-bezier(.2,.8,.2,1); z-index: 3;
                 }
@@ -301,7 +301,7 @@ export default function ProjectsMatrix() {
                     opacity: 1; transform: translate(0,0) scale(1);
                 }
                 .pm-card--1 .pm-card-corner { display: none; }
-                .pm-note { margin: 2.5rem 0 0; color: rgba(255,255,255,.32); }
+                .pm-note { margin: calc(2.5 * var(--legacy-rem)) 0 0; color: rgba(255,255,255,.32); }
 
                 @media (max-width: 1279px) {
                     .pm-grid { grid-template-columns: repeat(7, minmax(0,1fr)); grid-auto-rows: calc((100cqw + 8px)/7 - 8px); gap: 8px; }

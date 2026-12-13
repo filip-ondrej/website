@@ -41,6 +41,8 @@ type Props = {
 type Section = { name: string; id: string };
 
 export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: Props) {
+    const onCloseRef = React.useRef(onClose);
+    React.useLayoutEffect(() => { onCloseRef.current = onClose; }, [onClose]);
     const backdropRef = React.useRef<HTMLDivElement>(null);
     const containerRef = React.useRef<HTMLDivElement>(null);
     const closeBtnRef = React.useRef<HTMLButtonElement>(null);
@@ -83,7 +85,7 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
         const onKey = (e: KeyboardEvent) => {
             const container = containerRef.current;
             if (e.key === 'Escape') {
-                onClose();
+                onCloseRef.current();
             } else if (e.key === 'ArrowRight') {
                 if (hasGallery) { e.preventDefault(); goImage(1); }
             } else if (e.key === 'ArrowLeft') {
@@ -95,9 +97,9 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
             } else if (e.key === 'Tab') {
                 const root = containerRef.current;
                 if (!root) return;
-                const focusable = root.querySelectorAll<HTMLElement>(
-                    'button, a[href], video[controls], [tabindex]:not([tabindex="-1"])'
-                );
+                const focusable = Array.from(root.querySelectorAll<HTMLElement>(
+                    'button:not([disabled]), a[href], video[controls], iframe, [tabindex]:not([tabindex="-1"])'
+                )).filter(el => el.getClientRects().length > 0 && !el.closest('[inert]'));
                 if (focusable.length === 0) return;
                 const first = focusable[0];
                 const last = focusable[focusable.length - 1];
@@ -105,7 +107,7 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                 if (e.shiftKey && (active === first || !root.contains(active))) {
                     e.preventDefault();
                     last.focus();
-                } else if (!e.shiftKey && active === last) {
+                } else if (!e.shiftKey && (active === last || !root.contains(active))) {
                     e.preventDefault();
                     first.focus();
                 }
@@ -117,14 +119,14 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
 
         const container = containerRef.current;
         if (container) container.scrollTop = 0;
-        const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 60);
+        const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus({ preventScroll: true }), 60);
 
         return () => {
             document.removeEventListener('keydown', onKey);
             clearTimeout(focusTimer);
-            prevFocusRef.current?.focus?.();
+            if (prevFocusRef.current?.isConnected) prevFocusRef.current.focus({ preventScroll: true });
         };
-    }, [isOpen, onClose, hasGallery, goImage]);
+    }, [isOpen, hasGallery, goImage]);
 
     /* Scroll-driven progress bar + active-section dots (spy over whatever sections exist). */
     React.useEffect(() => {
@@ -148,7 +150,7 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
 
         const observer = new IntersectionObserver(
             (entries) => entries.forEach((en) => en.isIntersecting && en.target.classList.add('in-view')),
-            { threshold: 0.05 }
+            { root: container, threshold: 0 }
         );
         container.querySelectorAll('.story-section').forEach((s) => observer.observe(s));
         container.addEventListener('scroll', handleScroll);
@@ -181,18 +183,18 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
     return (
         <div
             ref={backdropRef}
-            className="project-modal-backdrop"
+            className="project-modal-backdrop r-modal-backdrop"
             onClick={handleBackdropClick}
             role="dialog"
             aria-modal="true"
             aria-label={data.title}
         >
-            <div ref={containerRef} className="project-modal-container">
+            <div ref={containerRef} className="project-modal-container r-modal-shell" data-hero-reading={scrollProgress > 0 && activeSection > 0 ? '' : undefined}>
                 {/* Sticky progress header */}
                 <div className="progress-system">
                     <div className="progress-bar" style={{ width: `${scrollProgress * 100}%` }} />
 
-                    <div className="panel-left" />
+                    <div className="panel-left"><span className="modal-context-label">PROJECT</span></div>
 
                     <div className="section-dots">
                         {sections.map((s, i) => (
@@ -214,7 +216,7 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                 </div>
 
                 {/* HERO — image gallery */}
-                <div id="project-hero" data-nav-section className="hero-section">
+                <div id="project-hero" data-nav-section className="modal-hero">
                     <div className="gallery">
                         {images.map((src, i) => (
                             <img
@@ -265,14 +267,13 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                         </div>
                         <h1 className="hero-title"><span className="title-word">{data.title}</span></h1>
                         {data.hook && <p className="hero-hook">{data.hook}</p>}
+                        <button className="scroll-indicator" onClick={() => scrollToSection('project-overview')} aria-label="Scroll to overview">
+                            <span className="scroll-text">Overview</span>
+                            <svg className="scroll-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path d="M12 5v14M19 12l-7 7-7-7" />
+                            </svg>
+                        </button>
                     </div>
-
-                    <button className="scroll-indicator" onClick={() => scrollToSection('project-overview')} aria-label="Scroll to overview">
-                        <span className="scroll-text">Overview</span>
-                        <svg className="scroll-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <path d="M12 5v14M19 12l-7 7-7-7" />
-                        </svg>
-                    </button>
                 </div>
 
                 {/* OVERVIEW — description + optional metrics + tags */}
@@ -447,9 +448,10 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                 /* Same square + vmin scaling system as the achievement modal, so all
                    three modals are one size and shrink together with the window. */
                 .project-modal-container {
-                    width: min(90vmin, 900px);
-                    height: min(90vmin, 900px);
-                    aspect-ratio: 1 / 1;
+                    
+                    
+                    
+                    
                     background: #000;
                     border: 1px solid rgba(255, 255, 255, 0.1);
                     overflow-y: auto;
@@ -478,12 +480,12 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                     background: rgba(0, 0, 0, 0.95);
                     backdrop-filter: blur(10px);
                     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-                    display: grid;
-                    grid-template-columns: 1fr auto 1fr;
-                    align-items: center;
-                    padding: 0 clamp(12px, 2vmin, 20px);
-                    height: clamp(50px, 7vmin, 60px);
-                    overflow: hidden;
+                    
+                    
+                    
+                    
+                    
+                    
                 }
 
                 .progress-bar {
@@ -495,18 +497,17 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                     transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
                 }
 
-                .panel-left {
-                    height: 100%;
-                }
+                
 
                 .close-btn-panel {
-                    width: clamp(28px, 4vmin, 32px);
-                    height: clamp(28px, 4vmin, 32px);
+                    position: relative;
+                    width: var(--mh-close);
+                    height: var(--mh-close);
                     background: transparent;
                     border: 1px solid rgba(255, 255, 255, 0.2);
                     cursor: pointer;
                     transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-                    overflow: hidden;
+                    overflow: visible;
                     justify-self: end;
                 }
 
@@ -519,8 +520,8 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
 
                 .close-icon {
                     position: relative;
-                    width: clamp(12px, 1.8vmin, 14px);
-                    height: clamp(12px, 1.8vmin, 14px);
+                    width: var(--mh-icon);
+                    height: var(--mh-icon);
                     margin: auto;
                 }
                 .close-icon span {
@@ -537,24 +538,18 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                 .close-btn-panel:hover .close-icon span,
                 .close-btn-panel:focus-visible .close-icon span { background: #fff; }
 
-                .section-dots {
-                    display: flex;
-                    gap: clamp(16px, 3vmin, 28px);
-                    justify-content: center;
-                    align-items: center;
-                    transform: translateY(2px);
-                }
+                
 
                 .section-dot {
                     position: relative;
                     background: transparent;
                     border: none;
                     cursor: pointer;
-                    padding: clamp(6px, 1vmin, 8px);
+                    padding: var(--mh-pad);
                     display: flex;
                     flex-direction: column;
                     align-items: center;
-                    gap: clamp(6px, 1vmin, 8px);
+                    gap: var(--mh-pad);
                     transition: transform 0.3s ease;
                 }
 
@@ -562,8 +557,8 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                 .section-dot:focus-visible { transform: translateY(-2px); outline: none; }
 
                 .section-dot-inner {
-                    width: clamp(8px, 1.2vmin, 10px);
-                    height: clamp(8px, 1.2vmin, 10px);
+                    width: var(--mh-dot);
+                    height: var(--mh-dot);
                     background: rgba(255, 255, 255, 0.2);
                     border: 2px solid rgba(255, 255, 255, 0.4);
                     border-radius: 50%;
@@ -584,8 +579,8 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                 }
 
                 .section-label {
-                    font: 400 clamp(8px, 1.2vmin, 10px)/1 'Rajdhani', monospace;
-                    letter-spacing: 0.12em;
+                    font: 400 var(--mh-label)/1 'Rajdhani', monospace;
+                    letter-spacing: var(--mh-tracking);
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.5);
                     white-space: nowrap;
@@ -597,12 +592,12 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                 .section-dot:focus-visible .section-label { color: rgba(255, 255, 255, 0.8); }
 
                 /* ===== Hero gallery ===== */
-                .hero-section {
+                .modal-hero {
                     position: relative;
                     width: 100%;
-                    aspect-ratio: 4 / 3;
-                    display: flex;
-                    align-items: flex-end;
+                    
+                    
+                    
                     overflow: hidden;
                     background: #000;
                 }
@@ -636,7 +631,7 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                     top: 0;
                     bottom: 0;
                     z-index: 4;
-                    width: clamp(44px, 7.8vmin, 70px);
+                    width: clamp(44px, calc(7.8 * var(--r-modal-unit)), 70px);
                     display: flex;
                     align-items: center;
                     background: transparent;
@@ -645,13 +640,13 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                     cursor: pointer;
                     transition: color 0.3s cubic-bezier(0.23, 1, 0.32, 1);
                 }
-                .gallery-prev { left: 0; justify-content: flex-start; padding-left: clamp(10px, 2vmin, 18px); }
-                .gallery-next { right: 0; justify-content: flex-end; padding-right: clamp(10px, 2vmin, 18px); }
+                .gallery-prev { left: 0; justify-content: flex-start; padding-left: clamp(10px, calc(2 * var(--r-modal-unit)), 18px); }
+                .gallery-next { right: 0; justify-content: flex-end; padding-right: clamp(10px, calc(2 * var(--r-modal-unit)), 18px); }
                 .gallery-arrow:hover,
                 .gallery-arrow:focus-visible { color: rgba(255, 255, 255, 0.95); outline: none; }
                 .gallery-arrow svg {
-                    width: clamp(14px, 2.3vmin, 20px);
-                    height: clamp(110px, 17.8vmin, 160px);
+                    width: clamp(14px, calc(2.3 * var(--r-modal-unit)), 20px);
+                    height: clamp(110px, calc(17.8 * var(--r-modal-unit)), 160px);
                     stroke-width: 1.5px;
                     transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1), stroke-width 0.3s cubic-bezier(0.23, 1, 0.32, 1);
                 }
@@ -664,16 +659,16 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
 
                 .gallery-dots {
                     position: absolute;
-                    top: clamp(10px, 1.8vmin, 16px);
+                    top: clamp(10px, calc(1.8 * var(--r-modal-unit)), 16px);
                     left: 50%;
                     transform: translateX(-50%);
                     display: flex;
-                    gap: clamp(6px, 0.9vmin, 8px);
+                    gap: clamp(6px, calc(0.9 * var(--r-modal-unit)), 8px);
                     z-index: 4;
                 }
                 .gallery-dot {
-                    width: clamp(6px, 0.9vmin, 8px);
-                    height: clamp(6px, 0.9vmin, 8px);
+                    width: clamp(6px, calc(0.9 * var(--r-modal-unit)), 8px);
+                    height: clamp(6px, calc(0.9 * var(--r-modal-unit)), 8px);
                     border-radius: 50%;
                     background: rgba(255, 255, 255, 0.25);
                     border: 1px solid rgba(255, 255, 255, 0.4);
@@ -693,10 +688,7 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                 .hero-content {
                     position: relative;
                     z-index: 2;
-                    padding: clamp(30px, 5vmin, 60px);
-                    /* extra bottom clearance so a wrapped title/hook never collides
-                       with the scroll indicator overlapping the hero's bottom edge */
-                    padding-bottom: clamp(48px, 8vmin, 72px);
+                    padding: var(--r-modal-copy-pad-top) clamp(30px, calc(5 * var(--r-modal-unit)), 60px) var(--r-modal-copy-pad-bottom);
                     width: 100%;
                     pointer-events: none;
                 }
@@ -704,14 +696,14 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                 .hero-meta {
                     display: flex;
                     align-items: center;
-                    gap: clamp(6px, 1vmin, 8px);
-                    margin-bottom: clamp(10px, 1.8vmin, 16px);
+                    gap: clamp(6px, calc(1 * var(--r-modal-unit)), 8px);
+                    margin-bottom: clamp(10px, calc(1.8 * var(--r-modal-unit)), 16px);
                     opacity: 0;
                     animation: fadeInUp 0.6s 0.2s ease forwards;
                     flex-wrap: wrap;
                 }
                 .meta-item {
-                    font: 400 clamp(9px, 1.3vmin, 11px)/1 'Rajdhani', monospace;
+                    font: 400 clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.15em;
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.6);
@@ -721,8 +713,8 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                 .hero-title {
                     /* vmin-tracked so it shrinks with the modal (was vw/vh-coupled,
                        which froze or blew up on scaled desktop windows).
-                       6.25vmin = 56px at the 900px reference modal — no-op @1440x900. */
-                    font: 700 clamp(26px, 6.25vmin, 56px)/1.05 'Rajdhani', monospace;
+                       calc(6.25 * var(--r-modal-unit)) = 56px at the 900px reference modal — no-op @1440x900. */
+                    font: 700 clamp(26px, calc(6.25 * var(--r-modal-unit)), 56px)/1.05 'Rajdhani', monospace;
                     color: #fff;
                     margin: 0;
                     letter-spacing: -0.02em;
@@ -733,20 +725,17 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                 .title-word { display: inline-block; position: relative; }
 
                 .hero-hook {
-                    font: 400 clamp(13px, 2.1vmin, 19px)/1.5 'Rajdhani', monospace;
+                    font: 400 clamp(13px, calc(2.1 * var(--r-modal-unit)), 19px)/1.5 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.88);
-                    margin: clamp(10px, 1.6vmin, 14px) 0 0 0;
+                    margin: clamp(10px, calc(1.6 * var(--r-modal-unit)), 14px) 0 0 0;
                     max-width: 620px;
                     opacity: 0;
                     animation: fadeInUp 0.6s 0.4s ease forwards;
                 }
 
                 .scroll-indicator {
-                    position: absolute;
-                    bottom: clamp(-10px, -1.5vmin, -15px);
-                    left: 0;
-                    right: 0;
-                    margin: 0 auto;
+                    position: relative;
+                    margin: var(--r-modal-invitation-gap) auto 0;
                     width: max-content;
                     background: transparent;
                     border: none;
@@ -755,16 +744,16 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                     opacity: 0;
                     animation: fadeInUp 0.8s 0.8s ease forwards;
                     transition: transform 0.3s ease;
-                    padding: clamp(15px, 2.5vmin, 20px);
+                    padding: 0 clamp(15px, calc(2.5 * var(--r-modal-unit)), 20px);
                     display: flex;
                     flex-direction: column;
                     align-items: center;
-                    gap: clamp(6px, 1vmin, 8px);
+                    gap: clamp(6px, calc(1 * var(--r-modal-unit)), 8px);
                 }
                 .scroll-indicator:hover,
                 .scroll-indicator:focus-visible { transform: translateY(4px); outline: none; }
                 .scroll-text {
-                    font: 400 clamp(10px, 1.5vmin, 13px)/1 'Rajdhani', monospace;
+                    font: 400 clamp(10px, calc(1.5 * var(--r-modal-unit)), 13px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.12em;
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.7);
@@ -777,8 +766,8 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                     transition: stroke 0.3s ease;
                     animation: scrollBounce 2s ease-in-out infinite;
                     display: block;
-                    width: clamp(20px, 3vmin, 24px);
-                    height: clamp(20px, 3vmin, 24px);
+                    width: clamp(20px, calc(3 * var(--r-modal-unit)), 24px);
+                    height: clamp(20px, calc(3 * var(--r-modal-unit)), 24px);
                 }
                 .scroll-indicator:hover .scroll-arrow,
                 .scroll-indicator:focus-visible .scroll-arrow { stroke: rgba(255, 255, 255, 0.9); }
@@ -797,9 +786,9 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                 .section-header {
                     display: flex;
                     align-items: center;
-                    gap: clamp(12px, 2vmin, 16px);
-                    margin: 0 auto clamp(30px, 4vmin, 40px) auto;
-                    padding: 0 clamp(30px, 4vmin, 60px) clamp(12px, 2vmin, 16px) clamp(30px, 4vmin, 60px);
+                    gap: clamp(12px, calc(2 * var(--r-modal-unit)), 16px);
+                    margin: 0 auto clamp(30px, calc(4 * var(--r-modal-unit)), 40px) auto;
+                    padding: 0 clamp(30px, calc(4 * var(--r-modal-unit)), 60px) clamp(12px, calc(2 * var(--r-modal-unit)), 16px) clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                     max-width: 760px;
                     width: 100%;
                     position: relative;
@@ -814,46 +803,46 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                     background: rgba(255, 255, 255, 0.2);
                 }
                 .section-number {
-                    font: 700 clamp(24px, 3.5vmin, 32px)/1 'Rajdhani', monospace;
+                    font: 700 clamp(24px, calc(3.5 * var(--r-modal-unit)), 32px)/1 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.5);
                     letter-spacing: -0.02em;
                 }
                 .section-title {
-                    font: 500 clamp(9px, 1.3vmin, 11px)/1 'Rajdhani', monospace;
+                    font: 500 clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.2em;
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.7);
                 }
 
                 /* ===== Overview ===== */
-                .overview-section { padding: clamp(40px, 6.7vmin, 60px) 0 clamp(15px, 2.2vmin, 20px); background: transparent; }
-                .overview-content { max-width: 640px; margin: 0 auto; padding: 0 clamp(30px, 4vmin, 60px); }
+                .overview-section { padding: clamp(40px, calc(6.7 * var(--r-modal-unit)), 60px) 0 clamp(15px, calc(2.2 * var(--r-modal-unit)), 20px); background: transparent; }
+                .overview-content { max-width: 640px; margin: 0 auto; padding: 0 clamp(30px, calc(4 * var(--r-modal-unit)), 60px); }
                 .overview-text {
-                    font: 400 clamp(15px, 2vmin, 18px)/1.7 'Rajdhani', monospace;
+                    font: 400 clamp(15px, calc(2 * var(--r-modal-unit)), 18px)/1.7 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.82);
                     margin: 0;
                 }
                 .metrics-grid {
                     display: flex;
                     flex-wrap: wrap;
-                    gap: clamp(9px, 1.4vmin, 12px);
-                    margin-top: clamp(22px, 3.6vmin, 32px);
+                    gap: clamp(9px, calc(1.4 * var(--r-modal-unit)), 12px);
+                    margin-top: clamp(22px, calc(3.6 * var(--r-modal-unit)), 32px);
                 }
                 .metric-badge {
-                    padding: clamp(9px, 1.4vmin, 12px) clamp(13px, 2vmin, 18px);
+                    padding: clamp(9px, calc(1.4 * var(--r-modal-unit)), 12px) clamp(13px, calc(2 * var(--r-modal-unit)), 18px);
                     background: rgba(255, 255, 255, 0.03);
                     border: 1px solid rgba(255, 255, 255, 0.12);
-                    font: 600 clamp(11px, 1.6vmin, 14px)/1 'Rajdhani', monospace;
+                    font: 600 clamp(11px, calc(1.6 * var(--r-modal-unit)), 14px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.06em;
                     color: rgba(255, 255, 255, 0.9);
                     text-transform: uppercase;
                 }
-                .overview-tags { display: flex; flex-wrap: wrap; gap: clamp(9px, 1.4vmin, 12px); margin-top: clamp(22px, 3.6vmin, 32px); }
+                .overview-tags { display: flex; flex-wrap: wrap; gap: clamp(9px, calc(1.4 * var(--r-modal-unit)), 12px); margin-top: clamp(22px, calc(3.6 * var(--r-modal-unit)), 32px); }
                 .tag {
-                    padding: clamp(5px, 0.8vmin, 6px) clamp(10px, 1.5vmin, 12px);
+                    padding: clamp(5px, calc(0.8 * var(--r-modal-unit)), 6px) clamp(10px, calc(1.5 * var(--r-modal-unit)), 12px);
                     background: transparent;
                     border: 1px solid rgba(255, 255, 255, 0.1);
-                    font: 400 clamp(9px, 1.3vmin, 11px)/1 'Rajdhani', monospace;
+                    font: 400 clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px)/1 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.5);
                     letter-spacing: 0.08em;
                     text-transform: lowercase;
@@ -862,87 +851,87 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                 .tag:hover { color: rgba(255, 255, 255, 0.8); border-color: rgba(255, 255, 255, 0.3); }
 
                 /* ===== Stakes ===== */
-                .stakes-section { padding: clamp(27px, 4.4vmin, 40px) 0; background: transparent; }
+                .stakes-section { padding: clamp(27px, calc(4.4 * var(--r-modal-unit)), 40px) 0; background: transparent; }
                 .stakes-container {
                     display: grid;
                     grid-template-columns: 1fr auto 1fr;
-                    gap: clamp(16px, 2.7vmin, 24px);
+                    gap: clamp(16px, calc(2.7 * var(--r-modal-unit)), 24px);
                     align-items: stretch;
                     max-width: 760px;
                     margin: 0 auto;
-                    padding: 0 clamp(30px, 4vmin, 60px);
+                    padding: 0 clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                 }
                 .stake-card {
-                    padding: clamp(16px, 2.7vmin, 24px);
+                    padding: clamp(16px, calc(2.7 * var(--r-modal-unit)), 24px);
                     background: rgba(255, 255, 255, 0.04);
                     border: 1px solid rgba(255, 255, 255, 0.14);
                     transition: border-color 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
                 }
                 .stake-card:hover { border-color: rgba(255, 255, 255, 0.4); transform: translateY(-3px); }
                 .stake-label {
-                    font: 600 clamp(9px, 1.3vmin, 11px)/1 'Rajdhani', monospace;
+                    font: 600 clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.2em;
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.7);
-                    margin-bottom: clamp(8px, 1.4vmin, 12px);
+                    margin-bottom: clamp(8px, calc(1.4 * var(--r-modal-unit)), 12px);
                 }
                 .stake-card p {
-                    font: 400 clamp(14px, 1.8vmin, 16px)/1.6 'Rajdhani', monospace;
+                    font: 400 clamp(14px, calc(1.8 * var(--r-modal-unit)), 16px)/1.6 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.88);
                     margin: 0;
                 }
-                .stakes-divider { display: flex; align-items: center; gap: clamp(8px, 1.2vmin, 10px); }
-                .divider-line { width: clamp(12px, 1.8vmin, 16px); height: 1px; background: rgba(255, 255, 255, 0.15); }
-                .divider-arrow { font-size: clamp(14px, 2vmin, 18px); color: rgba(255, 255, 255, 0.35); }
+                .stakes-divider { display: flex; align-items: center; gap: clamp(8px, calc(1.2 * var(--r-modal-unit)), 10px); }
+                .divider-line { width: clamp(12px, calc(1.8 * var(--r-modal-unit)), 16px); height: 1px; background: rgba(255, 255, 255, 0.15); }
+                .divider-arrow { font-size: clamp(14px, calc(2 * var(--r-modal-unit)), 18px); color: rgba(255, 255, 255, 0.35); }
 
                 /* ===== Story (markdown) — one centered column, same as the other modals ===== */
-                .story-content { padding: clamp(30px, 4vmin, 50px) 0; }
+                .story-content { padding: clamp(30px, calc(4 * var(--r-modal-unit)), 50px) 0; }
                 .story-h2, .story-h3, .story-p, .story-quote, .story-list, .story-media {
                     max-width: min(550px, 90%);
                     margin-left: auto;
                     margin-right: auto;
                 }
                 .story-h2 {
-                    font: 700 clamp(22px, 3.4vmin, 30px)/1.2 'Rajdhani', monospace;
+                    font: 700 clamp(22px, calc(3.4 * var(--r-modal-unit)), 30px)/1.2 'Rajdhani', monospace;
                     color: #fff;
-                    margin: clamp(34px, 5.4vmin, 48px) auto clamp(15px, 2.3vmin, 20px) auto;
+                    margin: clamp(34px, calc(5.4 * var(--r-modal-unit)), 48px) auto clamp(15px, calc(2.3 * var(--r-modal-unit)), 20px) auto;
                 }
                 .story-h3 {
-                    font: 600 clamp(17px, 2.5vmin, 22px)/1.3 'Rajdhani', monospace;
+                    font: 600 clamp(17px, calc(2.5 * var(--r-modal-unit)), 22px)/1.3 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.9);
-                    margin: clamp(26px, 4vmin, 36px) auto clamp(10px, 1.6vmin, 14px) auto;
+                    margin: clamp(26px, calc(4 * var(--r-modal-unit)), 36px) auto clamp(10px, calc(1.6 * var(--r-modal-unit)), 14px) auto;
                 }
                 .story-p {
-                    font: 400 clamp(15px, 1.9vmin, 17px)/1.75 'Rajdhani', monospace;
+                    font: 400 clamp(15px, calc(1.9 * var(--r-modal-unit)), 17px)/1.75 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.75);
-                    margin: 0 auto clamp(13px, 2vmin, 18px) auto;
+                    margin: 0 auto clamp(13px, calc(2 * var(--r-modal-unit)), 18px) auto;
                 }
-                .story-list { margin: 0 auto clamp(17px, 2.7vmin, 24px) auto; padding-left: clamp(1rem, 2.5vmin, 1.25rem); list-style-position: outside; }
+                .story-list { margin: 0 auto clamp(17px, calc(2.7 * var(--r-modal-unit)), 24px) auto; padding-left: clamp(calc(1 * var(--legacy-rem)), calc(2.5 * var(--r-modal-unit)), calc(1.25 * var(--legacy-rem))); list-style-position: outside; }
                 .story-list.ordered { list-style-type: decimal; }
                 .story-list:not(.ordered) { list-style-type: disc; }
                 .story-li {
-                    margin: clamp(4px, 0.7vmin, 6px) 0;
+                    margin: clamp(4px, calc(0.7 * var(--r-modal-unit)), 6px) 0;
                     color: rgba(255, 255, 255, 0.75);
-                    font: 400 clamp(15px, 1.9vmin, 17px)/1.75 'Rajdhani', monospace;
+                    font: 400 clamp(15px, calc(1.9 * var(--r-modal-unit)), 17px)/1.75 'Rajdhani', monospace;
                 }
                 .story-quote {
-                    margin: clamp(28px, 4.4vmin, 40px) auto;
-                    padding: clamp(20px, 3.1vmin, 28px) clamp(22px, 3.6vmin, 32px);
+                    margin: clamp(28px, calc(4.4 * var(--r-modal-unit)), 40px) auto;
+                    padding: clamp(20px, calc(3.1 * var(--r-modal-unit)), 28px) clamp(22px, calc(3.6 * var(--r-modal-unit)), 32px);
                     position: relative;
                     border: 1px solid rgba(255, 255, 255, 0.1);
                 }
                 .quote-mark {
                     position: absolute;
-                    top: clamp(-8px, -1.2vmin, -10px);
-                    left: clamp(15px, 2.2vmin, 20px);
-                    font-size: clamp(30px, 4.4vmin, 40px);
+                    top: clamp(-8px, calc(-1.2 * var(--r-modal-unit)), -10px);
+                    left: clamp(15px, calc(2.2 * var(--r-modal-unit)), 20px);
+                    font-size: clamp(30px, calc(4.4 * var(--r-modal-unit)), 40px);
                     color: rgba(255, 255, 255, 0.12);
                     font-family: Georgia, serif;
                     background: #000;
-                    padding: 0 clamp(8px, 1.2vmin, 10px);
+                    padding: 0 clamp(8px, calc(1.2 * var(--r-modal-unit)), 10px);
                 }
                 .story-quote p {
-                    font: 500 clamp(16px, 2.1vmin, 19px)/1.5 'Rajdhani', monospace;
+                    font: 500 clamp(16px, calc(2.1 * var(--r-modal-unit)), 19px)/1.5 'Rajdhani', monospace;
                     font-style: italic;
                     color: rgba(255, 255, 255, 0.82);
                     margin: 0;
@@ -950,9 +939,9 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                 .story-emphasis { color: #fff; font-weight: 600; }
 
                 /* ===== Media (images/videos embedded or standalone) ===== */
-                .media-section { padding: clamp(27px, 4.4vmin, 40px) 0; }
-                .media-list { max-width: 760px; margin: 0 auto; padding: 0 clamp(30px, 4vmin, 60px); display: flex; flex-direction: column; gap: clamp(22px, 3.6vmin, 32px); }
-                .story-media { margin: clamp(28px, 4.4vmin, 40px) auto; }
+                .media-section { padding: clamp(27px, calc(4.4 * var(--r-modal-unit)), 40px) 0; }
+                .media-list { max-width: 760px; margin: 0 auto; padding: 0 clamp(30px, calc(4 * var(--r-modal-unit)), 60px); display: flex; flex-direction: column; gap: clamp(22px, calc(3.6 * var(--r-modal-unit)), 32px); }
+                .story-media { margin: clamp(28px, calc(4.4 * var(--r-modal-unit)), 40px) auto; }
                 .story-media img,
                 .story-media video {
                     display: block;
@@ -962,8 +951,8 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                     background: #000;
                 }
                 .story-media figcaption {
-                    padding: clamp(8px, 1.2vmin, 10px) 4px 0;
-                    font: 400 clamp(10px, 1.4vmin, 12px)/1.4 'Rajdhani', monospace;
+                    padding: clamp(8px, calc(1.2 * var(--r-modal-unit)), 10px) 4px 0;
+                    font: 400 clamp(10px, calc(1.4 * var(--r-modal-unit)), 12px)/1.4 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.5);
                     letter-spacing: 0.06em;
                     text-transform: uppercase;
@@ -972,12 +961,12 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
 
                 /* ===== Takeaway ===== */
                 .takeaway-section {
-                    padding: clamp(30px, 5.5vmin, 50px) clamp(30px, 4vmin, 60px);
+                    padding: clamp(30px, calc(5.5 * var(--r-modal-unit)), 50px) clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                     text-align: center;
                     border-top: 1px solid rgba(255, 255, 255, 0.06);
                 }
                 .takeaway-text {
-                    font: 500 clamp(18px, 2.9vmin, 26px)/1.5 'Rajdhani', monospace;
+                    font: 500 clamp(18px, calc(2.9 * var(--r-modal-unit)), 26px)/1.5 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.9);
                     margin: 0 auto;
                     max-width: 620px;
@@ -985,23 +974,23 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
 
                 /* ===== Footer (documents) ===== */
                 .footer-section {
-                    padding: clamp(27px, 4.4vmin, 40px) clamp(30px, 4vmin, 60px);
+                    padding: clamp(27px, calc(4.4 * var(--r-modal-unit)), 40px) clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                     border-top: 1px solid rgba(255, 255, 255, 0.05);
                     background: rgba(0, 0, 0, 0.5);
                     display: flex;
                     flex-wrap: wrap;
-                    gap: clamp(12px, 1.8vmin, 16px);
+                    gap: clamp(12px, calc(1.8 * var(--r-modal-unit)), 16px);
                     justify-content: center;
                 }
                 .doc-button {
                     display: inline-flex;
                     align-items: center;
-                    gap: clamp(8px, 1.4vmin, 12px);
-                    padding: clamp(12px, 1.8vmin, 16px) clamp(20px, 3.1vmin, 28px);
+                    gap: clamp(8px, calc(1.4 * var(--r-modal-unit)), 12px);
+                    padding: clamp(12px, calc(1.8 * var(--r-modal-unit)), 16px) clamp(20px, calc(3.1 * var(--r-modal-unit)), 28px);
                     background: transparent;
                     border: 1px solid rgba(255, 255, 255, 0.3);
                     color: rgba(255, 255, 255, 0.9);
-                    font: 600 clamp(11px, 1.5vmin, 13px)/1 'Rajdhani', monospace;
+                    font: 600 clamp(11px, calc(1.5 * var(--r-modal-unit)), 13px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.12em;
                     text-transform: uppercase;
                     text-decoration: none;
@@ -1032,19 +1021,13 @@ export default function ProjectModal({ data, isOpen, onClose, startIndex = 0 }: 
                    desktop windows and flipped the hero portrait / restyled the header).
                    The vmin clamps handle small windows; mobile redo comes later. */
                 @media (max-width: 480px) {
-                    .progress-system {
-                        grid-template-columns: 1fr;
-                        grid-template-rows: auto auto;
-                        padding: clamp(10px, 1.5vmin, 12px);
-                        gap: clamp(10px, 1.5vmin, 12px);
-                        height: auto;
-                    }
-                    .panel-left { display: none; }
-                    .close-btn-panel { justify-self: center; }
+                    
+                    
+                    
                     .stakes-container { grid-template-columns: 1fr; }
                     .stakes-divider { transform: rotate(90deg); justify-self: center; }
-                    .section-label { display: none; }
-                    .project-modal-backdrop { padding: 6px; }
+                    
+                    
                 }
 
                 @media (prefers-reduced-motion: reduce) {

@@ -3,13 +3,12 @@
 import * as React from 'react';
 import clsx from 'clsx';
 import { LineAnchor } from '@/components/00_LineAnchor';
+import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
 import { useScrollProgress, useChasingTypewriter } from '@/lib/titleTypewriter';
 
 type TitleHeaderProps = {
     lines?: string[];
     className?: string;
-    scale?: number;               // font size multiplier
-    leftOffsetPx?: number;        // horizontal offset of the title from the LEFT edge
     reserveBelowPx?: number;      // real spacing below the title section to separate timeline (default 96)
     showAnchors?: boolean;
     debugGuides?: boolean;
@@ -23,52 +22,15 @@ type TitleHeaderProps = {
 
 /* ================= Styles ================= */
 const styles = `
-.tt-wrap {
-  position: relative; width: 100%;
-  container-type: inline-size;
-  isolation: isolate;
-  z-index: 1;
-  /* Bounded Journey: content-driven height = compact lead-in + title + small
-     trailing, instead of a fixed ~2x-tall box. The lead-in is constant across
-     all title sections regardless of line count, so every gap matches and
-     nothing clips at any width. */
-  display: flex;
-  flex-direction: column;
-  padding-top: calc(var(--tt-lead) + var(--tt-gap));
-  padding-bottom: var(--tt-trail);
-}
-
-/* Title block: in normal flow, LEFT-aligned — the journey descends the left
-   side, and the title hugs the line with the same inset law the other titles
-   use (offset from the spine == the line→title gap). */
+.tt-wrap { position: relative; isolation: isolate; z-index: 1; display: flex; flex-direction: column; }
 .tt-title {
-  position: relative;
-  margin: 0 auto 0 var(--tt-left);
-  text-align: left;
-
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.04em;
-
+  position: relative; text-align: left; display: flex; flex-direction: column;
+  align-items: flex-start; gap: .04em;
   font-family: var(--font-sans, Rajdhani), monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  line-height: 0.92;
-  color: rgba(255,255,255,0.94);
-  font-weight: 900;
-  pointer-events: none;
-
-  /* --tt-scale and --tt-left are set inline on .tt-wrap from the scale and
-     leftOffsetPx props (prop-driven, fluid, no-op at the 1440 reference). They
-     used to be hardcoded here, which silently overrode the props — removed. */
-  --tt-size: calc(var(--tt-scale) * clamp(64px, 8.4cqi, 160px));
+  text-transform: uppercase; letter-spacing: .05em; line-height: .96;
+  color: rgba(255,255,255,.94); font-weight: 700; pointer-events: none;
 }
-@supports not (font-size: 1cqi) {
-  .tt-title { --tt-size: calc(var(--tt-scale) * clamp(64px, 8.4vw, 160px)); }
-}
-
-.tt-line { display:block; font-size: var(--tt-size); }
+.tt-line { display: block; font-size: var(--tt-size); }
 
 .tt-gold {
   background: linear-gradient(135deg,#FEF3C7 0%,#FDE047 25%,#FFD60A 50%,#F59E0B 75%,#B45309 100%);
@@ -107,8 +69,6 @@ const styles = `
 export default function TimelineTitle({
                                           lines = ['Every Lesson.', 'Every Pivot.', 'Every Win.'],
                                           className,
-                                          scale = 0.785,
-                                          leftOffsetPx = 200,
                                           reserveBelowPx = 96,
                                           showAnchors = true,
                                           debugGuides = false,
@@ -120,6 +80,12 @@ export default function TimelineTitle({
                                           startDelayMs = 0,
                                       }: TitleHeaderProps) {
     const ref = React.useRef<HTMLDivElement | null>(null);
+    React.useEffect(() => {
+        if (!ref.current) return;
+        const observer = new ResizeObserver(requestAnchorMeasurements);
+        observer.observe(ref.current);
+        return () => observer.disconnect();
+    }, []);
 
     // Respect prefers-reduced-motion. The typewriter reveal + cursor are JS-driven,
     // so the CSS @media block can't disable them; we short-circuit to the fully-typed
@@ -199,52 +165,12 @@ export default function TimelineTitle({
 
     const allDone = reducedMotion || (lockedComplete && typedChars === totalChars);
 
-    // Shared CSS variables. Bounded Journey: the line + title sit at a compact,
-    // constant lead-in from the top (not 50% of a tall box), so the gap matches
-    // the other title sections regardless of line count. The section is fully
-    // content-driven (the legacy fixed `height` prop has been removed).
-    const wrapperStyle: React.CSSProperties & {
-        ['--tt-scale']: string;
-        ['--tt-left']: string;
-        ['--tt-spine-x']: string;
-        ['--tt-lead']: string;
-        ['--tt-gap']: string;
-        ['--tt-trail']: string;
-        ['--tt-under']: string;
-    } = {
-        ['--tt-scale']: String(scale),
-        // Fluid LEFT offset (the line descends the left side). clamp floors at
-        // gutter, caps at rem; tracks the same vw so it stays glued to the spine
-        // on resize. No-op at 1440.
-        ['--tt-left']: `clamp(var(--gutter), ${leftOffsetPx / 14.4}vw, ${leftOffsetPx / 16}rem)`,
-        // The vertical spine's x-position, mirroring 00_LineAnchor's uiScale exactly
-        // (100px * min(innerWidth/1440, rootFont/16), clamped [0.18,1.6]). In CSS:
-        // 100*widthScale = 100vw/14.4 = 6.944vw; 100*fontScale = 6.25rem. So the
-        // anchor sits at clamp(18px, min(6.944vw, 6.25rem), 160px) from the edge.
-        ['--tt-spine-x']: 'clamp(18px, min(6.944vw, 6.25rem), 160px)',
-        // lead-in (space above the line) — compact, the gap from the previous section
-        ['--tt-lead']: 'clamp(140px, 26vh, 300px)',
-        // line-to-title gap == the title's LEFT inset (spine→title), so the top and
-        // left distances stay equal and both scale with width. = 100px at 1440 (no-op).
-        ['--tt-gap']: 'calc(var(--tt-left) - var(--tt-spine-x))',
-        // trailing below the title: title-bottom → graph-crossing distance equals
-        // --tt-gap (the same gap as crossing → title-top above), so the title sits
-        // symmetrically between the two horizontal runs. 25px = the graph's
-        // HORIZONTAL_LINE_Y (its crossing sits 25px below the section top); 8px =
-        // optical correction for the font's descender space below the last line
-        // (geometric equality read ~8px looser below). reserveBelowPx must be 0
-        // for the equality to hold (see page.tsx).
-        ['--tt-trail']: 'max(0px, calc(var(--tt-gap) - 25px - 8px))',
-        // title top / under-anchor point
-        ['--tt-under']: 'calc(var(--tt-lead) + var(--tt-gap))',
-    };
-
     return (
         <>
             <div
                 ref={ref}
-                className={clsx('tt-wrap', className)}
-                style={{ ...wrapperStyle, marginBottom: reserveBelowPx }}
+                className={clsx('tt-wrap r-frame timeline-layout', className)}
+                style={{ marginBottom: reserveBelowPx }}
                 aria-hidden="true"
             >
                 <style>{styles}</style>
@@ -261,21 +187,21 @@ export default function TimelineTitle({
                 {showAnchors && (
                     <div className="pointer-events-none absolute inset-0 z-[5]">
                         <div className="absolute right-0 top-[12px]">
-                            <LineAnchor id="tt-start-right-top" position="right" offsetX={100} />
+                        <LineAnchor id="tt-start-right-top" position="right" space="composition" rail="opening" />
                         </div>
                         {/* Middle horizontal line - rides the title's lead-in (Bounded Journey) */}
                         <div className="absolute right-0 w-0" style={{ top: 'var(--tt-lead)' }}>
-                            <LineAnchor id="tt-middle-right" position="right" offsetX={100} />
+                        <LineAnchor id="tt-middle-right" position="right" space="composition" rail="opening" />
                         </div>
                         <div className="absolute left-0 w-0" style={{ top: 'var(--tt-lead)' }}>
-                            <LineAnchor id="tt-middle-left" position="left" offsetX={100} />
+                            <LineAnchor id="tt-middle-left" position="left" space="composition" />
                         </div>
                         {/* Under anchor - at the title top (lead + gap), on the descending side */}
                         <div className="absolute left-0 w-0" style={{ top: 'var(--tt-under)' }}>
-                            <LineAnchor id="tt-under-left" position="left" offsetX={100} />
+                            <LineAnchor id="tt-under-left" position="left" space="composition" />
                         </div>
                         <div className="absolute left-0 bottom-[12px]">
-                            <LineAnchor id="tt-bottom-left" position="left" offsetX={100} />
+                            <LineAnchor id="tt-bottom-left" position="left" space="composition" />
                         </div>
                     </div>
                 )}

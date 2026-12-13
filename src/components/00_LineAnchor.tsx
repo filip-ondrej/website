@@ -8,13 +8,21 @@ interface LineAnchorProps {
     position?: 'left' | 'center' | 'right';
     offsetX?: number; // Offset from viewport edge (not container edge!)
     offsetY?: number;
+    /** Opt-in measured CSS rail. Legacy owners retain viewport coordinates. */
+    space?: 'viewport' | 'composition';
+    /** Carry the incoming rail to an existing crossing during staged migration. */
+    rail?: 'opening' | 'content' | 'legacy';
+    className?: string;
 }
 
 export function LineAnchor({
                                id,
                                position = 'left',
                                offsetX = 0,
-                               offsetY = 0
+                               offsetY = 0,
+                               space = 'viewport',
+                               rail,
+                               className = ''
                            }: LineAnchorProps) {
     const ref = useRef<HTMLDivElement>(null);
 
@@ -24,6 +32,23 @@ export function LineAnchor({
 
             const rect = ref.current.getBoundingClientRect();
             const scrollY = window.scrollY;
+
+            if (rail) {
+                const inset = parseFloat(getComputedStyle(document.documentElement)
+                    .getPropertyValue(`--r-spine-${rail}-inset`));
+                const x = position === 'right' ? window.innerWidth - inset : inset;
+                return {
+                    // Legacy rounds the final coordinate, not the inset: those
+                    // differ by 1px on the right when the inset ends in .5.
+                    x: rail === 'legacy' ? Math.round(x) : x,
+                    y: space === 'composition' ? rect.top + scrollY + offsetY : Math.round(rect.top + scrollY + offsetY),
+                };
+            }
+
+            if (space === 'composition') {
+                // CSS owns the bounded frame/rail; never duplicate its formulas.
+                return { x: rect.left, y: rect.top + scrollY + offsetY };
+            }
 
             // Scale the edge offset using the MINIMUM of two laws, which cross at
             // the 1440px design reference (both = 1.0):
@@ -37,7 +62,7 @@ export function LineAnchor({
             // phones or drifts too far on huge displays.
             const REF_WIDTH = 1440;
             const rootFontPx =
-                parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+                parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--legacy-rem')) || 16;
             const widthScale = window.innerWidth / REF_WIDTH;
             const fontScale = rootFontPx / 16;
             const uiScale = Math.min(1.6, Math.max(0.18, Math.min(widthScale, fontScale)));
@@ -71,16 +96,20 @@ export function LineAnchor({
         };
 
         return registerLineAnchor(id, updatePosition);
-    }, [id, position, offsetX, offsetY]);
+    }, [id, position, offsetX, offsetY, space, rail]);
 
     return (
         <div
             ref={ref}
             data-line-anchor={id}
-            className="absolute pointer-events-none"
+            className={`absolute pointer-events-none ${className}`}
             style={{
-                width: '1px',
-                height: '1px',
+                width: space === 'composition' ? 0 : '1px',
+                height: space === 'composition' ? 0 : '1px',
+                ...(space === 'composition' ? {
+                    left: position === 'center' ? '50%' : position === 'left' ? 'var(--r-rail)' : undefined,
+                    right: position === 'right' ? 'var(--r-rail)' : undefined,
+                } : {}),
                 // Uncomment to debug anchor positions:
                 // background: 'red',
                 // width: '8px',

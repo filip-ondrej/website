@@ -1,6 +1,7 @@
 [build]
   command = "npm run build"
   publish = "out"
+  # REVIEW/ stays at the repository root, outside this deployment directory.
 
 [build.environment]
   NODE_VERSION = "18"

@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useState, useRef, useCallback, Fragment } f
 import { generateDynamicPath } from '@/lib/00_generateDynamicPath';
 import { linePathConfig } from '@/data/00_linePathConfig';
 import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
+import { spineSegmentLength, spineSegmentPath } from '@/lib/spineSegmentGeometry';
 
 // useLayoutEffect on the client (re-sync the imperative strokes BEFORE paint, so
 // a rebuild re-render never flashes hidden/stale strokes); useEffect during SSR
@@ -14,8 +15,8 @@ const useIsomorphicLayoutEffect =
 // ====== VISUAL CONFIG ======
 const STATIC_LINE_COLOR = 'rgba(47,47,49)'; // faint baseline
 const ACTIVE_LINE_COLOR = 'rgb(255,255,255)';       // animated stroke
-const STATIC_LINE_WIDTH = 2;
-const ACTIVE_LINE_WIDTH = 4;
+const STATIC_LINE_WIDTH = 'var(--r-line-static)';
+const ACTIVE_LINE_WIDTH = 'var(--r-line-active)';
 
 // how far ahead (in px) we reveal the gray baseline
 const BASELINE_REVEAL_AHEAD = 1000;
@@ -41,6 +42,17 @@ const TRACKPAD_SMOOTH_TAU_MS = 32;
 // trackpad for TRACKPAD_LATCH_MS — retain the shorter glide while latched.
 const TRACKPAD_DELTA_MAX = 80;
 const TRACKPAD_LATCH_MS = 300;
+const TRACKPAD_CONTINUITY_MS = 80;
+// Leave ordinary gestures alone; progressively resist fast swipes and a large
+// queued lead. Units are raw input px/ms and applied document CSS px.
+const TRACKPAD_FREE_SPEED = 2.5;
+const TRACKPAD_FREE_LEAD = 120;
+
+function softenExcess(value: number, free: number): number {
+    const excess = Math.abs(value) - free;
+    if (excess <= 0) return value;
+    return Math.sign(value) * (free + excess / (1 + excess / free));
+}
 
 // EXTERNAL scrolls (scrollbar drag, keyboard, a native step that slipped the
 // hijack) teleport the page in coarse steps we cannot smooth — the user owns
@@ -96,15 +108,15 @@ const TIP_OUTRO_VH = 0.3;
 // BUBBLE_FIT_MARGIN) to clear the fold by the corner moment, at the CURRENT
 // viewport. This is the conservation law made self-tuning: page descent during
 // the sweep == vertical sync error at the corner, so we spend precisely what
-// the section needs and no more. BUBBLE_MIN_BUDGET keeps a natural drift on
-// crossings whose content already fits (the titles); the half-drop cap
-// protects short drops.
+// the section needs and no more, subject to feasible phase lengths.
+// BUBBLE_MIN_BUDGET prefers a natural drift on crossings whose content
+// already fits; short drops can use less to keep both phases valid.
 const BUBBLE_MIN_BUDGET = 50;
 const BUBBLE_FIT_MARGIN = 48;
 // Phase changes are eased over this many px of tip travel (slope-continuous
 // mapping: ramp into the sweep, ease through the corner, ramp out at the drop
 // end). The plateau speeds are SOLVED so the line still advances exactly 1px
-// of path per 1px of wheel input overall, the horizontal still completes
+// of sweep input distance per 1px of wheel input overall, the horizontal still completes
 // exactly at the corner, and the vertical still lands exactly at the drop end.
 const BUBBLE_EASE_RAMP = 30;
 
@@ -123,6 +135,7 @@ type Bubble = {
     endY: number;
     horizY: number;
     horizWidth: number;
+    sweepInputLength: number;
     dropLen: number;
     // px of tip descent allocated to drawing the horizontal (phase 1); the
     // horizontal completes EXACTLY here (the corner). Auto-computed per bubble
@@ -185,9 +198,7 @@ function clamp(v: number, min: number, max: number) {
 }
 
 function dist(a: AnchorPoint, b: AnchorPoint) {
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    return Math.sqrt(dx * dx + dy * dy);
+    return spineSegmentLength(a, b);
 }
 
 // ---- Tip mapping (module scope: the scroll loop AND computeBubbles use it) ----
@@ -274,10 +285,24 @@ function computeBubbles(anchors: AnchorsMap | undefined): Bubble[] {
         // drift (min); never let the sweep eat more than half the drop.
         const vh = window.innerHeight;
         const docH = document.documentElement.scrollHeight;
+        // The same portrait crossing must not consume only its narrow-axis
+        // width of input. Normalize its sweep to the viewport's long axis;
+        // landscape/desktop retains exactly its existing input distance.
+        const sweepInputLength = horizWidth * Math.max(1, vh / window.innerWidth);
         const fitTarget = horizY + dropLen + BUBBLE_FIT_MARGIN;
         const pFit = Math.max(0, fitTarget - vh);
         const budgetNeeded = tipAt(pFit, vh, docH) - horizY;
-        const budget = clamp(budgetNeeded, BUBBLE_MIN_BUDGET, dropLen * 0.5);
+        // A tall portrait drop cannot lend half its height to a short sweep:
+        // that makes s1 clamp to s2, over-integrates the horizontal and finishes
+        // it early. Bound drift by both phase lengths (also honor short drops
+        // when their half-height is below the preferred minimum).
+        const requestedBudget = clamp(budgetNeeded, BUBBLE_MIN_BUDGET, dropLen * 0.5);
+        const requestedRamp = Math.max(0, Math.min(BUBBLE_EASE_RAMP, requestedBudget / 3, (dropLen - requestedBudget) / 3));
+        const requestedDropSlope = (dropLen - requestedRamp / 2) / (dropLen - requestedBudget - requestedRamp / 2);
+        const minimumSweep = requestedBudget * requestedDropSlope + requestedRamp * (1 - requestedDropSlope) / 2;
+        const budget = requestedBudget >= dropLen || minimumSweep > sweepInputLength
+            ? Math.min(dropLen * 0.5, sweepInputLength * 0.5, requestedBudget)
+            : requestedBudget;
 
         // ---- slope-continuous mapping (see SlopePiece) ----
         // Plateau speeds are SOLVED so that: path drawn over [0, budget] ==
@@ -287,7 +312,7 @@ function computeBubbles(anchors: AnchorsMap | undefined): Bubble[] {
         // the free vertical outside the bubble).
         const B = budget;
         const D = dropLen;
-        const W = horizWidth;
+        const W = sweepInputLength;
         const r = Math.max(0, Math.min(BUBBLE_EASE_RAMP, B / 3, (D - B) / 3));
         // phase 2: r-wide exit ramp s2→1 ending at D
         const s2 = Math.max(1, (D - r / 2) / (D - B - r / 2));
@@ -314,6 +339,7 @@ function computeBubbles(anchors: AnchorsMap | undefined): Bubble[] {
             endY: horizY + dropLen,
             horizY,
             horizWidth,
+            sweepInputLength,
             dropLen,
             budget,
             pieces,
@@ -358,15 +384,15 @@ function bubblePathProgress(
     bubble: Bubble,
     tipY: number
 ): { horizProg: number; vertProg: number } {
-    const { horizWidth, dropLen } = bubble;
+    const { sweepInputLength, dropLen } = bubble;
     const localY = clamp(tipY - bubble.startY, 0, dropLen);
     const covered = bubblePathCoveredAt(bubble, localY);
 
-    if (covered <= horizWidth || horizWidth === 0) {
-        const horizProg = horizWidth === 0 ? 1 : clamp(covered / horizWidth, 0, 1);
+    if (covered <= sweepInputLength || sweepInputLength === 0) {
+        const horizProg = sweepInputLength === 0 ? 1 : clamp(covered / sweepInputLength, 0, 1);
         return { horizProg, vertProg: 0 };
     }
-    const vertProg = clamp((covered - horizWidth) / dropLen, 0, 1);
+    const vertProg = clamp((covered - sweepInputLength) / dropLen, 0, 1);
     return { horizProg: 1, vertProg };
 }
 
@@ -392,8 +418,9 @@ function getBubbleRuntimeState(
     }
 
     // The page slowdown is the exact reciprocal of the draw speed at this tip
-    // position, so the LINE advances at a constant 1px of path per 1px of
-    // wheel input everywhere — and because the slope curve is continuous, the
+    // position, so progress uses a constant sweep input distance per pixel of
+    // wheel input (portrait normalizes the horizontal to the long axis).
+    // Because the slope curve is continuous, the
     // page speed has no steps either (it ramps in/out and through the corner).
     const localY = tipY - bubble.startY;
     const scrollMult = clamp(1 / bubbleSlopeAt(bubble, localY), 0.02, 1);
@@ -832,6 +859,8 @@ export function ProgressLine() {
     useEffect(() => {
         let rafId: number;
         let scrollTau = WHEEL_SMOOTH_TAU_MS;
+        let touchpadInputTs = -Infinity;
+        let touchpadSpeed = 0;
 
         // module-scope tip mapping (shared with computeBubbles' auto-budget)
         const computeViewportPos = (pageY: number) =>
@@ -867,7 +896,7 @@ export function ProgressLine() {
             else if (e.deltaMode === 2) rawDelta *= vh;
 
             // clamp delta a bit so we don't jump crazy amounts
-            const delta = clamp(rawDelta, -150, 150);
+            let delta = clamp(rawDelta, -150, 150);
 
             // Device detection. Trackpads stream fractional / small deltas at
             // high rate; notched mice fire integer ~100/120px quanta. Anything
@@ -877,16 +906,45 @@ export function ProgressLine() {
             const trackpadLike =
                 e.deltaMode === 0 &&
                 (!Number.isInteger(e.deltaY) || Math.abs(rawDelta) < TRACKPAD_DELTA_MAX);
-            if (trackpadLike) trackpadTsRef.current = now;
+            // Fast touchpad swipes often become large integer deltas. Keep an
+            // established gesture latched while that pixel stream continues;
+            // sparse mouse notches must not keep refreshing the latch.
+            const continuingTouchpad =
+                e.deltaMode === 0 &&
+                now - trackpadTsRef.current <= TRACKPAD_LATCH_MS &&
+                now - touchpadInputTs < TRACKPAD_CONTINUITY_MS;
+            if (trackpadLike || continuingTouchpad) trackpadTsRef.current = now;
             const glide = !trackpadLike && now - trackpadTsRef.current > TRACKPAD_LATCH_MS;
             scrollTau = glide ? WHEEL_SMOOTH_TAU_MS : TRACKPAD_SMOOTH_TAU_MS;
             tipCatchupRef.current = false;
+
+            if (!glide) {
+                const elapsed = now - touchpadInputTs;
+                const dtInput = elapsed < TRACKPAD_LATCH_MS ? Math.max(1, elapsed) : 1000 / 60;
+                const speed = Math.abs(rawDelta) / dtInput;
+                // A short rate average avoids responding to event-delivery jitter.
+                touchpadSpeed = elapsed < TRACKPAD_LATCH_MS
+                    ? touchpadSpeed + (speed - touchpadSpeed) * (1 - Math.exp(-dtInput / 40))
+                    : speed;
+                touchpadInputTs = now;
+                if (touchpadSpeed > TRACKPAD_FREE_SPEED) {
+                    delta = clamp(rawDelta * softenExcess(touchpadSpeed, TRACKPAD_FREE_SPEED) / touchpadSpeed, -150, 150);
+                }
+                // Reversing the gesture brakes queued movement immediately.
+                if (delta * (targetScrollRef.current - pageScrollRef.current) < 0) {
+                    targetScrollRef.current = pageScrollRef.current;
+                }
+            }
 
             // Advance the target through the bubble field PIECEWISE: the slow
             // factor is re-sampled every few px of travel, so one big delta can
             // no longer punch across a slow-zone boundary at full speed (the old
             // single-sample version created a visible speed step at crossings).
-            const CHUNK = 12;
+            // Portrait title drops have ramps shorter than 12px. A coarse
+            // entry step can cross the entire ramp before sampling its slope.
+            // 2px retains all input within the existing 64-step guard (120px
+            // maximum after WHEEL_SPEED); landscape keeps its accepted step.
+            const CHUNK = vh > window.innerWidth ? 2 : 12;
             let remaining = delta * WHEEL_SPEED;
             let page = targetScrollRef.current;
             let guard = 64;
@@ -897,6 +955,9 @@ export function ProgressLine() {
                 page = clamp(page + step * mult, 0, maxScroll);
                 remaining -= step;
                 if (page === 0 || page === maxScroll) break;
+            }
+            if (!glide) {
+                page = pageScrollRef.current + softenExcess(page - pageScrollRef.current, TRACKPAD_FREE_LEAD);
             }
             targetScrollRef.current = page;
         };
@@ -1147,15 +1208,22 @@ export function ProgressLine() {
     // the segment EMERGING below fade back in. Gaps are detected generically:
     // consecutive config segments whose to/from anchors differ.
     const PORTAL_FADE = 14;
-    const portalFades = new Map<number, { x: number; y: number; dir: 'out' | 'in' }>();
+    // The resized collaboration mouths need their dissolve inside the rim.
+    // Read the CSS length on geometry renders, outside scroll-frame drawing.
+    const collaborationPortal = typeof document !== 'undefined' ? document.querySelector('.ct-wrap') : null;
+    const resolvedCollaborationFade = collaborationPortal
+        ? parseFloat(getComputedStyle(collaborationPortal).getPropertyValue('--r-collab-portal-fade')) : PORTAL_FADE;
+    const collaborationFade = Number.isFinite(resolvedCollaborationFade) && resolvedCollaborationFade > 0
+        ? resolvedCollaborationFade : PORTAL_FADE;
+    const portalFades = new Map<number, { x: number; y: number; dir: 'out' | 'in'; fade: number }>();
     for (let i = 0; i < linePathConfig.length - 1; i++) {
         const seg = linePathConfig[i];
         const next = linePathConfig[i + 1];
         if (seg.to === next.from) continue;
         const endA = anchors[seg.to];
         const startA = anchors[next.from];
-        if (endA) portalFades.set(i, { x: endA.x, y: endA.y, dir: 'out' });
-        if (startA) portalFades.set(i + 1, { x: startA.x, y: startA.y, dir: 'in' });
+        if (endA) portalFades.set(i, { x: endA.x, y: endA.y, dir: 'out', fade: seg.to === 'ct-bottom-right' ? collaborationFade : PORTAL_FADE });
+        if (startA) portalFades.set(i + 1, { x: startA.x, y: startA.y, dir: 'in', fade: next.from === 'prt-start-right-top' ? collaborationFade : PORTAL_FADE });
     }
     const segStroke = (i: number, base: 'static' | 'active', color: string) =>
         portalFades.has(i) ? `url(#portal-fade-${base}-${i})` : color;
@@ -1181,8 +1249,8 @@ export function ProgressLine() {
             {/* Portal-fade gradients (userSpace so they pin to the anchor coords) */}
             <defs>
                 {[...portalFades.entries()].map(([segIdx, f]) => {
-                    const y1 = f.dir === 'out' ? f.y - PORTAL_FADE : f.y;
-                    const y2 = f.dir === 'out' ? f.y : f.y + PORTAL_FADE;
+                    const y1 = f.dir === 'out' ? f.y - f.fade : f.y;
+                    const y2 = f.dir === 'out' ? f.y : f.y + f.fade;
                     const [o1, o2] = f.dir === 'out' ? [1, 0] : [0, 1];
                     return (
                         <Fragment key={`pf-${segIdx}`}>
@@ -1231,7 +1299,7 @@ export function ProgressLine() {
                     <path
                         key={`baseline-${i}`}
                         ref={(el) => { baselineRefs.current[i] = el; }}
-                        d={`M ${fromA.x} ${fromA.y} L ${toA.x} ${toA.y}`}
+                        d={spineSegmentPath(fromA, toA)}
                         style={{ display: 'none' }}
                         fill="none"
                         stroke={segStroke(i, 'static', STATIC_LINE_COLOR)}
@@ -1284,7 +1352,7 @@ export function ProgressLine() {
                     <path
                         key={`active-${index}`}
                         ref={(el) => { activeRefs.current[index] = el; }}
-                        d={`M ${fromA.x} ${fromA.y} L ${toA.x} ${toA.y}`}
+                        d={spineSegmentPath(fromA, toA)}
                         style={{ display: 'none' }}
                         fill="none"
                         stroke={segStroke(index, 'active', ACTIVE_LINE_COLOR)}

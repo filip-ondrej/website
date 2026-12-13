@@ -2,6 +2,22 @@
 
 This document owns mission, copy rules, content locations and the owner-supplied fact bank. [STYLE_GUIDE.md](STYLE_GUIDE.md) owns presentation; [ROADMAP.md](ROADMAP.md) owns unfinished work. Repository cleanup does not change published content or media.
 
+## Fictional engineering prototype — 13 December 2026
+
+Kestrel is an isolated local design study, not a published project or owner achievement. All project names, people, roles, trial metrics, results and the attributed quote are invented. The three photos are generated illustrations of the same fictional rover; the inline video is a silent simulated seam-crossing animation. The parametric source, meshes and dimensioned schematic are simplified concept examples, not manufacturing or certification documents. Existing published records and assets remain unchanged. [Prototype and provenance](.audit/2026-12-13/engineering-modal/deliverable/README.md).
+
+## Stage 7B.2 visual completion — 13 December 2026
+
+Stages 1–7A and Stage 7B.2 responsive modals are completed and owner-approved. Final sizing inspection retains the existing desktop square/floating-window and mobile portrait compositions without runtime, content or media edits. Visual approval does not verify factual claims or resolve the content observations below. [Completion report](.audit/2026-12-13/stage-7b2-complete/evidence/REPORT.md).
+
+## Sydney visual investigation — 13 December 2026
+
+RoboCup World Cup Sydney (2019-06-sydney) is the explicit responsive-modal reproduction case. Its existing hero-podium.jpg decodes at 4000×3000; content, file bytes and case identity are preserved. This visual/layout work does not fact-check or rewrite the article. [Rendered composition report](.audit/2026-12-13/stage-7b2-sydney/evidence/REPORT.md).
+
+## Stage 7B content assessment — 12 December 2026
+
+Stage 7A and Stage 7B.2 visual presentation are owner-approved; the following assessment content observations remain unresolved. Existing Thailand/Sydney matrix examples are temporary preview copy. The Boyser story trigger currently resolves to the collaboration template; MTEC supplies a real alternate structure. Saint Gorazd’s article contains an extra metadata-like block in the narrative and three absent additional photo references. Vimeo returned 401 during capture. These are recorded observations, not content edits or fact approval. [Assessment and case limitations](.audit/2026-12-12/stage-7b-assessment/evidence/REPORT.md). No published copy or media changed.
+
 ## Audience and voice
 
 Convince EF, YC and Founders Inc. recruiters, founders and collaborators within a **60–90 second skim** that Filip builds hardware end to end, ships quickly, learns under pressure and is building toward a startup. Positioning: a hardware engineer with a decade of competition/building experience, from PCBs to autonomous robots. Evidence, commercial work, leadership and external validation must support that impression.
@@ -12,11 +28,18 @@ Convince EF, YC and Founders Inc. recruiters, founders and collaborators within 
 - No invented metrics, unsourced dialogue or placeholders presented as achievements. Draft examples must be removed or deliberately withheld before release.
 - Existing section order is preserved; the old goal's suggested content map does not authorize section additions/reordering. GitHub's absence is intentional. Make contact, future goal and top achievements easy to find.
 
+## Navigation labels and destinations
+
+Stage 7A.2 keeps PROJECTS permanently in the mobile header and adds gold COLLABORATE only when the loaded text fits with comfortable gaps. Desktop and dropdown navigation always use the same complete canonical order and indices: [01] PROJECTS · [02] FILM · [03] JOURNEY · [04] PRESS · [05] COLLABORATE · [06] CONTACT. Header shortcuts do not remove or renumber dropdown entries. COLLABORATE links to /collaborate, which is still missing. Other anchors and the BOOK A CALL destination remain unchanged. This responsive stage does not populate routes or change factual content.
+
 ## Current records and renderers
+
+Homepage media contract: featured gallery frames stay 16:9 and their photos use proportion-preserving crops to fill the frame. The complete bordered tiles are 1:1 with current concise content, including 320px. Original image files, full modal views and shared records remain unchanged. Review crops and text fit whenever changing the selected media or caption lengths. The archive keeps its separate dominant 5×5 mosaic composition.
 
 | Domain | Edit content here | Contract / limitations |
 |---|---|---|
-| Homepage projects | `src/data/projects.ts` → `PROJECTS` | `id`, `title`, optional numeric `year`, `blurb`, `images`, optional `tags`. Rich fields: `hook`, `overview`, `challenge`, `outcome`, `metrics`, `story`, `takeaway`, `videos`, `documents`. ProjectModal omits absent optional sections. |
+| Homepage projects | `src/data/projects.ts` → `PROJECTS`, selected by `HOMEPAGE_FEATURED_PROJECT_IDS`; tile copy in `HOMEPAGE_PROJECT_COPY` | Edit the ordered three-ID tuple to choose homepage projects; edit each ID's `{title, caption}` in the copy map for concise square-tile presentation. Missing copy falls back to the full shared title/blurb and can add height for legibility. Stage 4A provisionally retains Thailand, Sydney and Rescue Line; no final flagship decision. Short captions condense existing facts only; original `PROJECTS` title/blurb, galleries, tags and modal/matrix records stay intact. Shared fields: `id`, `title`, optional numeric `year`, `blurb`, `images`, optional `tags`. Rich fields: `hook`, `overview`, `challenge`, `outcome`, `metrics`, `story`, `takeaway`, `videos`, `documents`. |
+| Homepage archive mosaic | Same file → `PROJECT_ARCHIVE_MEDIA` | The six-source pool repeats across 25 square-cropped cells in the current 5×5 mosaic. Use `node scripts/generate-project-mosaic.mjs --grid-5x5` (Node ≥22.18) for current 800/1600px WebPs; earlier options/outputs and originals remain intact. Twenty-five tiles do not imply twenty-five distinct projects. Direction B uses exactly “[04] · 2016–2026”, single-line “ALL PROJECTS” and “VIEW PROJECT ARCHIVE”, paired with the existing collaboration-tab open glyph on hover/focus. One whole-card `/projects` link, no separate button. Archive accents use the established light-gold palette without orange stops. |
 | Project matrix | Same file → `PROJECT_MATRIX_PROJECTS` | Adds square `size: 1 \| 2 \| 3`. Currently spreads/overrides homepage records and contains temporary entries. Update data, not `ProjectsMatrix.tsx`; canonical identity/facts must agree across both views. Dense packing still depends on composition/order. |
 | Collaboration tiles | `src/data/collaborators.ts` | `name`, optional `logo`, `href`, `caption`, `storySlug`. Only `storySlug` enables story interaction. Logo-only tiles remain noninteractive. |
 | Collaboration stories | `public/content/collaborations/<storySlug>.md` | Copy `_template.md`. Frontmatter: `name`, `description`; optional `established`, `duration`, `role`, `location`, `outcomes`, `tags`, `images`; Markdown body is story. First image is hero, otherwise logo fallback. Tags are reserved, not rendered. Current string typing/numeric YAML year mismatch needs validation work. |

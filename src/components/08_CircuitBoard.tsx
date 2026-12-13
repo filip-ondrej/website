@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { LineAnchor } from '@/components/00_LineAnchor';
 import { observeAnimationActivity } from '@/lib/observeAnimationActivity';
+import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
 import {
     BOARD_COPPER_PATH,
     BOARD_WIDTH,
@@ -55,6 +56,16 @@ export default function CircuitBoard({
                                      }: CircuitBoardProps) {
     const sectionRef = React.useRef<HTMLElement | null>(null);
     const funcRefs = React.useRef<(SVGElement | null)[]>([]);
+
+    // Artwork sizing is CSS-owned. Publish its settled section bounds through
+    // the existing batched registry, including changes without a window resize.
+    React.useLayoutEffect(() => {
+        const section = sectionRef.current;
+        if (!section) return;
+        const observer = new ResizeObserver(() => requestAnchorMeasurements());
+        observer.observe(section);
+        return () => observer.disconnect();
+    }, []);
 
     // ---- PER-FRAME IMPERATIVE DRAW ----
     // Same reasoning as ProgressLine: the reveal is written straight to the SVG
@@ -172,10 +183,10 @@ export default function CircuitBoard({
             {anchors && (
                 <>
                     <div className="cb-anchor cb-anchor-top" aria-hidden="true">
-                        <LineAnchor id="circuit-top" position="right" offsetX={SPINE_OFFSET_PX} />
+                        <LineAnchor id="circuit-top" position="right" offsetX={SPINE_OFFSET_PX} rail="content" space="composition" />
                     </div>
                     <div className="cb-anchor cb-anchor-bottom" aria-hidden="true">
-                        <LineAnchor id="circuit-bottom" position="right" offsetX={SPINE_OFFSET_PX} />
+                        <LineAnchor id="circuit-bottom" position="right" offsetX={SPINE_OFFSET_PX} rail="content" space="composition" />
                     </div>
                 </>
             )}
@@ -255,6 +266,12 @@ export default function CircuitBoard({
                 .cb-section {
                     --cb-copper-idle: rgba(255, 255, 255, 0.17);
                     --cb-copper-live: #ffffff;
+                    /* Preserve the 84vh reference through standard desktop.
+                       Above it, amplify canonical detail growth to reach about
+                       1300px artwork width at 3840px,
+                       independently of the project grid or viewport height. */
+                    --cb-art-height: min(84vh, calc(56.7rem * (1 + 3.7 * (var(--r-detail-growth) - 1))));
+                    --cb-art-clearance: max(1rem, var(--r-space-4));
  
                     position: relative;
                     width: 100%;
@@ -282,14 +299,16 @@ export default function CircuitBoard({
                     display: flex;
                     flex-direction: column;
                     align-items: center;
-                    gap: 1.25rem;
+                    gap: var(--r-space-6);
                 }
  
                 .cb-board {
                     display: block;
-                    width: 100%;
+                    width: min(
+                        calc(100% - 2 * (var(--r-spine-content-inset) + var(--cb-art-clearance))),
+                        calc(var(--cb-art-height) * 137 / 144)
+                    );
                     height: auto;
-                    max-height: 84vh;
                     pointer-events: none;
                     shape-rendering: geometricPrecision;
                 }
@@ -305,12 +324,12 @@ export default function CircuitBoard({
                 }
  
                 .cb-caption {
-                    margin: 0 0 2rem;
-                    padding: 0 1.5rem;
+                    margin: 0 0 var(--r-space-8);
+                    padding: 0 var(--r-space-6);
                     max-width: 46ch;
                     text-align: center;
                     text-wrap: balance;
-                    font-size: 0.8125rem;
+                    font-size: var(--r-type-label);
                     line-height: 1.6;
                     letter-spacing: 0.04em;
                     color: rgba(255, 255, 255, 0.46);

@@ -50,11 +50,12 @@ function getImpactFromGraphData(storyId: string) {
 
 /* ==================== COMPONENT ==================== */
 export default function AchievementModal({data, isOpen, onClose}: Props) {
+    const onCloseRef = React.useRef(onClose);
+    React.useLayoutEffect(() => { onCloseRef.current = onClose; }, [onClose]);
     const backdropRef = React.useRef<HTMLDivElement>(null);
     const containerRef = React.useRef<HTMLDivElement>(null);
     const [scrollProgress, setScrollProgress] = React.useState(0);
     const [activeSection, setActiveSection] = React.useState(0);
-    const [showTitle, setShowTitle] = React.useState(false);
 
     // Shared page lock: body overflow hidden + data-scroll-locked so the
     // ProgressLine wheel engine yields (native scroll inside the modal).
@@ -78,7 +79,7 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
         if (!isOpen) return;
 
         const handleEsc = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
+            if (e.key === 'Escape') onCloseRef.current();
         };
 
         const handleArrowKeys = (e: KeyboardEvent) => {
@@ -94,6 +95,25 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
             }
         };
 
+        const opener = document.activeElement as HTMLElement | null;
+        const handleTab = (e: KeyboardEvent) => {
+            if (e.key !== 'Tab') return;
+            const root = containerRef.current;
+            if (!root) return;
+            const items = Array.from(root.querySelectorAll<HTMLElement>(
+                'button:not([disabled]), a[href], video[controls], iframe, [tabindex]:not([tabindex="-1"])'
+            )).filter(el => el.getClientRects().length > 0 && !el.closest('[inert]'));
+            const first = items[0], last = items[items.length - 1];
+            if (!first) return;
+            const active = document.activeElement;
+            if (e.shiftKey && (active === first || !root.contains(active))) {
+                e.preventDefault(); last.focus();
+            } else if (!e.shiftKey && (active === last || !root.contains(active))) {
+                e.preventDefault(); first.focus();
+            }
+        };
+        document.addEventListener('keydown', handleTab);
+        const focusTimer = window.setTimeout(() => containerRef.current?.querySelector<HTMLElement>('.close-btn-panel')?.focus({ preventScroll: true }), 60);
         document.addEventListener('keydown', handleEsc);
         document.addEventListener('keydown', handleArrowKeys);
 
@@ -104,10 +124,13 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
         }
 
         return () => {
+            clearTimeout(focusTimer);
+            document.removeEventListener('keydown', handleTab);
+            if (opener?.isConnected) opener.focus({ preventScroll: true });
             document.removeEventListener('keydown', handleEsc);
             document.removeEventListener('keydown', handleArrowKeys);
         };
-    }, [isOpen, onClose]);
+    }, [isOpen]);
 
     React.useEffect(() => {
         if (!isOpen) return;
@@ -120,15 +143,6 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
             const total = container.scrollHeight - container.clientHeight;
             const progress = Math.min(1, scrolled / total);
             setScrollProgress(progress);
-
-            // When hero is mostly gone, show small title
-            const heroSection = document.getElementById('hero');
-            if (heroSection) {
-                const heroRect = heroSection.getBoundingClientRect();
-                const containerRect = container.getBoundingClientRect();
-                const heroBottom = heroRect.bottom - containerRect.top;
-                setShowTitle(heroBottom < 100);
-            }
 
             const sectionsMeta = [
                 {id: 'hero', index: 0},
@@ -177,7 +191,7 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                     }
                 });
             },
-            {threshold: 0.05}
+            {root: container, threshold: 0}
         );
 
         const observed = container.querySelectorAll('.story-section, .metric-badge, .story-image');
@@ -276,29 +290,29 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
     return (
         <div
             ref={backdropRef}
-            className="achievement-modal-backdrop"
+            className="achievement-modal-backdrop r-modal-backdrop"
             onClick={handleBackdropClick}
+            role="dialog"
+            aria-modal="true"
+            aria-label={data.title}
         >
             <div
                 ref={containerRef}
-                className="achievement-modal-container"
+                className="achievement-modal-container r-modal-shell"
+                data-hero-reading={scrollProgress > 0 && activeSection > 0 ? '' : undefined}
             >
                 {/* Progress system */}
                 <div className="progress-system">
                     <div className="progress-bar" style={{width: `${scrollProgress * 100}%`}}/>
 
                     {/* LEFT SIDE - Impact Scale & Title */}
-                    <div className={`panel-left ${showTitle ? 'panel-left-shifted' : ''}`}>
+                    <div className="panel-left">
                         <div className="impact-scale">
                             <div
                                 className="impact-dot"
                                 style={{background: impactColor}}
                             />
                             <span className="impact-label">{impactScale}</span>
-                        </div>
-
-                        <div className={`panel-title ${showTitle ? 'visible' : ''}`}>
-                            {data.title}
                         </div>
                     </div>
 
@@ -329,7 +343,7 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 {/* HERO */}
                 <div
                     id="hero"
-                    className="hero-section"
+                    className="modal-hero"
                     onMouseEnter={triggerArrowBounce} // replay arrow animation on hero hover
                 >
                     {data.images[0] && (
@@ -354,27 +368,26 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                         </h1>
 
                         <p className="hero-hook">{data.hook}</p>
-                    </div>
-
-                    <button
-                        className="scroll-indicator"
-                        onClick={() => scrollToSection('stakes')}
-                        aria-label="Scroll to story"
-                    >
-                        <span className="scroll-text">Read the Story</span>
-                        <svg
-                            ref={arrowRef}
-                            className="scroll-arrow"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
+                        <button
+                            className="scroll-indicator"
+                            onClick={() => scrollToSection('stakes')}
+                            aria-label="Scroll to story"
                         >
-                            <path d="M12 5v14M19 12l-7 7-7-7"/>
-                        </svg>
-                    </button>
+                            <span className="scroll-text">Read the Story</span>
+                            <svg
+                                ref={arrowRef}
+                                className="scroll-arrow"
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                            >
+                                <path d="M12 5v14M19 12l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 {/* STAKES */}
@@ -577,9 +590,10 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 /* MODAL CONTAINER - Perfect 1:1 square that scales responsively */
                 .achievement-modal-container {
                     /* Calculate size based on smallest viewport dimension with padding */
-                    width: min(90vmin, 900px);
-                    height: min(90vmin, 900px);
-                    aspect-ratio: 1 / 1;
+                    
+                    
+                    
+                    
                     background: #000;
                     border: 1px solid rgba(255, 255, 255, 0.1);
                     overflow-y: auto;
@@ -616,12 +630,12 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                     background: rgba(0, 0, 0, 0.95);
                     backdrop-filter: blur(10px);
                     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-                    display: grid;
-                    grid-template-columns: 1fr auto 1fr;
-                    align-items: center;
-                    padding: 0 clamp(12px, 2vmin, 20px);
-                    height: clamp(50px, 7vmin, 60px);
-                    overflow: hidden;
+                    
+                    
+                    
+                    
+                    
+                    
                 }
 
                 .progress-bar {
@@ -634,82 +648,55 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .panel-left {
-                    display: flex;
-                    flex-direction: column;
-                    justify-content: center;
-                    align-items: flex-start;
-                    gap: 0;
-                    height: 100%;
+                    
+                    
+                    
+                    
+                    
+                    
                     position: relative;
-                    transform: translateY(0);
+                    
                     transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
                 }
 
-                .panel-left.panel-left-shifted {
-                    transform: translateY(2px);
-                }
+                
 
                 .impact-scale {
                     display: flex;
                     align-items: center;
-                    gap: clamp(6px, 1vmin, 8px);
+                    gap: var(--mh-pad);
                 }
 
                 .impact-dot {
-                    width: clamp(8px, 1.2vmin, 10px);
-                    height: clamp(8px, 1.2vmin, 10px);
+                    width: clamp(8px, calc(1.2 * var(--r-modal-unit)), 10px);
+                    height: clamp(8px, calc(1.2 * var(--r-modal-unit)), 10px);
                     border-radius: 50%;
                 }
 
                 .impact-label {
-                    font: 600 clamp(9px, 1.3vmin, 11px)/1 'Rajdhani', monospace;
-                    letter-spacing: 0.12em;
+                    font: 600 var(--mh-context)/1 'Rajdhani', monospace;
+                    letter-spacing: var(--mh-tracking);
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.8);
                     white-space: nowrap;
                 }
 
-                .panel-title {
-                    font: 600 clamp(11px, 1.5vmin, 13px)/1.2 'Rajdhani', monospace;
-                    color: rgba(255, 255, 255, 0.8);
-                    opacity: 0;
-                    transform: translateY(12px);
-                    max-width: clamp(160px, 25vmin, 220px);
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    white-space: nowrap;
-                    max-height: 0;
-                    margin-top: 0;
-                    transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-                    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-                    max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-                }
+                
 
-                .panel-title.visible {
-                    opacity: 1;
-                    transform: translateY(0);
-                    max-height: 40px;
-                    margin-top: clamp(4px, 0.7vmin, 6px);
-                }
+                
 
-                .section-dots {
-                    display: flex;
-                    gap: clamp(16px, 3vmin, 32px);
-                    justify-content: center;
-                    align-items: center;
-                    transform: translateY(2px);
-                }
+                
 
                 .section-dot {
                     position: relative;
                     background: transparent;
                     border: none;
                     cursor: pointer;
-                    padding: clamp(6px, 1vmin, 8px);
+                    padding: var(--mh-pad);
                     display: flex;
                     flex-direction: column;
                     align-items: center;
-                    gap: clamp(6px, 1vmin, 8px);
+                    gap: var(--mh-pad);
                     transition: all 0.3s ease;
                 }
 
@@ -718,8 +705,8 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .section-dot-inner {
-                    width: clamp(8px, 1.2vmin, 10px);
-                    height: clamp(8px, 1.2vmin, 10px);
+                    width: var(--mh-dot);
+                    height: var(--mh-dot);
                     background: rgba(255, 255, 255, 0.2);
                     border: 2px solid rgba(255, 255, 255, 0.4);
                     border-radius: 50%;
@@ -739,8 +726,8 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .section-label {
-                    font: 400 clamp(8px, 1.2vmin, 10px)/1 'Rajdhani', monospace;
-                    letter-spacing: 0.12em;
+                    font: 400 var(--mh-label)/1 'Rajdhani', monospace;
+                    letter-spacing: var(--mh-tracking);
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.5);
                     white-space: nowrap;
@@ -756,13 +743,14 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .close-btn-panel {
-                    width: clamp(28px, 4vmin, 32px);
-                    height: clamp(28px, 4vmin, 32px);
+                    position: relative;
+                    width: var(--mh-close);
+                    height: var(--mh-close);
                     background: transparent;
                     border: 1px solid rgba(255, 255, 255, 0.2);
                     cursor: pointer;
                     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-                    overflow: hidden;
+                    overflow: visible;
                     justify-self: end;
                 }
 
@@ -773,8 +761,8 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
 
                 .close-icon {
                     position: relative;
-                    width: clamp(12px, 1.8vmin, 14px);
-                    height: clamp(12px, 1.8vmin, 14px);
+                    width: var(--mh-icon);
+                    height: var(--mh-icon);
                     margin: auto;
                 }
 
@@ -801,12 +789,12 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 /* HERO SECTION - Scales with modal */
-                .hero-section {
+                .modal-hero {
                     position: relative;
                     width: 100%;
-                    aspect-ratio: 4 / 3;
-                    display: flex;
-                    align-items: flex-end;
+                    
+                    
+                    
                     overflow: hidden;
                 }
 
@@ -842,14 +830,14 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 .hero-content {
                     position: relative;
                     z-index: 2;
-                    padding: clamp(30px, 5vmin, 60px);
+                    padding: var(--r-modal-copy-pad-top) clamp(30px, calc(5 * var(--r-modal-unit)), 60px) var(--r-modal-copy-pad-bottom);
                     width: 100%;
                 }
 
                 .hero-meta {
                     display: flex;
                     align-items: center;
-                    gap: clamp(10px, 1.5vmin, 16px);
+                    gap: clamp(10px, calc(1.5 * var(--r-modal-unit)), 16px);
                     margin-bottom: 2px;
                     opacity: 0;
                     animation: fadeInUp 0.6s 0.2s ease forwards;
@@ -857,7 +845,7 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .meta-item {
-                    font: 400 clamp(9px, 1.3vmin, 11px)/1 'Rajdhani', monospace;
+                    font: 400 clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.15em;
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.6);
@@ -868,9 +856,9 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .hero-title {
-                    font: 700 clamp(28px, 5vmin, 64px)/1 'Rajdhani', monospace;
+                    font: 700 clamp(28px, calc(5 * var(--r-modal-unit)), 64px)/1 'Rajdhani', monospace;
                     color: #fff;
-                    margin: 0 0 clamp(8px, 1.2vmin, 10px) 0;
+                    margin: 0 0 clamp(8px, calc(1.2 * var(--r-modal-unit)), 10px) 0;
                     letter-spacing: -0.02em;
                     opacity: 0;
                     animation: fadeInUp 0.6s 0.3s ease forwards;
@@ -882,20 +870,17 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .hero-hook {
-                    font: 400 clamp(14px, 2vmin, 22px)/1.4 'Rajdhani', monospace;
+                    font: 400 clamp(14px, calc(2 * var(--r-modal-unit)), 22px)/1.4 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.9);
-                    margin: 0 0 6px 0;
+                    margin: 0;
                     max-width: 650px;
                     opacity: 0;
                     animation: fadeInUp 0.6s 0.4s ease forwards;
                 }
 
                 .scroll-indicator {
-                    position: absolute;
-                    bottom: clamp(-10px, -1.5vmin, -15px);
-                    left: 0;
-                    right: 0;
-                    margin: 0 auto;
+                    position: relative;
+                    margin: var(--r-modal-invitation-gap) auto 0;
                     width: max-content;
                     background: transparent;
                     border: none;
@@ -904,11 +889,11 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                     opacity: 0;
                     animation: fadeInUp 0.8s 0.8s ease forwards;
                     transition: transform 0.3s ease;
-                    padding: clamp(15px, 2.5vmin, 20px);
+                    padding: 0 clamp(15px, calc(2.5 * var(--r-modal-unit)), 20px);
                     display: flex;
                     flex-direction: column;
                     align-items: center;
-                    gap: clamp(6px, 1vmin, 8px);
+                    gap: clamp(6px, calc(1 * var(--r-modal-unit)), 8px);
                 }
 
                 .scroll-indicator:hover {
@@ -916,7 +901,7 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .scroll-text {
-                    font: 400 clamp(10px, 1.5vmin, 13px)/1 'Rajdhani', monospace;
+                    font: 400 clamp(10px, calc(1.5 * var(--r-modal-unit)), 13px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.12em;
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.7);
@@ -932,8 +917,8 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                     stroke: rgba(255, 255, 255, 0.5);
                     transition: stroke 0.3s ease;
                     display: block;
-                    width: clamp(20px, 3vmin, 24px);
-                    height: clamp(20px, 3vmin, 24px);
+                    width: clamp(20px, calc(3 * var(--r-modal-unit)), 24px);
+                    height: clamp(20px, calc(3 * var(--r-modal-unit)), 24px);
                 }
 
                 .scroll-arrow-anim {
@@ -972,9 +957,9 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 .section-header {
                     display: flex;
                     align-items: center;
-                    gap: clamp(12px, 2vmin, 16px);
-                    margin-bottom: clamp(30px, 4vmin, 40px);
-                    padding: 0 clamp(30px, 4vmin, 60px) clamp(12px, 2vmin, 16px) clamp(30px, 4vmin, 60px);
+                    gap: clamp(12px, calc(2 * var(--r-modal-unit)), 16px);
+                    margin-bottom: clamp(30px, calc(4 * var(--r-modal-unit)), 40px);
+                    padding: 0 clamp(30px, calc(4 * var(--r-modal-unit)), 60px) clamp(12px, calc(2 * var(--r-modal-unit)), 16px) clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                     max-width: 900px;
                     margin-left: auto;
                     margin-right: auto;
@@ -995,17 +980,17 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 .section-header > div:first-child {
                     display: flex;
                     align-items: center;
-                    gap: clamp(12px, 2vmin, 16px);
+                    gap: clamp(12px, calc(2 * var(--r-modal-unit)), 16px);
                 }
 
                 .section-number {
-                    font: 700 clamp(24px, 3.5vmin, 32px)/1 'Rajdhani', monospace;
+                    font: 700 clamp(24px, calc(3.5 * var(--r-modal-unit)), 32px)/1 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.5);
                     letter-spacing: -0.02em;
                 }
 
                 .section-title {
-                    font: 500 clamp(9px, 1.3vmin, 11px)/1 'Rajdhani', monospace;
+                    font: 500 clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.2em;
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.7);
@@ -1013,22 +998,22 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
 
                 /* STAKES SECTION */
                 .stakes-section {
-                    padding: clamp(30px, 4vmin, 50px) 0;
+                    padding: clamp(30px, calc(4 * var(--r-modal-unit)), 50px) 0;
                     background: transparent;
                 }
 
                 .stakes-container {
                     display: grid;
                     grid-template-columns: 1fr auto 1fr;
-                    gap: clamp(20px, 3vmin, 30px);
+                    gap: clamp(20px, calc(3 * var(--r-modal-unit)), 30px);
                     align-items: stretch;
                     max-width: 900px;
                     margin: 0 auto;
-                    padding: 0 clamp(30px, 4vmin, 60px);
+                    padding: 0 clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                 }
 
                 .stake-card {
-                    padding: clamp(20px, 3vmin, 28px);
+                    padding: clamp(20px, calc(3 * var(--r-modal-unit)), 28px);
                     background: rgba(255, 255, 255, 0.05);
                     border: 1px solid rgba(255, 255, 255, 0.15);
                     position: relative;
@@ -1087,13 +1072,13 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 .stake-header {
                     display: flex;
                     align-items: center;
-                    gap: clamp(8px, 1.2vmin, 10px);
-                    margin-bottom: clamp(12px, 2vmin, 16px);
+                    gap: clamp(8px, calc(1.2 * var(--r-modal-unit)), 10px);
+                    margin-bottom: clamp(12px, calc(2 * var(--r-modal-unit)), 16px);
                 }
 
                 .stake-icon {
-                    width: clamp(16px, 2.5vmin, 20px);
-                    height: clamp(16px, 2.5vmin, 20px);
+                    width: clamp(16px, calc(2.5 * var(--r-modal-unit)), 20px);
+                    height: clamp(16px, calc(2.5 * var(--r-modal-unit)), 20px);
                     display: flex;
                     align-items: center;
                     justify-content: center;
@@ -1113,7 +1098,7 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .stake-label {
-                    font: 600 clamp(9px, 1.3vmin, 11px)/1 'Rajdhani', monospace;
+                    font: 600 clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.2em;
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.7);
@@ -1126,7 +1111,7 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .stake-card p {
-                    font: 400 clamp(14px, 2vmin, 16px)/1.6 'Rajdhani', monospace;
+                    font: 400 clamp(14px, calc(2 * var(--r-modal-unit)), 16px)/1.6 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.9);
                     margin: 0;
                     transition: color 0.4s ease, text-shadow 0.4s ease;
@@ -1142,23 +1127,23 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 .stakes-divider {
                     display: flex;
                     align-items: center;
-                    gap: clamp(8px, 1.5vmin, 12px);
+                    gap: clamp(8px, calc(1.5 * var(--r-modal-unit)), 12px);
                 }
 
                 .divider-line {
-                    width: clamp(15px, 2.5vmin, 20px);
+                    width: clamp(15px, calc(2.5 * var(--r-modal-unit)), 20px);
                     height: 1px;
                     background: rgba(255, 255, 255, 0.1);
                 }
 
                 .divider-arrow {
-                    font-size: clamp(16px, 2.5vmin, 20px);
+                    font-size: clamp(16px, calc(2.5 * var(--r-modal-unit)), 20px);
                     color: rgba(255, 255, 255, 0.3);
                 }
 
                 /* METRICS */
                 .metrics-section {
-                    padding: clamp(15px, 2.5vmin, 20px) clamp(30px, 4vmin, 60px) clamp(30px, 4vmin, 40px) clamp(30px, 4vmin, 60px);
+                    padding: clamp(15px, calc(2.5 * var(--r-modal-unit)), 20px) clamp(30px, calc(4 * var(--r-modal-unit)), 60px) clamp(30px, calc(4 * var(--r-modal-unit)), 40px) clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                     background: #000;
                     position: relative;
                     overflow: hidden;
@@ -1177,17 +1162,17 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 .metrics-grid {
                     display: flex;
                     flex-wrap: wrap;
-                    gap: clamp(12px, 2vmin, 16px);
+                    gap: clamp(12px, calc(2 * var(--r-modal-unit)), 16px);
                     justify-content: center;
                 }
 
                 .metric-badge {
-                    padding: clamp(12px, 2vmin, 16px) clamp(16px, 2.5vmin, 24px);
+                    padding: clamp(12px, calc(2 * var(--r-modal-unit)), 16px) clamp(16px, calc(2.5 * var(--r-modal-unit)), 24px);
                     background: #000;
                     border: 1px solid rgba(255, 255, 255, 0.1);
                     position: relative;
                     overflow: hidden;
-                    font: 600 clamp(12px, 1.8vmin, 14px)/1 'Rajdhani', monospace;
+                    font: 600 clamp(12px, calc(1.8 * var(--r-modal-unit)), 14px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.08em;
                     color: rgba(255, 255, 255, 0.9);
                     text-transform: uppercase;
@@ -1205,14 +1190,14 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
 
                 /* STORY CONTENT */
                 .story-content {
-                    padding: clamp(30px, 4vmin, 50px) 0;
+                    padding: clamp(30px, calc(4 * var(--r-modal-unit)), 50px) 0;
                     max-width: 900px;
                     margin: 0 auto;
                 }
 
                 .story-content .section-header {
-                    margin: 0 0 clamp(35px, 5vmin, 50px) 0;
-                    padding: 0 clamp(30px, 4vmin, 60px) clamp(12px, 2vmin, 16px) clamp(30px, 4vmin, 60px);
+                    margin: 0 0 clamp(35px, calc(5 * var(--r-modal-unit)), 50px) 0;
+                    padding: 0 clamp(30px, calc(4 * var(--r-modal-unit)), 60px) clamp(12px, calc(2 * var(--r-modal-unit)), 16px) clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                 }
 
                 .story-content .section-header::after {
@@ -1223,18 +1208,18 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 .story-content .section-header > div:first-child {
                     display: flex;
                     align-items: center;
-                    gap: clamp(12px, 2vmin, 16px);
+                    gap: clamp(12px, calc(2 * var(--r-modal-unit)), 16px);
                 }
 
                 .read-time-wrapper {
                     position: absolute;
-                    right: clamp(30px, 4vmin, 60px);
+                    right: clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                     top: 50%;
                     transform: translateY(-50%);
                     display: flex;
                     align-items: center;
-                    gap: clamp(4px, 0.7vmin, 6px);
-                    font: 400 clamp(9px, 1.3vmin, 11px)/1 'Rajdhani', monospace;
+                    gap: clamp(4px, calc(0.7 * var(--r-modal-unit)), 6px);
+                    font: 400 clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.15em;
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.6);
@@ -1244,8 +1229,8 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 .read-time-wrapper svg {
                     opacity: 0.7;
                     flex-shrink: 0;
-                    width: clamp(10px, 1.5vmin, 12px);
-                    height: clamp(10px, 1.5vmin, 12px);
+                    width: clamp(10px, calc(1.5 * var(--r-modal-unit)), 12px);
+                    height: clamp(10px, calc(1.5 * var(--r-modal-unit)), 12px);
                 }
 
                 .story-h2,
@@ -1261,9 +1246,9 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
 
                 /* PREMIUM H2 MARKER */
                 .story-h2 {
-                    font: 700 clamp(22px, 3.5vmin, 34px)/1.2 'Rajdhani', monospace;
+                    font: 700 clamp(22px, calc(3.5 * var(--r-modal-unit)), 34px)/1.2 'Rajdhani', monospace;
                     color: #fff;
-                    margin: clamp(40px, 6vmin, 60px) auto clamp(18px, 2.5vmin, 24px) auto;
+                    margin: clamp(40px, calc(6 * var(--r-modal-unit)), 60px) auto clamp(18px, calc(2.5 * var(--r-modal-unit)), 24px) auto;
                     position: relative;
                     padding-left: 0;
                 }
@@ -1272,9 +1257,9 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                     position: absolute;
                     left: 0;
                     top: 50%;
-                    transform: translateY(-50%) translateX(calc(-100% - clamp(20px, 3vmin, 28px)));
-                    width: clamp(18px, 2.5vmin, 22px);
-                    height: clamp(18px, 2.5vmin, 22px);
+                    transform: translateY(-50%) translateX(calc(-100% - clamp(20px, calc(3 * var(--r-modal-unit)), 28px)));
+                    width: clamp(18px, calc(2.5 * var(--r-modal-unit)), 22px);
+                    height: clamp(18px, calc(2.5 * var(--r-modal-unit)), 22px);
                     display: flex;
                     align-items: center;
                     justify-content: center;
@@ -1295,11 +1280,11 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .story-h3 {
-                    font: 600 clamp(17px, 2.5vmin, 24px)/1.3 'Rajdhani', monospace;
+                    font: 600 clamp(17px, calc(2.5 * var(--r-modal-unit)), 24px)/1.3 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.9);
-                    margin: clamp(30px, 4vmin, 40px) auto clamp(12px, 2vmin, 16px) auto;
+                    margin: clamp(30px, calc(4 * var(--r-modal-unit)), 40px) auto clamp(12px, calc(2 * var(--r-modal-unit)), 16px) auto;
                     position: relative;
-                    padding-left: clamp(20px, 3vmin, 24px);
+                    padding-left: clamp(20px, calc(3 * var(--r-modal-unit)), 24px);
                 }
 
                 .story-h3::before {
@@ -1310,9 +1295,9 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .story-p {
-                    font: 400 clamp(15px, 2vmin, 17px)/1.7 'Rajdhani', monospace;
+                    font: 400 clamp(15px, calc(2 * var(--r-modal-unit)), 17px)/1.7 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.75);
-                    margin: clamp(16px, 2.5vmin, 20px) auto;
+                    margin: clamp(16px, calc(2.5 * var(--r-modal-unit)), 20px) auto;
                 }
 
                 .story-emphasis {
@@ -1338,8 +1323,8 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .story-list {
-                    margin: clamp(12px, 2vmin, 16px) auto;
-                    padding-left: clamp(1rem, 2.5vmin, 1.25rem);
+                    margin: clamp(12px, calc(2 * var(--r-modal-unit)), 16px) auto;
+                    padding-left: clamp(calc(1 * var(--legacy-rem)), calc(2.5 * var(--r-modal-unit)), calc(1.25 * var(--legacy-rem)));
                     list-style-position: outside;
                 }
 
@@ -1352,19 +1337,19 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .story-li {
-                    margin: clamp(4px, 0.7vmin, 6px) 0;
+                    margin: clamp(4px, calc(0.7 * var(--r-modal-unit)), 6px) 0;
                     color: rgba(255, 255, 255, 0.75);
-                    font: 400 clamp(15px, 2vmin, 17px)/1.7 'Rajdhani', monospace;
+                    font: 400 clamp(15px, calc(2 * var(--r-modal-unit)), 17px)/1.7 'Rajdhani', monospace;
                 }
 
                 .story-li > ul,
                 .story-li > ol {
-                    margin-top: clamp(6px, 1vmin, 8px);
-                    margin-bottom: clamp(6px, 1vmin, 8px);
+                    margin-top: clamp(6px, calc(1 * var(--r-modal-unit)), 8px);
+                    margin-bottom: clamp(6px, calc(1 * var(--r-modal-unit)), 8px);
                 }
 
                 .story-image {
-                    margin: clamp(35px, 5vmin, 50px) auto;
+                    margin: clamp(35px, calc(5 * var(--r-modal-unit)), 50px) auto;
                     opacity: 0;
                     transform: translateY(30px);
                     transition: all 0.6s ease;
@@ -1384,7 +1369,7 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 .story-image img {
                     width: 100%;
                     height: auto;
-                    max-height: clamp(300px, 45vmin, 400px);
+                    max-height: clamp(300px, calc(45 * var(--r-modal-unit)), 400px);
                     object-fit: cover;
                     display: block;
                     transition: all 0.5s ease;
@@ -1402,8 +1387,8 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .story-image figcaption {
-                    padding: clamp(10px, 1.5vmin, 12px) clamp(20px, 3vmin, 30px);
-                    font: 400 clamp(10px, 1.5vmin, 12px)/1.4 'Rajdhani', monospace;
+                    padding: clamp(10px, calc(1.5 * var(--r-modal-unit)), 12px) clamp(20px, calc(3 * var(--r-modal-unit)), 30px);
+                    font: 400 clamp(10px, calc(1.5 * var(--r-modal-unit)), 12px)/1.4 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.5);
                     letter-spacing: 0.06em;
                     text-transform: uppercase;
@@ -1411,8 +1396,8 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .story-quote {
-                    margin: clamp(35px, 5vmin, 50px) auto;
-                    padding: clamp(24px, 3.5vmin, 32px);
+                    margin: clamp(35px, calc(5 * var(--r-modal-unit)), 50px) auto;
+                    padding: clamp(24px, calc(3.5 * var(--r-modal-unit)), 32px);
                     position: relative;
                     background: transparent;
                     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -1420,17 +1405,17 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
 
                 .quote-mark {
                     position: absolute;
-                    top: clamp(-8px, -1.2vmin, -10px);
-                    left: clamp(15px, 2.5vmin, 20px);
-                    font-size: clamp(36px, 5vmin, 48px);
+                    top: clamp(-8px, calc(-1.2 * var(--r-modal-unit)), -10px);
+                    left: clamp(15px, calc(2.5 * var(--r-modal-unit)), 20px);
+                    font-size: clamp(36px, calc(5 * var(--r-modal-unit)), 48px);
                     color: rgba(255, 255, 255, 0.1);
                     font-family: Georgia, serif;
                     background: #000;
-                    padding: 0 clamp(8px, 1.2vmin, 10px);
+                    padding: 0 clamp(8px, calc(1.2 * var(--r-modal-unit)), 10px);
                 }
 
                 .story-quote p {
-                    font: 500 clamp(16px, 2.5vmin, 20px)/1.5 'Rajdhani', monospace;
+                    font: 500 clamp(16px, calc(2.5 * var(--r-modal-unit)), 20px)/1.5 'Rajdhani', monospace;
                     font-style: italic;
                     color: rgba(255, 255, 255, 0.8);
                     margin: 0;
@@ -1438,7 +1423,7 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .insight-section {
-                    padding: clamp(35px, 5vmin, 50px) clamp(30px, 4vmin, 60px);
+                    padding: clamp(35px, calc(5 * var(--r-modal-unit)), 50px) clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                     background: transparent;
                     border-top: 1px solid rgba(255, 255, 255, 0.05);
                     text-align: center;
@@ -1453,22 +1438,22 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                     top: -1px;
                     left: 50%;
                     transform: translateX(-50%);
-                    width: clamp(60px, 9vmin, 80px);
+                    width: clamp(60px, calc(9 * var(--r-modal-unit)), 80px);
                     height: 1px;
                     background: rgba(255, 255, 255, 0.3);
                 }
 
                 .insight-text {
-                    font: 500 clamp(18px, 3vmin, 28px)/1.5 'Rajdhani', monospace;
+                    font: 500 clamp(18px, calc(3 * var(--r-modal-unit)), 28px)/1.5 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.9);
                     margin: 0 auto;
                     max-width: min(600px, 90%);
                 }
 
                 #insight .section-header {
-                    padding: 0 0 clamp(12px, 2vmin, 16px) 0;
+                    padding: 0 0 clamp(12px, calc(2 * var(--r-modal-unit)), 16px) 0;
                     max-width: 900px;
-                    margin: 0 auto clamp(35px, 5vmin, 50px);
+                    margin: 0 auto clamp(35px, calc(5 * var(--r-modal-unit)), 50px);
                     position: relative;
                 }
 
@@ -1478,7 +1463,7 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 }
 
                 .footer-section {
-                    padding: clamp(30px, 4vmin, 40px) clamp(30px, 4vmin, 60px);
+                    padding: clamp(30px, calc(4 * var(--r-modal-unit)), 40px) clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                     border-top: 1px solid rgba(255, 255, 255, 0.05);
                     background: rgba(0, 0, 0, 0.5);
                 }
@@ -1486,15 +1471,15 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                 .footer-tags {
                     display: flex;
                     flex-wrap: wrap;
-                    gap: clamp(10px, 1.5vmin, 12px);
+                    gap: clamp(10px, calc(1.5 * var(--r-modal-unit)), 12px);
                     justify-content: center;
                 }
 
                 .tag {
-                    padding: clamp(5px, 0.8vmin, 6px) clamp(10px, 1.5vmin, 12px);
+                    padding: clamp(5px, calc(0.8 * var(--r-modal-unit)), 6px) clamp(10px, calc(1.5 * var(--r-modal-unit)), 12px);
                     background: transparent;
                     border: 1px solid rgba(255, 255, 255, 0.1);
-                    font: 400 clamp(9px, 1.3vmin, 11px)/1 'Rajdhani', monospace;
+                    font: 400 clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px)/1 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.5);
                     letter-spacing: 0.08em;
                     text-transform: lowercase;
@@ -1522,32 +1507,17 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
                    (title/close in wrong lanes). The vmin clamps already handle small
                    windows; stacking is a phone-layout concern (mobile redo later). */
                 @media (max-width: 480px) {
-                    .progress-system {
-                        grid-template-columns: 1fr;
-                        grid-template-rows: auto auto auto;
-                        padding: clamp(10px, 1.5vmin, 12px);
-                        gap: clamp(10px, 1.5vmin, 12px);
-                        height: auto;
-                    }
+                    
 
-                    .panel-left {
-                        order: 2;
-                        height: auto;
-                    }
+                    
 
-                    .section-dots {
-                        order: 1;
-                        gap: clamp(12px, 2vmin, 20px);
-                    }
+                    
 
-                    .close-btn-panel {
-                        order: 3;
-                        justify-self: center;
-                    }
+                    
 
                     .stakes-container {
                         grid-template-columns: 1fr;
-                        gap: clamp(20px, 3vmin, 24px);
+                        gap: clamp(20px, calc(3 * var(--r-modal-unit)), 24px);
                     }
 
                     .stakes-divider {
@@ -1557,13 +1527,9 @@ export default function AchievementModal({data, isOpen, onClose}: Props) {
 
                 /* VERY SMALL - Hide section labels */
                 @media (max-width: 480px) or (max-height: 500px) {
-                    .achievement-modal-backdrop {
-                        padding: 6px;
-                    }
+                    
 
-                    .section-label {
-                        display: none;
-                    }
+                    
                 }
 
                 @media (prefers-reduced-motion: reduce) {

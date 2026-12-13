@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import clsx from 'clsx';
+import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
 import { LineAnchor } from '@/components/00_LineAnchor';
 import { useScrollProgress, useChasingTypewriter } from '@/lib/titleTypewriter';
 
@@ -29,18 +30,20 @@ const styles = `
 .cft-wrap {
   position: relative; width: 100%;
   container-type: inline-size;
+  --r-rail: var(--r-spine-content-inset);
+  --cft-line-radius: calc(var(--r-line-active) / 2);
   isolation: isolate;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  padding-top: calc(var(--cft-lead) + var(--cft-gap));
+  padding-top: var(--cft-under);
   padding-bottom: var(--cft-trail);
 }
 
 /* Title block — normal flow, offset left by --cft-left */
 .cft-title {
   position: relative;
-  margin: 0 0 0 var(--cft-left);
+  margin: 0 var(--cft-end) 0 var(--cft-left);
 
   display: flex;
   flex-direction: column;
@@ -49,20 +52,16 @@ const styles = `
   font-family: var(--font-sans, Rajdhani), monospace;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  line-height: 0.92;
+  line-height: 0.96;
   color: rgba(255,255,255,0.94);
-  font-weight: 900;
+  font-weight: 700;
   pointer-events: none;
 
-  /* --cft-scale and --cft-left are set inline on .cft-wrap from the scale and
-     leftOffsetPx props (prop-driven, no-op at the 1440 reference). */
-  --cft-size: calc(var(--cft-scale) * clamp(64px, 8.4cqi, 160px));
+  --cft-size: calc(var(--r-type-section) * var(--cft-scale) / .785);
 }
-@supports not (font-size: 1cqi) {
-  .cft-title { --cft-size: calc(var(--cft-scale) * clamp(64px, 8.4vw, 160px)); }
-}
-
 .cft-line { display:block; font-size: var(--cft-size); }
+.cft-phrase { display:inline-block; max-width:100%; }
+.cft-word { display:inline-block; white-space:nowrap; }
 
 .cft-ch { display:inline-block; opacity:0; }
 .cft-ch--v { opacity:1; }
@@ -81,7 +80,9 @@ const styles = `
 
 .cft-cur {
   display:inline-block;
-  width:3px;
+  position:absolute;
+  width:0;
+  border-left:3px solid rgba(255,255,255,0.9);
   height:0.9em;
   background: rgba(255,255,255,0.9);
   margin-left:4px;
@@ -114,8 +115,8 @@ const styles = `
 `;
 
 export default function ContactTitle({
-                                         // ONE line by design: two lines clipped at some widths, and a single
-                                         // decisive sentence lands harder as the site's closing beat.
+                                         // Keep the closing sentence together where it fits; compact
+                                         // compositions wrap between two deliberate, unbroken phrases.
                                          lines = [[
                                              { text: 'READY', gold: true },
                                              { text: ' WHEN YOU ARE ' },
@@ -222,37 +223,66 @@ export default function ContactTitle({
 
     const allDone = reducedMotion || (lockedComplete && typedChars === totalChars);
 
-    // CSS vars
-    const wrapperStyle: React.CSSProperties & {
-        ['--cft-scale']: string;
-        ['--cft-left']: string;
-        ['--cft-spine-x']: string;
-        ['--cft-under']: string;
-        ['--cft-lead']: string;
-        ['--cft-gap']: string;
-        ['--cft-trail']: string;
-    } = {
-        ['--cft-scale']: String(scale),
-        // Fluid offset (see --cft-left in styles): floors at gutter, caps at rem, tracks vw
-        // so it stays aligned to the spine on resize. No-op at 1440.
-        ['--cft-left']: `clamp(var(--gutter), ${leftOffsetPx / 14.4}vw, ${leftOffsetPx / 16}rem)`,
-        // The vertical spine's x-position, mirroring 00_LineAnchor's uiScale exactly.
-        ['--cft-spine-x']: 'clamp(18px, min(6.944vw, 6.25rem), 160px)',
-        ['--cft-lead']: 'clamp(140px, 26vh, 300px)',
-        // line→title gap == the title's LEFT inset (spine→title), so top & left stay
-        // equal and both scale with width. = 100px at 1440 (no-op).
-        ['--cft-gap']: 'calc(var(--cft-left) - var(--cft-spine-x))',
-        ['--cft-trail']: 'clamp(20px, 4vh, 50px)',
-        ['--cft-under']: 'calc(var(--cft-lead) + var(--cft-gap))',
-    };
+    const textKey = lines.map(segs => segs.map(seg => seg.text).join('')).join('\n');
+    React.useEffect(() => {
+        const el = ref.current;
+        const title = el?.querySelector<HTMLElement>('.cft-title');
+        const context = document.createElement('canvas').getContext('2d');
+        if (!el || !title || !context) return;
+        let disposed = false;
+        const measure = () => {
+            if (disposed) return;
+            const titleBox = title.getBoundingClientRect();
+            let top = Infinity, bottom = -Infinity, left = Infinity;
+            for (const word of title.querySelectorAll<HTMLElement>('.cft-word')) {
+                const style = getComputedStyle(word);
+                context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+                context.letterSpacing = style.letterSpacing;
+                const metrics = context.measureText(word.textContent ?? '');
+                const probe = document.createElement('span');
+                probe.style.cssText = 'display:inline-block;width:0;height:0;padding:0;margin:0;vertical-align:baseline';
+                word.append(probe);
+                const bounds = word.getBoundingClientRect();
+                const baseline = probe.getBoundingClientRect().top;
+                probe.remove();
+                top = Math.min(top, baseline - metrics.actualBoundingBoxAscent - titleBox.top);
+                bottom = Math.max(bottom, baseline + metrics.actualBoundingBoxDescent - titleBox.top);
+                left = Math.min(left, bounds.left - titleBox.left - metrics.actualBoundingBoxLeft);
+            }
+            if (![top, bottom, left].every(Number.isFinite)) return;
+            for (const [name, value] of [['top', top], ['bottom', titleBox.height - bottom], ['left', left]] as const) {
+                const property = `--cft-ink-${name}`, length = `${value.toFixed(3)}px`;
+                if (el.style.getPropertyValue(property) !== length) el.style.setProperty(property, length);
+            }
+            requestAnchorMeasurements();
+        };
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        observer.observe(title);
+        document.fonts.addEventListener('loadingdone', measure);
+        void document.fonts.ready.then(measure);
+        measure();
+        return () => { disposed = true; observer.disconnect(); document.fonts.removeEventListener('loadingdone', measure); };
+    }, [textKey, scale]);
+
+    const wrapperStyle = {
+        '--cft-scale': String(scale),
+        '--cft-left': 'calc(var(--r-spine-content-inset) + var(--cft-gap) + var(--cft-line-radius) - var(--cft-ink-left, 0px))',
+        '--cft-end': 'calc(var(--r-spine-content-inset) + var(--cft-gap))',
+        '--cft-lead': 'var(--r-cross-lead)',
+        '--cft-gap': `calc(var(--r-title-gap) * ${Math.max(0, leftOffsetPx - 100) / 100})`,
+        '--cft-reserve': `min(${reserveBelowPx}px, max(0px, calc(var(--cft-gap) - var(--cft-ink-bottom, 0px))))`,
+        '--cft-trail': 'max(0px, calc(var(--cft-gap) - var(--cft-ink-bottom, 0px) - var(--cft-reserve)))',
+        '--cft-under': 'calc(var(--cft-lead) + var(--cft-gap) + var(--cft-line-radius) - var(--cft-ink-top, 0px))',
+    } as React.CSSProperties;
 
     return (
         <div
             ref={ref}
-            className={clsx('cft-wrap', className)}
+            className={clsx('cft-wrap r-layout', className)}
             style={{
                 ...wrapperStyle,
-                marginBottom: reserveBelowPx,
+                marginBottom: 'var(--cft-reserve)',
             }}
             aria-hidden="true"
         >
@@ -268,72 +298,55 @@ export default function ContactTitle({
             {showAnchors && (
                 <div className="pointer-events-none absolute inset-0 z-[5]">
                     <div className="absolute right-0 top-[12px]">
-                        <LineAnchor id="cft-start-right-top" position="right" offsetX={100} />
+                        <LineAnchor id="cft-start-right-top" position="right" offsetX={100} rail="content" space="composition" />
                     </div>
                     <div className="absolute right-0 w-0" style={{ top: 'var(--cft-lead)' }}>
-                        <LineAnchor id="cft-middle-right" position="right" offsetX={100} />
+                        <LineAnchor id="cft-middle-right" position="right" offsetX={100} rail="content" space="composition" />
                     </div>
                     <div className="absolute left-0 w-0" style={{ top: 'var(--cft-lead)' }}>
-                        <LineAnchor id="cft-middle-left" position="left" offsetX={100} />
+                        <LineAnchor id="cft-middle-left" position="left" offsetX={100} rail="content" space="composition" />
                     </div>
                     <div className="absolute left-0 w-0" style={{ top: 'var(--cft-under)' }}>
-                        <LineAnchor id="cft-under-left" position="left" offsetX={100} />
+                        <LineAnchor id="cft-under-left" position="left" offsetX={100} rail="content" space="composition" />
                     </div>
                     <div className="absolute left-0 bottom-[12px]">
-                        <LineAnchor id="cft-bottom-left" position="left" offsetX={100} />
+                        <LineAnchor id="cft-bottom-left" position="left" offsetX={100} rail="content" space="composition" />
                     </div>
                 </div>
             )}
 
             <h1 className="cft-title">
                 {(() => {
-                    let charsBefore = 0;
-                    return lines.map((segments, li) => {
-                        const lineLen = lineLengths[li] ?? 0;
-                        const start = charsBefore;
-                        charsBefore += lineLen;
-                        const lineVisible = visible[li] ?? 0;
-                        const isLastLine = li === lines.length - 1;
-
-                        let segOffset = 0;
-                        return (
-                            <span className="cft-line" key={`l${li}`}>
-                                {segments.map((seg, si) => {
-                                    const offset = segOffset;
-                                    segOffset += seg.text.length;
-                                    return (
-                                <span key={`l${li}-s${si}`} className={clsx(seg.gold && 'cft-gold')}>
-                                {seg.text.split('').map((ch, i) => {
-                                    const lineIdx = offset + i;
-                                    return (
-                                    <React.Fragment key={`l${li}-s${si}-${i}`}>
-                                        <span className={clsx('cft-ch', lineIdx < lineVisible && 'cft-ch--v')}>
-                                            {ch === ' ' ? ' ' : ch}
+                    let start = 0;
+                    return lines.map((segs, li) => {
+                        const lineStart = start;
+                        const text = segs.map(seg => seg.text).join('');
+                        start += text.length;
+                        const chars = segs.flatMap(seg => seg.text.split('').map(ch => ({ ch, gold: seg.gold })));
+                        const words = Array.from(text.matchAll(/\S+/g));
+                        const groups = text === 'READY WHEN YOU ARE ;)' ? [words.slice(0, 2), words.slice(2)] : words.map(word => [word]);
+                        return <span key={li} className="cft-line">
+                            {groups.map((group, gi) => <React.Fragment key={gi}>
+                                {gi > 0 && ' '}
+                                <span className="cft-phrase">
+                                    {group.map((word, wi) => <React.Fragment key={word.index}>
+                                        {wi > 0 && ' '}
+                                        <span className={clsx('cft-word', chars[word.index]?.gold && 'cft-gold')}>
+                                            {Array.from(word[0]).map((ch, ci) => {
+                                                const index = word.index + ci;
+                                                return <React.Fragment key={ci}>
+                                                    <span className={clsx('cft-ch', index < visible[li] && 'cft-ch--v')}>{ch}</span>
+                                                    {!allDone && index === visible[li] - 1 && typedChars > lineStart && typedChars <= lineStart + text.length &&
+                                                        <span className={clsx('cft-cur', isPaused ? 'cft-cur--paused' : 'cft-cur--typing')} />}
+                                                </React.Fragment>;
+                                            })}
+                                            {li === lines.length - 1 && gi === groups.length - 1 && wi === group.length - 1 && allDone && !reducedMotion &&
+                                                <span className="cft-cur cft-cur--done" />}
                                         </span>
-                                        {/* Cursor right after the last visible char of the line being typed */}
-                                        {!allDone &&
-                                            lineIdx === lineVisible - 1 &&
-                                            typedChars > start &&
-                                            typedChars <= start + lineLen && (
-                                                <span
-                                                    className={clsx(
-                                                        'cft-cur',
-                                                        isPaused ? 'cft-cur--paused' : 'cft-cur--typing',
-                                                    )}
-                                                />
-                                            )}
-                                    </React.Fragment>
-                                    );
-                                })}
+                                    </React.Fragment>)}
                                 </span>
-                                    );
-                                })}
-                                {/* Final done-cursor after the last line (skipped under reduced motion) */}
-                                {isLastLine && allDone && !reducedMotion && (
-                                    <span className="cft-cur cft-cur--done" />
-                                )}
-                            </span>
-                        );
+                            </React.Fragment>)}
+                        </span>;
                     });
                 })()}
             </h1>

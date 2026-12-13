@@ -7,17 +7,26 @@ import CollaborationModal from '@/components/CollaborationModal';
 import { loadCollaboration } from '@/lib/loadCollaboration';
 import type { CollaborationData } from '@/components/CollaborationModal';
 import { observeAnimationActivity } from '@/lib/observeAnimationActivity';
+import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
 
 /********************************************************************
  * --------------------- COLLABORATION BRANDS --------------------- *
  ********************************************************************/
 
 export default function Collaborations() {
+    const sectionRef = useRef<HTMLElement | null>(null);
     const railRef = useRef<HTMLDivElement | null>(null);
     const rowRef = useRef<HTMLUListElement | null>(null);
     const [cloneCount, setCloneCount] = useState(5);
     const drawRowsRef = useRef<() => void>(() => {});
     useLayoutEffect(() => { drawRowsRef.current(); }, [cloneCount]);
+
+    useEffect(() => {
+        if (!sectionRef.current) return;
+        const observer = new ResizeObserver(requestAnchorMeasurements);
+        observer.observe(sectionRef.current);
+        return () => observer.disconnect();
+    }, []);
 
     // Modal state
     const [selectedCollab, setSelectedCollab] = useState<Collaborator | null>(null);
@@ -175,6 +184,46 @@ export default function Collaborations() {
             schedule();
         };
 
+        // A narrow rail remains a tape, with direct horizontal touch browsing.
+        // pan-y lets vertical gestures continue through the existing page controller.
+        let touch: { id: number; x: number; y: number; offset: number; dragging: boolean } | null = null;
+        let suppressClick = false;
+        const onPointerDown = (e: PointerEvent) => {
+            if (e.pointerType === 'mouse') return;
+            onLeave();
+            suppressClick = false;
+            touch = { id: e.pointerId, x: e.clientX, y: e.clientY, offset, dragging: false };
+            paused = true;
+            velocity = 0;
+            schedule();
+        };
+        const onPointerMove = (e: PointerEvent) => {
+            if (!touch || touch.id !== e.pointerId) return;
+            const dx = e.clientX - touch.x;
+            const dy = e.clientY - touch.y;
+            if (!touch.dragging && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+                touch.dragging = true;
+                suppressClick = true;
+                rail.setPointerCapture(e.pointerId);
+            }
+            if (touch.dragging) {
+                offset = touch.offset - dx;
+                draw();
+            }
+        };
+        const onPointerEnd = (e: PointerEvent) => {
+            if (!touch || touch.id !== e.pointerId) return;
+            touch = null;
+            if (rail.hasPointerCapture(e.pointerId)) rail.releasePointerCapture(e.pointerId);
+            onLeave();
+        };
+        const onClickCapture = (e: MouseEvent) => {
+            if (!suppressClick) return;
+            e.preventDefault();
+            e.stopPropagation();
+            suppressClick = false;
+        };
+
         drawRowsRef.current = draw;
         compute();
         const stopActivity = observeAnimationActivity(rail, (active, reduce) => {
@@ -190,6 +239,11 @@ export default function Collaborations() {
         rail.addEventListener('mouseleave', onLeave);
         rail.addEventListener('focusin', onFocusIn);
         rail.addEventListener('focusout', onFocusOut);
+        rail.addEventListener('pointerdown', onPointerDown);
+        rail.addEventListener('pointermove', onPointerMove);
+        rail.addEventListener('pointerup', onPointerEnd);
+        rail.addEventListener('pointercancel', onPointerEnd);
+        rail.addEventListener('click', onClickCapture, true);
         window.addEventListener('resize', compute);
 
         return () => {
@@ -203,13 +257,18 @@ export default function Collaborations() {
             rail.removeEventListener('mouseleave', onLeave);
             rail.removeEventListener('focusin', onFocusIn);
             rail.removeEventListener('focusout', onFocusOut);
+            rail.removeEventListener('pointerdown', onPointerDown);
+            rail.removeEventListener('pointermove', onPointerMove);
+            rail.removeEventListener('pointerup', onPointerEnd);
+            rail.removeEventListener('pointercancel', onPointerEnd);
+            rail.removeEventListener('click', onClickCapture, true);
             window.removeEventListener('resize', compute);
         };
     }, []);
 
     return (
         <>
-            <section aria-label="Collaborations" className="collab-section">
+            <section ref={sectionRef} aria-label="Collaborations" className="collab-section">
                 {/* Top tape */}
                 <Tape label="COLLABORATIONS & COMPANY EXPERIENCE" reverse={false} />
 
@@ -389,7 +448,7 @@ export default function Collaborations() {
                     overflow: hidden;
                     width: 100%;
                     height: auto;
-                    touch-action: pan-x;
+                    touch-action: pan-y;
                 }
 
                 .brands-row {
@@ -446,7 +505,7 @@ export default function Collaborations() {
                 }
 
                 .brand-name {
-                    font-size: clamp(0.9rem, 1.6vw, 1.8rem);
+                    font-size: clamp(calc(0.9 * var(--legacy-rem)), 1.6vw, calc(1.8 * var(--legacy-rem)));
                     font-weight: 700;
                     text-transform: none;
                     color: #fff;
@@ -526,7 +585,7 @@ export default function Collaborations() {
                     bottom: clamp(6px, 1.5vw, 8px);
                     /* rem so it rides the fluid root (the raw-vw clamp pinned it at
                        14px across all desktop widths — oversized vs. the tile). */
-                    font-size: clamp(9px, 0.75rem, 14px);
+                    font-size: clamp(9px, calc(0.75 * var(--legacy-rem)), 14px);
                     font-family: 'Rajdhani', monospace;
                     font-weight: 500;
                     letter-spacing: 0.12em;
@@ -555,6 +614,19 @@ export default function Collaborations() {
                 @media (max-width: 640px) {
                     .brand {
                         width: clamp(90px, 30vw, 140px);
+                    }
+                }
+
+                @media (hover: none), (pointer: coarse) {
+                    .brands:hover .brand { opacity: 1; }
+                    .brand-link:not(.no-story) .brand-card {
+                        opacity: 1;
+                        background: none;
+                        border-color: transparent;
+                    }
+                    .brand-link:not(.no-story) .brand-corner {
+                        opacity: .85;
+                        transform: none;
                     }
                 }
 

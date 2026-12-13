@@ -119,23 +119,15 @@ export default function ContactFooter() {
         <footer
             ref={rootRef}
             className="contact-footer"
-            style={{
-                // Cage x-inset mirrors the spine's x exactly (100px @1440):
-                // 100 * min(innerWidth/1440, rootFont/16), clamped — the same CSS
-                // mirror the title sections use (--X-spine-x). INLINE so the cage
-                // and content paddings exist at first paint (the line anchors
-                // measure on mount). Replaces the old JS innerWidth/INSET math,
-                // which applied a frame late and drove a resize-state re-render.
-                ['--cf-x' as string]: 'clamp(18px, min(6.944vw, 6.25rem), 160px)',
-            } as React.CSSProperties}
+
         >
             {/* LINE ANCHORS - Top and Bottom */}
             <div className="anchors">
                 <div className="anchor-top">
-                    <LineAnchor id="footer-start-left" position="left" offsetX={100} />
+                    <LineAnchor id="footer-start-left" position="left" offsetX={100} rail="content" space="composition" />
                 </div>
                 <div className="anchor-bottom">
-                    <LineAnchor id="footer-end-left" position="left" offsetX={100} />
+                    <LineAnchor id="footer-end-left" position="left" offsetX={100} rail="content" space="composition" />
                 </div>
             </div>
 
@@ -146,92 +138,96 @@ export default function ContactFooter() {
                 <span className="cage-h" />
             </div>
 
-            {/* CONTENT */}
-            <div className="content">
-                {/* LEFT: Image Gallery */}
-                <div className="gallery">
-                    <div
-                        className="gallery-container"
-                        onMouseEnter={() => setGalleryHovered(true)}
-                        onMouseLeave={() => setGalleryHovered(false)}
-                    >
-                        {timelineImages.map((img, i) => (
-                            <div key={img.year} className={`slide ${i === currentIndex ? 'active' : ''}`}>
-                                <Image
-                                    src={img.src}
-                                    alt={`Robotics ${img.year}`}
-                                    fill
-                                    style={{ objectFit: 'cover' }}
-                                    priority={i === 0}
-                                />
-                            </div>
-                        ))}
+            <div className="footer-frame">
+                {/* CONTENT */}
+                <div className="content">
+                    {/* LEFT: Image Gallery */}
+                    <div className="gallery">
+                        <div
+                            className="gallery-container"
+                            onMouseEnter={() => setGalleryHovered(true)}
+                            onMouseLeave={() => setGalleryHovered(false)}
+                        >
+                            {timelineImages.map((img, i) => (
+                                <div key={img.year} className={`slide ${i === currentIndex ? 'active' : ''}`}>
+                                    <Image
+                                        src={img.src}
+                                        alt={`Robotics ${img.year}`}
+                                        fill
+                                        style={{ objectFit: 'cover' }}
+                                        priority={i === 0}
+                                    />
+                                </div>
+                            ))}
 
-                        {/* Info overlay - all on left */}
-                        <div className="info">
-                            <div className="age">{timelineImages[currentIndex].age}</div>
-                            <div className="year">{timelineImages[currentIndex].year}</div>
-                            <div className="caption">{timelineImages[currentIndex].caption}</div>
+                            {/* Info overlay - all on left */}
+                            <div className="info">
+                                <div className="age">{timelineImages[currentIndex].age}</div>
+                                <div className="year">{timelineImages[currentIndex].year}</div>
+                                <div className="caption">{timelineImages[currentIndex].caption}</div>
+                            </div>
+                        </div>
+
+                        {/* Timeline - outside image */}
+                        <div className="timeline">
+                            {timelineImages.map((img, i) => (
+                                <button
+                                    key={img.year}
+                                    className={`dot ${i === currentIndex ? 'active' : ''}`}
+                                    onClick={() => setCurrentIndex(i)}
+                                >
+                                    <span className="label">{img.year}</span>
+                                </button>
+                            ))}
                         </div>
                     </div>
 
-                    {/* Timeline - outside image */}
-                    <div className="timeline">
-                        {timelineImages.map((img, i) => (
-                            <button
-                                key={img.year}
-                                className={`dot ${i === currentIndex ? 'active' : ''}`}
-                                onClick={() => setCurrentIndex(i)}
+                    {/* RIGHT: Contact — the links divide the column's full height
+                        (which the gallery + year strip on the left determine). */}
+                    <div className="contact">
+                        {contactMethods.map((c) => (
+                            <a
+                                key={c.id}
+                                href={c.href}
+                                className={`link${c.accent ? ' link--accent' : ''}`}
+                                target={c.type === 'link' ? '_blank' : undefined}
+                                rel={c.type === 'link' ? 'noopener noreferrer' : undefined}
+                                download={c.type === 'download' ? true : undefined}
                             >
-                                <span className="label">{img.year}</span>
-                            </button>
+                                <span className="label">{c.label}</span>
+                                <span className="value">{c.value}</span>
+                                <div className="arrow">
+                                    {c.type === 'download' ? (
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                                            <path d="M12 4v12M6 12l6 6 6-6M5 21h14"/>
+                                        </svg>
+                                    ) : (
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                                            <path d="M7 17L17 7M17 7H7M17 7V17"/>
+                                        </svg>
+                                    )}
+                                </div>
+                            </a>
                         ))}
                     </div>
                 </div>
 
-                {/* RIGHT: Contact — the links divide the column's full height
-                    (which the gallery + year strip on the left determine). */}
-                <div className="contact">
-                    {contactMethods.map((c) => (
-                        <a
-                            key={c.id}
-                            href={c.href}
-                            className={`link${c.accent ? ' link--accent' : ''}`}
-                            target={c.type === 'link' ? '_blank' : undefined}
-                            rel={c.type === 'link' ? 'noopener noreferrer' : undefined}
-                            download={c.type === 'download' ? true : undefined}
-                        >
-                            <span className="label">{c.label}</span>
-                            <span className="value">{c.value}</span>
-                            <div className="arrow">
-                                {c.type === 'download' ? (
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <path d="M12 4v12M6 12l6 6 6-6M5 21h14"/>
-                                    </svg>
-                                ) : (
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <path d="M7 17L17 7M17 7H7M17 7V17"/>
-                                    </svg>
-                                )}
-                            </div>
-                        </a>
-                    ))}
+                {/* FOOTER BAR */}
+                <div className="bar">
+                    <div className="bar-inner">
+                        <span>© 2026 FILIP ONDREJ</span>
+                        <span className="divider">/</span>
+                        <span>10 YEARS OF ROBOTICS</span>
+                        <span className="spacer" />
+                        <span className="precision">DESIGNED & ENGINEERED WITH PRECISION</span>
+                    </div>
                 </div>
-            </div>
 
-            {/* FOOTER BAR */}
-            <div className="bar">
-                <div className="bar-inner">
-                    <span>© 2026 FILIP ONDREJ</span>
-                    <span className="divider">/</span>
-                    <span>10 YEARS OF ROBOTICS</span>
-                    <span className="spacer" />
-                    <span>DESIGNED & ENGINEERED WITH PRECISION</span>
-                </div>
             </div>
 
             <style jsx>{`
                 .contact-footer {
+                    --cf-x: var(--r-spine-content-inset);
                     position: relative;
                     width: 100%;
                     background: transparent;
@@ -288,25 +284,21 @@ export default function ContactFooter() {
                     background: rgba(255, 255, 255, 0.08);
                 }
 
+                /* One bounded composition owns the reflow; each panel supplies
+                   its own type/spacing scale through container units. */
+                .footer-frame {
+                    margin-inline: var(--cf-x);
+                    container: footer-composition / inline-size;
+                }
+
                 /* CONTENT */
                 .content {
                     position: relative;
                     z-index: 1;
                     display: grid;
-                    /* minmax(0, …) so both columns can shrink below their content's
-                       intrinsic width — without it the socials column refused to
-                       compress (min-width:auto) and overflowed the viewport while
-                       the picture stopped scaling. */
                     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-                    /* rem + --cf-x so the whole footer rides the fluid engine
-                       (all magnitudes below are the 1440 values — no-op there).
-                       gap 0: the contact column starts AT the gallery's right
-                       border — the two halves share one middle line; the links'
-                       own padding provides the breathing room. */
-                    padding: 0 var(--cf-x);
                     gap: 0;
                     align-items: stretch;
-                    margin-top: 0;
                 }
 
                 /* LEFT: Gallery */
@@ -315,12 +307,14 @@ export default function ContactFooter() {
                     flex-direction: column;
                     gap: 0;
                     min-width: 0;
+                    container-type: inline-size;
                 }
 
                 .gallery-container {
                     position: relative;
                     width: 100%;
                     aspect-ratio: 16 / 9;
+                    flex: 0 0 auto;
                     overflow: hidden;
                     border-left: 1px solid rgba(255, 255, 255, 0.1);
                     border-right: 1px solid rgba(255, 255, 255, 0.1);
@@ -341,59 +335,60 @@ export default function ContactFooter() {
 
                 .info {
                     position: absolute;
-                    bottom: clamp(20px, 4vh, 30px);
-                    left: 1.875rem;
+                    bottom: clamp(18px, 3.5cqi, 40px);
+                    left: clamp(18px, 4.2cqi, 48px);
                     z-index: 2;
                     display: flex;
                     flex-direction: column;
-                    gap: clamp(4px, 1vh, 6px);
-                    max-width: min(18.75rem, 80%);
+                    gap: clamp(4px, .65cqi, 8px);
+                    max-width: 85%;
                 }
 
                 .age {
-                    font-size: 0.6875rem;
+                    font-size: clamp(10px, 1.4cqi, 16px);
                     font-weight: 600;
-                    letter-spacing: 0.2em;
+                    letter-spacing: .2em;
                     text-transform: uppercase;
-                    color: rgba(255, 255, 255, 0.5);
+                    color: rgba(255, 255, 255, .5);
                 }
 
                 .year {
-                    font-size: 4rem;
+                    font-size: clamp(40px, 8.5cqi, 104px);
                     font-weight: 900;
-                    line-height: 0.9;
-                    letter-spacing: -0.02em;
-                    color: rgba(255, 255, 255, 0.95);
+                    line-height: .9;
+                    letter-spacing: -.02em;
+                    color: rgba(255, 255, 255, .95);
                 }
 
                 .caption {
-                    font-size: 0.9375rem;
+                    font-size: clamp(11px, 2cqi, 22px);
                     font-weight: 600;
-                    letter-spacing: 0.15em;
+                    letter-spacing: .15em;
                     text-transform: uppercase;
-                    color: rgba(255, 255, 255, 0.7);
+                    color: rgba(255, 255, 255, .7);
                 }
 
                 /* Timeline */
                 .timeline {
-                    display: flex;
+                    display: grid;
+                    grid-template-columns: repeat(10, minmax(0, 1fr));
                     gap: 0;
-                    border-left: 1px solid rgba(255, 255, 255, 0.1);
-                    border-right: 1px solid rgba(255, 255, 255, 0.1);
+                    border-inline: 1px solid rgba(255, 255, 255, .1);
+                    --cf-year-size: clamp(10.5px, 1.55cqi, 18px);
                 }
 
                 .dot {
-                    flex: 1;
+                    min-width: 0;
+                    height: clamp(40px, 6cqi, 64px);
                     background: transparent;
                     border: none;
                     cursor: pointer;
-                    padding: clamp(12px, 2vh, 16px) 0;
+                    padding: 0;
                     display: flex;
-                    flex-direction: column;
                     align-items: center;
-                    gap: 0;
-                    border-top: 2px solid rgba(255, 255, 255, 0.1);
-                    transition: border-color 0.3s ease;
+                    justify-content: center;
+                    border-top: 2px solid rgba(255, 255, 255, .1);
+                    transition: border-color .3s ease;
                 }
 
                 .dot.active {
@@ -405,23 +400,20 @@ export default function ContactFooter() {
                 }
 
                 .dot .label {
-                    font-size: 0.625rem;
+                    font-size: var(--cf-year-size);
                     font-weight: 600;
-                    letter-spacing: 0.1em;
-                    color: rgba(255, 255, 255, 0.4);
-                    transition: color 0.3s ease, font-size 0.3s ease;
-                    /* Reserve the ACTIVE size's height so the row never grows when
-                       a year swells — a 1px document-height change every 4s would
-                       otherwise trip the spine's settle observer into a rebuild
-                       on every slide tick. */
-                    line-height: calc(0.625rem * 16 / 14);
+                    letter-spacing: .1em;
+                    padding-left: .1em;
+                    transform: translateY(-1px);
+                    color: rgba(255, 255, 255, .4);
+                    transition: color .3s ease, font-size .3s ease;
+                    /* Fixed active-size line box keeps selection from moving the cage. */
+                    line-height: calc(var(--cf-year-size) * 16 / 14);
                 }
 
                 .dot.active .label {
-                    color: rgba(255, 255, 255, 0.9);
-                    /* Projected year grows by the SAME ratio as the graph's
-                       focused year label (16px over its 14px base). */
-                    font-size: calc(0.625rem * 16 / 14);
+                    color: rgba(255, 255, 255, .9);
+                    font-size: calc(var(--cf-year-size) * 16 / 14);
                 }
 
                 .dot:hover .label {
@@ -433,26 +425,26 @@ export default function ContactFooter() {
                     display: flex;
                     flex-direction: column;
                     gap: 0;
-                    justify-content: flex-start;
                     min-width: 0;
+                    container-type: inline-size;
                 }
 
                 .link {
+                    --cf-pad: clamp(12px, 4.3cqi, 44px);
+                    --cf-hover: clamp(4px, 1cqi, 10px);
+                    --cf-value-size: clamp(15px, 3.8cqi, 38px);
                     position: relative;
                     display: grid;
-                    grid-template-columns: 6.25rem minmax(0, 1fr) auto;
+                    grid-template-columns: clamp(78px, 18cqi, 180px) minmax(0, 1fr) clamp(14px, 2.7cqi, 28px);
                     align-items: center;
-                    gap: 1.5rem;
-                    /* flex: 1 — the links share the column height EQUALLY, so the
-                       stack's bottom lands exactly on the gallery + year strip's
-                       bottom (grid align-items: stretch equalizes the columns).
-                       The padding is now a minimum, not the height driver. */
+                    gap: clamp(6px, 3cqi, 30px);
                     flex: 1 1 0;
-                    padding: clamp(14px, 2vh, 20px) 2rem;
+                    min-height: 44px;
+                    padding: clamp(10px, 1.8cqi, 22px) var(--cf-pad);
                     text-decoration: none;
-                    border-top: 1px solid rgba(255, 255, 255, 0.08);
+                    border-top: 1px solid rgba(255, 255, 255, .08);
                     background: transparent;
-                    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+                    transition: all .3s cubic-bezier(.16, 1, .3, 1);
                 }
 
                 .link:first-child {
@@ -473,8 +465,9 @@ export default function ContactFooter() {
                 }
 
                 .link:hover {
-                    background: rgba(255, 255, 255, 0.03);
-                    padding-left: 2.5rem;
+                    background: rgba(255, 255, 255, .03);
+                    padding-left: calc(var(--cf-pad) + var(--cf-hover));
+                    padding-right: calc(var(--cf-pad) - var(--cf-hover));
                 }
 
                 .link:hover::before {
@@ -482,12 +475,14 @@ export default function ContactFooter() {
                 }
 
                 .link .label {
-                    font-size: 0.625rem;
+                    font-size: calc(var(--cf-value-size) * .68);
                     font-weight: 600;
-                    letter-spacing: 0.2em;
+                    line-height: 1.2;
+                    letter-spacing: .15em;
                     text-transform: uppercase;
-                    color: rgba(255, 255, 255, 0.4);
-                    transition: color 0.3s ease;
+                    white-space: nowrap;
+                    color: rgba(255, 255, 255, .4);
+                    transition: color .3s ease;
                     grid-column: 1;
                 }
 
@@ -496,15 +491,16 @@ export default function ContactFooter() {
                 }
 
                 .link .value {
-                    font-size: 1.375rem;
+                    font-size: var(--cf-value-size);
                     font-weight: 600;
-                    letter-spacing: -0.01em;
-                    color: rgba(255, 255, 255, 0.85);
-                    transition: all 0.3s ease;
+                    margin-left: clamp(7.2px, 3.6cqi, 36px);
+                    /* Retain the existing row geometry when compact type is capped. */
+                    line-height: calc(clamp(15px, 3.8cqi, 38px) * 1.2);
+                    letter-spacing: -.01em;
+                    color: rgba(255, 255, 255, .85);
+                    transition: all .3s ease;
                     grid-column: 2;
                     min-width: 0;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
                     white-space: nowrap;
                 }
 
@@ -514,12 +510,12 @@ export default function ContactFooter() {
                 }
 
                 .link .arrow {
-                    width: 1.25rem;
-                    height: 1.25rem;
-                    color: rgba(255, 255, 255, 0.3);
+                    width: 100%;
+                    aspect-ratio: 1;
+                    color: rgba(255, 255, 255, .3);
                     opacity: 0;
-                    transform: translate(-8px, 0) scale(0.8);
-                    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+                    transform: translate(-8px, 0) scale(.8);
+                    transition: all .3s cubic-bezier(.16, 1, .3, 1);
                     grid-column: 3;
                 }
 
@@ -557,27 +553,39 @@ export default function ContactFooter() {
                     color: rgba(255, 214, 10, 0.85);
                 }
 
+                .arrow :global(svg) { display: block; width: 100%; height: 100%; transform: scale(1.5); }
+                .link:focus-visible, .dot:focus-visible { outline: 2px solid #FFD60A; outline-offset: -3px; }
+                .link:focus-visible .arrow { opacity: 1; transform: none; }
+
                 /* FOOTER BAR */
                 .bar {
                     position: relative;
                     z-index: 1;
-                    border-top: 1px solid rgba(255, 255, 255, 0.08);
-                    /* Horizontal inset = spine x + 3.125rem (100px + 50px = 150px
-                       at 1440, both terms fluid) so the copyright / precision
-                       captions breathe instead of starting exactly at the line. */
-                    padding: clamp(32px, 4vh, 40px) calc(var(--cf-x) + 3.125rem);
+                    padding: clamp(14px, 2cqi, 32px) clamp(18px, 3.2cqi, 50px);
                     background: transparent;
+                }
+
+                .bar::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: calc(-1 * var(--cf-x));
+                    right: calc(-1 * var(--cf-x));
+                    height: 1px;
+                    background: rgba(255, 255, 255, .08);
                 }
 
                 .bar-inner {
                     display: flex;
                     align-items: center;
-                    gap: 1rem;
-                    font-size: 0.625rem;
+                    gap: clamp(8px, 1cqi, 20px);
+                    font-size: clamp(10px, .8cqi, 14px);
                     font-weight: 500;
-                    letter-spacing: 0.15em;
+                    line-height: 1.3;
+                    letter-spacing: .15em;
                     text-transform: uppercase;
-                    color: rgba(255, 255, 255, 0.35);
+                    white-space: nowrap;
+                    color: rgba(255, 255, 255, .35);
                 }
 
                 .divider {
@@ -588,57 +596,19 @@ export default function ContactFooter() {
                     flex: 1;
                 }
 
-                /* RESPONSIVE */
-                /* Keep image + socials side-by-side as long as possible (was 1024px —
-                   the picture doesn't need to stay big, so collapse only when the
-                   columns genuinely can't share the row anymore). */
-                @media (max-width: 640px) {
-                    .content {
-                        grid-template-columns: 1fr;
-                        gap: clamp(50px, 8vh, 70px);
-                    }
+                /* At 680px of usable width, both panels still fit complete
+                   destinations, labels and icons. Below that, rows stay horizontal. */
+                @container footer-composition (width < 680px) {
+                    .content { grid-template-columns: minmax(0, 1fr); }
+                    .link { flex: 0 0 auto; --cf-value-size: clamp(15px, 2.7cqi, 18px); }
+                    .link:first-child { border-top: 1px solid rgba(255, 255, 255, .08); }
+                    .link .arrow { opacity: 1; transform: none; }
+                    .arrow :global(svg) { transform: scale(1.15); }
                 }
 
-                @media (max-width: 768px) {
-                    .timeline {
-                        overflow-x: auto;
-                        scrollbar-width: none;
-                    }
-
-                    .timeline::-webkit-scrollbar {
-                        display: none;
-                    }
-
-                    .dot {
-                        min-width: 50px;
-                    }
-
-                    .link {
-                        grid-template-columns: 1fr;
-                        gap: clamp(8px, 2vh, 10px);
-                    }
-
-                    .link .label {
-                        grid-column: 1;
-                    }
-
-                    .link .value {
-                        grid-column: 1;
-                    }
-
-                    .link .arrow {
-                        display: none;
-                    }
-                }
-
-                @media (max-width: 640px) {
-                    .bar-inner {
-                        flex-wrap: wrap;
-                    }
-
-                    .spacer {
-                        display: none;
-                    }
+                @container footer-composition (width < 800px) {
+                    .precision, .spacer { display: none; }
+                    .bar-inner { letter-spacing: .1em; }
                 }
 
                 @media (prefers-reduced-motion: reduce) {

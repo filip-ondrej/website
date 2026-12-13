@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "serve out",
-    "img": "node scripts/optimize-images.mjs"
+    "img": "node scripts/optimize-images.mjs",
+    "review:export": "node scripts/export-review.mjs",
+    "review:verify": "node scripts/export-review.mjs --verify"
   },
   "dependencies": {
     "clsx": "^2.1.1",

@@ -69,16 +69,23 @@ export default function ScrollVideo({
         let reduced = false;
         let geometryDirty = true;
         let sectionTop = 0;
+        let progressLead = 0;
+        let progressTravel = 1;
         let lastProgress = -1;
 
         const draw = () => {
             if (geometryDirty) {
                 sectionTop = section.getBoundingClientRect().top + window.scrollY;
+                // Registered CSS lengths resolve the same layout-owned budgets
+                // used by the sticky stage. Read only on geometry invalidation.
+                const layout = video.closest('.promo-layout') as HTMLElement;
+                const timing = getComputedStyle(layout);
+                progressLead = parseFloat(timing.getPropertyValue('--r-promo-lead'));
+                progressTravel = Math.max(1, parseFloat(timing.getPropertyValue('--r-promo-travel')));
                 geometryDirty = false;
             }
             const progress = reduced ? 1 : Math.max(0, Math.min(1,
-                (window.scrollY + window.innerHeight * 0.5 - sectionTop) /
-                (window.innerHeight * 1.1),
+                (window.scrollY + progressLead - sectionTop) / progressTravel,
             ));
             if (progress === lastProgress) return;
             lastProgress = progress;
@@ -224,27 +231,29 @@ export default function ScrollVideo({
         <>
             <section
                 ref={sectionRef}
-                className={className}
+                className={['promo-section', className].filter(Boolean).join(' ')}
                 style={{
                     position: 'relative',
                     width: '100%',
-                    minHeight: '180vh',
                     background: 'var(--color-bg, #0b0b0d)',
                 }}
             >
-                <div className="absolute top-20">
-                    <LineAnchor id="promovideo-top" position="right" offsetX={100} />
+                <div className="r-frame"><div className="promo-layout opening-layout r-layout">
+                <div className="opening-anchor-top absolute inset-x-0">
+                    <LineAnchor id="promovideo-top" position="right" space="composition" />
                 </div>
                 <div
+                    className="promo-stage"
                     style={{
                         position: 'sticky',
-                        top: 0,
+                        top: 'var(--r-promo-stage-top)',
                         left: 0,
                         width: '100%',
-                        height: '100vh',
+                        height: 'var(--r-promo-stage-height)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
+                        paddingInline: 'var(--r-promo-inset-start) var(--r-promo-inset-end)',
                         pointerEvents: 'none',
                     }}
                 >
@@ -266,10 +275,7 @@ export default function ScrollVideo({
                             }
                         }}
                         style={{
-                            // Fluid side inset: was fixed 300px total (150px/side) at 1440.
-                            // 150px → clamp(gutter, 10.42vw, 9.375rem). Never crosses inside the gutter.
-                            // At 1440: 10.42vw=150px → 100vw-2*150px = calc(100vw-300px) (no-op).
-                            width: 'calc(100vw - 2 * clamp(var(--gutter), 10.42vw, 9.375rem))',
+                            width: 'min(100%, var(--r-media-max), calc(82svh * 16 / 9))',
                             aspectRatio: '16 / 9',
                             transform: 'translateY(12vh) scale(0.5)',
                             transformOrigin: 'center center',
@@ -322,8 +328,9 @@ export default function ScrollVideo({
                                 viewBox="0 0 100 100"
                                 xmlns="http://www.w3.org/2000/svg"
                                 style={{
-                                    width: '200px',
-                                    height: '200px',
+                                    width: 'min(20%, calc(200 * var(--r-unit)))',
+                                    height: 'auto',
+                                    aspectRatio: '1',
                                     filter: 'drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3))',
                                     transform: isHovering ? 'scale(1)' : 'scale(0.65)',
                                     opacity: isHovering ? 1 : 0.45,
@@ -351,9 +358,10 @@ export default function ScrollVideo({
                     </div>
                 </div>
                 {/* bottom anchor */}
-                <div className="absolute bottom-20">
-                    <LineAnchor id="promovideo-bottom" position="right" offsetX={100} />
+                <div className="opening-anchor-bottom absolute inset-x-0">
+                    <LineAnchor id="promovideo-bottom" position="right" space="composition" />
                 </div>
+                </div></div>
             </section>
 
             {/* Fullscreen video modal */}
@@ -455,8 +463,8 @@ export default function ScrollVideo({
                     top: clamp(12px, 2.2vmin, 20px);
                     right: clamp(12px, 2.2vmin, 20px);
                     z-index: 1;
-                    width: clamp(32px, 4.9vmin, 44px);
-                    height: clamp(32px, 4.9vmin, 44px);
+                    width: var(--r-control-min);
+                    height: var(--r-control-min);
                     background: rgba(0, 0, 0, 0.7);
                     border: 1px solid rgba(255, 255, 255, 0.2);
                     cursor: pointer;
@@ -518,8 +526,8 @@ export default function ScrollVideo({
                     .close-btn {
                         top: 12px;
                         right: 12px;
-                        width: 40px;
-                        height: 40px;
+                        width: var(--r-control-min);
+                        height: var(--r-control-min);
                     }
                 }
 

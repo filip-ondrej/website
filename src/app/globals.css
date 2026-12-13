@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./responsive.css";
 
 @theme inline {
     --color-bg: #0b0b0d;
@@ -7,24 +8,6 @@
 
     /* Fonts */
     --font-sans: 'Rajdhani', 'Rajdhani Fallback';
-}
-
-/*
- * ───────────────────────── FLUID SCALE ENGINE ─────────────────────────
- * The whole UI was composed on a 1440px-wide logical canvas (a 2880px
- * Retina display @2x). To make that composition scale as ONE unit across
- * every screen, the root font-size is fluid: 16px at the 1440px reference,
- * growing/shrinking with the viewport but clamped so it never gets absurd.
- *
- * The `rem` term keeps browser zoom and user font-size preferences working
- * (a pure-vw root would break accessibility). Everything sized in `rem`
- * — including Tailwind's spacing/type utilities — now scales together.
- *
- * At 1440px → 16px (1.0×) · 1920px → ~20px (1.25×) · 1024px → ~12.5px
- * Clamped to [11px, 22px] so phones stay readable and 4K stays sane.
- */
-html {
-    font-size: clamp(0.6875rem, 0.25rem + 0.833vw, 1.375rem);
 }
 
 :root {
@@ -43,36 +26,38 @@ html {
      * and floored at 2rem so XXS phones keep usable content width. Align all
      * section content to this token so every section's edges scale consistently.
      */
-    --gutter: clamp(2rem, 8.5vw, 6.25rem);
+    --gutter: clamp(calc(2 * var(--legacy-rem)), 8.5vw, calc(6.25 * var(--legacy-rem)));
 
     /*
-     * Spacing + type tokens are now pure rem so they ride the fluid root
-     * instead of compounding with their own vw term. Magnitudes match the
-     * previous values at the 1440px reference, but now scale uniformly.
+     * Compatibility aliases for unmigrated consumers. The document root is
+     * stable; migrated surfaces use only the --r-* roles in responsive.css.
      */
 
     /* Responsive spacing system */
-    --space-xs: 0.75rem;
-    --space-sm: 1rem;
-    --space-md: 1.5rem;
-    --space-lg: 2.5rem;
-    --space-xl: 4rem;
-    --space-2xl: 6rem;
+    --space-xs: calc(.75 * var(--legacy-rem));
+    --space-sm: var(--legacy-rem);
+    --space-md: calc(1.5 * var(--legacy-rem));
+    --space-lg: calc(2.5 * var(--legacy-rem));
+    --space-xl: calc(4 * var(--legacy-rem));
+    --space-2xl: calc(6 * var(--legacy-rem));
 
     /* Responsive font sizes */
-    --font-xs: 0.875rem;
-    --font-sm: 1rem;
-    --font-base: 1.125rem;
-    --font-lg: 1.5rem;
-    --font-xl: 2rem;
-    --font-2xl: 3rem;
-    --font-3xl: 4rem;
+    --font-xs: calc(.875 * var(--legacy-rem));
+    --font-sm: var(--legacy-rem);
+    --font-base: calc(1.125 * var(--legacy-rem));
+    --font-lg: calc(1.5 * var(--legacy-rem));
+    --font-xl: calc(2 * var(--legacy-rem));
+    --font-2xl: calc(3 * var(--legacy-rem));
+    --font-3xl: calc(4 * var(--legacy-rem));
+    /* Existing Tailwind spacing consumers remain on the compatibility scale. */
+    --spacing: calc(.25 * var(--legacy-rem));
 }
 
 body {
     background: var(--color-bg);
     color: var(--color-fg);
     font-family: var(--font-sans), monospace;
+    font-size: var(--legacy-rem);
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -91,7 +76,7 @@ body {
     width: 100%;
     max-width: 1120px;
     margin-inline: auto;
-    padding-inline: clamp(1rem, 4vw, 2rem); /* Fluid padding */
+    padding-inline: clamp(var(--legacy-rem), 4vw, calc(2 * var(--legacy-rem)));
 }
 
 /* Responsive grid utilities - use these for cards, projects, etc */

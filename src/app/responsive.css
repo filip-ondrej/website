@@ -1,0 +1,537 @@
+/* Approved 2560 composition. Consumers: opening sequence, project title/cards and spine.
+   Unmigrated surfaces explicitly retain --legacy-rem; never use it here. */
+@property --legacy-rem { syntax: '<length>'; inherits: true; initial-value: 16px; }
+html { font-size: 100%; }
+:root {
+    --legacy-rem: clamp(.6875rem, calc(.25rem + .833vw), 1.375rem);
+    --r-composition-max: 160rem;
+    --r-media-max: 140rem;
+    --r-reading-max: 62ch;
+    --r-control-min: 2.75rem;
+    --r-control-face: clamp(1.5rem, calc(24 * var(--r-unit)), 2rem);
+    --r-control-icon: clamp(1rem, calc(16 * var(--r-unit)), 1.375rem);
+    --r-wide-d: max(0px, calc(100vw - 120rem));
+    --r-wide-t: calc(var(--r-wide-d) / (var(--r-wide-d) + 90rem));
+    --r-fluid-unit: calc(min(100vw, 120rem) / 1440 + .32px * var(--r-wide-t));
+    --r-unit: clamp(.875px, var(--r-fluid-unit), 1.653333333px);
+    --r-detail-growth: max(1, calc(var(--r-unit) / 1.333333333px));
+    --r-space-2: calc(8 * var(--r-unit));
+    --r-space-3: calc(12 * var(--r-unit));
+    --r-space-4: calc(16 * var(--r-unit));
+    --r-space-6: calc(24 * var(--r-unit));
+    --r-space-8: calc(32 * var(--r-unit));
+    --r-space-12: calc(48 * var(--r-unit));
+    --r-space-16: calc(64 * var(--r-unit));
+    --r-space-24: calc(96 * var(--r-unit));
+    --r-type-section: clamp(3rem, calc(95.04 * var(--r-fluid-unit)), 9.821rem);
+    --r-type-hero: clamp(3rem, calc(89.6 * var(--r-unit)), 9.26rem);
+    --r-type-statement-side: clamp(2.5rem, calc(79.5 * var(--r-unit)), 8.215rem);
+    --r-type-statement-main: clamp(4rem, calc(159 * var(--r-unit)), 16.43rem);
+    --r-type-intro: clamp(1.125rem, calc(22 * var(--r-unit)), 2.274rem);
+    --r-type-control: clamp(1rem, calc(16 * var(--r-unit)), 1.654rem);
+    --r-type-card: clamp(1.375rem, calc(24 * var(--r-unit)), 2.481rem);
+    --r-type-body: clamp(1rem, calc(18 * var(--r-unit)), 1.861rem);
+    --r-type-label: clamp(.75rem, calc(12 * var(--r-unit)), 1.241rem);
+    --r-line-active: clamp(3px, calc(4 * var(--r-unit)), 6.614px);
+    --r-line-static: calc(var(--r-line-active) / 2);
+    --r-line-glow: calc(var(--r-line-active) * 1.5);
+    --r-line-glow-alpha: 0;
+    --r-portal-fade: 14px;
+}
+/* Modal composition: one shell envelope and one header layout owner.
+   Full desktop retains its original dimensions and visual role values. */
+:root {
+    --r-modal-width: min(56.25rem, calc(810 * var(--r-unit)));
+    --r-modal-unit: min(1vw, 1dvh);
+    --r-modal-height-max: 90dvh;
+    --r-modal-height-fit: var(--r-modal-height-max);
+    --r-modal-aspect: 1;
+    --r-modal-margin: var(--r-space-3);
+    --r-modal-invitation-gap: clamp(.75rem, var(--r-space-3), 1rem);
+    --r-modal-copy-offset: 1.5rem;
+    --r-modal-adaptive: clamp(0, calc((1440px - 100vw) / 160px), 1);
+}
+.r-modal-backdrop.r-modal-backdrop.r-modal-backdrop {
+    box-sizing: border-box;
+    height: 100dvh;
+    padding: max(var(--r-modal-margin), env(safe-area-inset-top))
+             max(var(--r-modal-margin), env(safe-area-inset-right))
+             max(var(--r-modal-margin), env(safe-area-inset-bottom))
+             max(var(--r-modal-margin), env(safe-area-inset-left));
+}
+.r-modal-shell {
+    width: min(100%, var(--r-modal-width), calc(var(--r-modal-height-fit) * var(--r-modal-aspect)));
+    height: auto;
+    aspect-ratio: var(--r-modal-aspect);
+    container-type: inline-size;
+    min-width: 0;
+    min-height: 0;
+    max-height: 100%;
+    overscroll-behavior: contain;
+}
+/* Width and height share one envelope. Landscape/square windows retain the
+   square; compact portrait windows unfold without a width-only height clamp. */
+@media (max-width: 1439.98px) {
+    :root { --r-modal-margin: var(--r-space-2); }
+    .r-modal-shell {
+        --r-modal-width: 50.625rem;
+    }
+    .r-modal-shell > * { --r-modal-unit: calc((100cqw + 2px) / 90); }
+}
+@media (width < 1000px) {
+    .r-modal-shell {
+        --r-modal-aspect: clamp(.4, max(calc(100vw / 1000px), calc(100vw / 100dvh)), 1);
+        --r-modal-height-fit: min(calc(100dvh - 2 * var(--r-modal-margin)), calc(var(--r-modal-height-max) + max(0px, 100dvh - 100vw) * .4));
+    }
+}
+.r-modal-shell .progress-system {
+    --mh-height: clamp(50px, calc(7 * var(--r-modal-unit)), 60px);
+    --mh-inline: clamp(12px, calc(2 * var(--r-modal-unit)), 20px);
+    --mh-gap: clamp(16px, calc(3 * var(--r-modal-unit)), 32px);
+    --mh-pad: clamp(6px, calc(1 * var(--r-modal-unit)), 8px);
+    --mh-dot: clamp(8px, calc(1.2 * var(--r-modal-unit)), 10px);
+    --mh-label: clamp(8px, calc(1.2 * var(--r-modal-unit)), 10px);
+    --mh-context: clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px);
+    --mh-close: clamp(28px, calc(4 * var(--r-modal-unit)), 32px);
+    --mh-icon: clamp(12px, calc(1.8 * var(--r-modal-unit)), 14px);
+    --mh-tracking: .12em;
+    --mh-nav-shift: 2px;
+    --mh-context-inset: 0px;
+    --mh-close-inset: 0px;
+    display: grid;
+    grid-template-columns: minmax(var(--r-control-min), 1fr) minmax(0, auto) minmax(var(--r-control-min), 1fr);
+    grid-template-rows: 1fr;
+    align-items: center;
+    padding: 0 var(--mh-inline);
+    height: var(--mh-height);
+    overflow: visible;
+}
+.project-modal-container .progress-system { --mh-gap: clamp(16px, calc(3 * var(--r-modal-unit)), 28px); }
+.r-modal-shell .panel-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    min-width: 0;
+    height: 100%;
+    padding-inline-start: var(--mh-context-inset);
+}
+.r-modal-shell :is(.impact-scale, .type-chip) { min-width: 0; max-width: 100%; }
+.r-modal-shell :is(.impact-dot, .type-dot) { flex-shrink: 0; }
+.r-modal-shell :is(.impact-label, .type-label, .modal-context-label) {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.r-modal-shell .modal-context-label {
+    display: none;
+    font: 600 var(--mh-context)/1 'Rajdhani', monospace;
+    letter-spacing: var(--mh-tracking);
+    color: rgba(255,255,255,.8);
+}
+@media (max-width: 1439.98px) { .r-modal-shell .modal-context-label { display: block; } }
+.r-modal-shell .section-dots {
+    display: flex;
+    align-items: center;
+    justify-content: safe center;
+    gap: var(--mh-gap);
+    min-width: 0;
+    max-width: calc(100cqw - 2 * var(--mh-inline) - 2 * var(--r-control-min));
+    overflow: visible;
+    transform: translateY(var(--mh-nav-shift));
+}
+.r-modal-shell .section-dot { justify-content: center; min-width: var(--r-control-min); min-height: var(--r-control-min); flex-shrink: 0; }
+.r-modal-shell .close-btn-panel { margin-inline-end: var(--mh-close-inset); }
+.r-modal-shell .close-btn-panel::after {
+    content: '';
+    position: absolute;
+    inset: calc((100% - var(--r-control-min)) / 2);
+}
+/* Density follows actual modal width. There is no separate 800px header mode. */
+@container (max-width: 807.98px) {
+    .r-modal-shell .section-dots:has(.section-dot:nth-child(5)) { overflow-x: auto; scrollbar-width: thin; }
+    .r-modal-shell .progress-system {
+        --mh-fit: clamp(0, calc((100cqw - 304px) / 504px), 1);
+        --mh-height: calc(53px + 7px * var(--mh-fit));
+        --mh-inline: calc(18px * var(--mh-fit));
+        --mh-gap: calc(5px + 22px * var(--mh-fit));
+        --mh-pad: calc(4px + 4px * var(--mh-fit));
+        --mh-dot: calc(8px + 2px * var(--mh-fit));
+        --mh-label: 10px;
+        --mh-context: calc(9px + 2px * var(--mh-fit));
+        --mh-close: calc(28px + 4px * var(--mh-fit));
+        --mh-icon: calc(12px + 2px * var(--mh-fit));
+        --mh-tracking: calc(.08em + .04em * var(--mh-fit));
+        --mh-nav-shift: calc(2px * var(--mh-fit));
+        --mh-context-inset: calc(6px * (1 - var(--mh-fit)));
+        --mh-close-inset: calc(8px * (1 - var(--mh-fit)));
+    }
+}
+.r-modal-shell .modal-hero {
+    --r-modal-copy-pad-top: clamp(30px, calc(5 * var(--r-modal-unit)), 60px);
+    --r-modal-copy-pad-bottom: calc(6px + 2px * var(--r-modal-adaptive));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    height: auto;
+    min-height: 75cqw;
+    align-items: end;
+}
+/* Move the complete copy group without changing the photo or chapter flow.
+   The following section's existing top padding accommodates its invitation. */
+.r-modal-backdrop .r-modal-shell:not([data-hero-reading]) .modal-hero { overflow: visible; }
+.r-modal-shell .hero-content { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; top: var(--r-modal-copy-offset); }
+/* Continue the fade beneath unusually long copy without reserving another row. */
+.r-modal-shell .modal-hero::after {
+    content: '';
+    position: absolute;
+    inset: 75cqw 0 0;
+    background: #000;
+    pointer-events: none;
+}
+/* Media owns its 4:3 frame independently of text height and absolute-grid
+   containing-block behavior. Only long copy can grow the hero below it. */
+.r-modal-shell .modal-hero > :is(.hero-media, .gallery, .hero-image, .hero-overlay) {
+    grid-area: auto;
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+}
+.r-modal-shell .modal-hero > .gallery-arrow {
+    grid-area: auto;
+    bottom: auto;
+    height: 75cqw;
+}
+.r-modal-shell .modal-hero > .hero-logo-wrapper {
+    grid-area: auto;
+    top: 37.5cqw;
+}
+.r-modal-shell .scroll-indicator {
+    align-self: center;
+    flex-shrink: 0;
+    min-height: var(--r-control-min);
+    justify-content: center;
+    pointer-events: auto;
+}
+.r-frame { width: min(100%, var(--r-composition-max)); margin-inline: auto; container-type: inline-size; }
+.r-layout {
+    --r-rail: min(calc(100cqw / 14.4), calc(100 * var(--r-unit)));
+    --r-content-inset: max(calc(var(--r-rail) + 100 * var(--r-unit)), calc((100cqw - var(--r-media-max)) / 2));
+    --r-content-end: var(--r-content-inset);
+    --r-title-gap: calc(var(--r-content-inset) - var(--r-rail));
+    --r-cross-lead: calc(144 * var(--r-unit));
+    --r-title-trail: var(--r-space-12);
+    --r-grid-gap: var(--r-space-12);
+    font-size: var(--r-type-body);
+}
+.r-content { margin-inline: var(--r-content-inset) var(--r-content-end); }
+.r-anchor-entry { top: calc(var(--r-cross-lead) / 2); }
+.r-anchor-cross { top: var(--r-cross-lead); }
+.r-anchor-under { top: calc(var(--r-cross-lead) + var(--r-title-gap)); }
+.r-anchor-title-bottom { bottom: 12px; }
+.r-anchor-projects-top { top: 0; }
+.r-anchor-projects-bottom { bottom: var(--r-space-24); }
+@media (max-width: 959px) {
+    :root { --r-line-active: 3px; }
+    .r-layout {
+        --r-rail: 2rem; --r-title-gap: 2rem;
+        --r-content-inset: 4rem; --r-content-end: 2rem;
+        --r-cross-lead: 7rem; --r-type-section: clamp(3.5rem, 8cqw, 4.75rem);
+        --r-grid-gap: 2rem; --r-title-trail: 2rem;
+    }
+}
+@media (max-width: 639px) {
+    .r-layout {
+        --r-rail: 1.25rem; --r-title-gap: 1.75rem;
+        --r-content-inset: 3rem; --r-content-end: 1.25rem;
+        --r-cross-lead: 5.5rem; --r-type-section: clamp(2.5rem, 12.3cqw, 3rem);
+        --r-title-trail: 2rem; --r-grid-gap: 1.5rem;
+        --r-type-body: 1rem; --r-type-card: 1.375rem;
+    }
+}
+
+/* Stage 2 opening sequence. Existing type roles and composition formulas above
+   stay unchanged. Layout is available at first paint, before anchor ownership. */
+@property --r-promo-lead { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --r-promo-travel { syntax: '<length>'; inherits: true; initial-value: 1px; }
+@property --r-spine-opening-inset { syntax: '<length>'; inherits: true; initial-value: 100px; }
+@property --r-spine-content-inset { syntax: '<length>'; inherits: true; initial-value: 100px; }
+@property --r-spine-legacy-inset { syntax: '<length>'; inherits: true; initial-value: 100px; }
+:root {
+    /* Viewport coordinates for the three staged rail families. Transfer
+       between families only along an existing intentional crossing. */
+    --r-spine-frame-offset: max(0px, calc((100vw - var(--r-composition-max)) / 2));
+    --r-spine-base-rail: min(calc(min(100vw, var(--r-composition-max)) / 14.4), calc(100 * var(--r-unit)));
+    --r-spine-opening-inset: calc(var(--r-spine-frame-offset) + var(--r-spine-base-rail));
+    --r-spine-content-inset: var(--r-spine-opening-inset);
+    --r-spine-legacy-inset: clamp(18px, min(calc(100vw / 14.4), calc(6.25 * var(--legacy-rem))), 160px);
+}
+@media (max-width: 1099.98px) {
+    :root {
+        --r-spine-density: clamp(0, calc((1100px - 100vw) / 332px), 1);
+        --r-spine-compact-rail: clamp(1.25rem, calc(20px + (100vw - 390px) * 12 / 378), 2rem);
+        --r-spine-opening-inset: calc(var(--r-spine-base-rail) * (1 - var(--r-spine-density)) + var(--r-spine-compact-rail) * var(--r-spine-density));
+        --r-spine-content-inset: var(--r-spine-base-rail);
+    }
+}
+@media (max-width: 959px) { :root { --r-spine-content-inset: 2rem; } }
+@media (max-width: 639px) { :root { --r-spine-content-inset: 1.25rem; } }
+.opening-layout { --r-opening-compact: 0; --r-content-end: var(--r-content-inset); position: relative; }
+.opening-anchor-top { top: var(--r-space-16); }
+.opening-anchor-bottom { bottom: var(--r-space-16); }
+.hero-section { height: min(100svh, 70rem); min-height: 44rem; }
+.hero-frame, .hero-layout { height: 100%; }
+.hero-art {
+    position: absolute; inset: 0 0 0 auto;
+    width: min(100%, calc(min(100svh, 70rem) * 16 / 9));
+    mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+}
+.hero-copy {
+    inset-block: 0; display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    max-width: min(calc(100% - var(--r-content-inset) - var(--r-content-end)), calc(760 * var(--r-unit)));
+}
+.hero-copy h1 { margin: 0; }
+.hero-copy .titleSize { font-size: var(--r-type-hero); }
+.hero-bottom-blend {
+    height: clamp(3rem, 9%, 9rem);
+    background: linear-gradient(to bottom, transparent, var(--color-bg, #0b0b0d));
+    z-index: 20;
+}
+.hero-index { font-size: var(--r-type-label); line-height: 1.4; letter-spacing: .12em; }
+.hero-subtitle { font-size: var(--r-type-intro); line-height: 1.5; margin-bottom: 0; }
+.trp-layout {
+    --trp-small: calc(var(--r-type-statement-side) * var(--trp-font-factor, 1));
+    --trp-xlarge: calc(min(var(--r-type-statement-main), calc((100cqw - var(--r-content-inset) - var(--r-content-end)) * .183)) * var(--trp-font-factor, 1));
+    --trp-lead: clamp(var(--r-space-24), var(--trp-requested-lead, 40svh), calc(288 * var(--r-unit)));
+    --trp-gap: var(--r-title-gap);
+    padding-block: calc(var(--trp-lead) + var(--trp-gap)) var(--r-space-12);
+}
+.trp-wrap { position: relative; display: flow-root; text-align: center; pointer-events: none; }
+.promo-layout {
+    --r-promo-inset-start: var(--r-content-inset);
+    --r-promo-inset-end: var(--r-content-end);
+    --r-promo-media-width: min(var(--r-media-max), calc(100cqw - var(--r-promo-inset-start) - var(--r-promo-inset-end)), calc(82svh * 16 / 9));
+    --r-promo-compact-height: min(100vh, calc(var(--r-promo-media-width) * 9 / 16 + 2 * var(--r-space-16)));
+    /* The statement and film are one sequence: the first stage sits directly
+       after the statement; its center offset is used only once it sticks. */
+    --r-promo-stage-height: var(--r-promo-compact-height);
+    --r-promo-stage-top: calc((100vh - var(--r-promo-stage-height)) / 2);
+    --r-promo-travel: calc(110vh * (1 - var(--r-opening-compact)) + clamp(18rem, 55svh, 36rem) * var(--r-opening-compact));
+    --r-promo-lead: calc(var(--r-promo-stage-top) + 50vh);
+    min-height: calc(var(--r-promo-stage-top) + var(--r-promo-stage-height) + max(0px, var(--r-promo-travel) - var(--r-promo-lead)) + var(--r-space-12));
+}
+/* One immersion factor restores the viewport stage and extends only artwork
+   and its fade. Copy/rails stay in the approved bounded composition. */
+@media (min-width: 1920px) {
+    .hero-section {
+        --r-opening-wide: clamp(0, calc((100vw - 120rem) / 40rem), 1);
+        height: calc(min(100svh, 70rem) + (100svh - min(100svh, 70rem)) * var(--r-opening-wide));
+    }
+    .hero-art {
+        --r-hero-reference-width: min(100cqw, calc(min(100svh, 70rem) * 16 / 9));
+        width: calc(var(--r-hero-reference-width) + (100vw - var(--r-hero-reference-width)) * var(--r-opening-wide));
+        left: calc((100cqw - var(--r-hero-reference-width)) * (1 - var(--r-opening-wide)) + (100cqw - 100vw) / 2 * var(--r-opening-wide));
+        right: auto;
+        mask-image: linear-gradient(90deg, transparent, #000 calc(3% * (1 - var(--r-opening-wide))), #000 calc(100% - 3% * (1 - var(--r-opening-wide))), transparent);
+    }
+    .hero-fade {
+        width: calc(100cqw + (100vw - 100cqw) * var(--r-opening-wide));
+        left: calc((100cqw - 100vw) / 2 * var(--r-opening-wide)); right: auto;
+    }
+    .hero-bottom-blend {
+        width: calc(100cqw + (100vw - 100cqw) * var(--r-opening-wide));
+        left: calc((100cqw - 100vw) / 2 * var(--r-opening-wide)); right: auto;
+    }
+    .hero-layout {
+        /* Cinematic display growth is independent of the content-grid scale.
+           It reaches 180px at 3840 while the composition stays capped. */
+        --r-hero-cinema: clamp(0, calc((100vw - 120rem) / 120rem), 1);
+        --r-type-hero: calc(89.6 * var(--r-unit) + 2.759375rem * var(--r-hero-cinema));
+        --r-type-intro: calc(22 * var(--r-unit) + .25rem * var(--r-hero-cinema));
+    }
+    .hero-copy {
+        max-width: min(calc(100% - var(--r-content-inset) - var(--r-content-end)), calc(760 * var(--r-unit) + 17.5rem * var(--r-hero-cinema)));
+    }
+}
+/* One density factor closes the former 960px rail jump and coordinates the
+   compact type, clearances, lead and film budget. It is zero at 1100px. */
+@media (max-width: 1099.98px) {
+    .opening-layout {
+        --r-opening-compact: clamp(0, calc((1100px - 100vw) / 332px), 1);
+        --r-rail: var(--r-spine-opening-inset);
+        --r-title-gap: calc(100 * var(--r-unit) * (1 - var(--r-opening-compact)) + clamp(20px, calc(20px + (100cqw - 390px) * 4 / 378), 24px) * var(--r-opening-compact));
+        --r-content-inset: calc(var(--r-rail) + var(--r-title-gap));
+        --r-content-end: var(--r-content-inset);
+        --r-opening-hero-size: calc(var(--r-type-hero) * (1 - .18 * var(--r-opening-compact)));
+    }
+    .hero-copy .titleSize { font-size: min(var(--r-opening-hero-size), calc((100cqw - var(--r-content-inset) - var(--r-content-end)) * .136)); }
+    .hero-art {
+        inset-block: auto 0;
+        height: calc(100% - max(0px, 100% - 56.25vw) * var(--r-opening-compact));
+    }
+    .trp-layout {
+        --r-opening-statement-side: clamp(1.5rem, 5.4cqw, 3rem);
+        --r-opening-statement-main: clamp(3.125rem, 13cqw, 7.5rem);
+        --trp-small: calc((var(--r-type-statement-side) * (1 - var(--r-opening-compact)) + var(--r-opening-statement-side) * var(--r-opening-compact)) * var(--trp-font-factor, 1));
+        --trp-xlarge: calc(min(calc(var(--r-type-statement-main) * (1 - var(--r-opening-compact)) + var(--r-opening-statement-main) * var(--r-opening-compact)), calc((100cqw - var(--r-content-inset) - var(--r-content-end)) * .183)) * var(--trp-font-factor, 1));
+        --trp-lead: calc(clamp(var(--r-space-24), var(--trp-requested-lead, 40svh), calc(288 * var(--r-unit))) * (1 - var(--r-opening-compact)) + var(--r-space-12) * var(--r-opening-compact));
+    }
+    .promo-layout {
+        --r-promo-rail-clearance: max(.75rem, calc(2 * var(--r-line-active)));
+        --r-promo-inset-start: calc(var(--r-content-inset) * (1 - var(--r-opening-compact)) + var(--r-rail) * var(--r-opening-compact));
+        --r-promo-inset-end: calc(var(--r-content-end) * (1 - var(--r-opening-compact)) + (var(--r-rail) + var(--r-promo-rail-clearance)) * var(--r-opening-compact));
+    }
+}
+@media (max-width: 767.98px), (max-width: 1199px) and (orientation: portrait) {
+    .hero-section, .hero-frame { height: auto; min-height: 0; }
+    .hero-layout {
+        height: auto; min-height: 0;
+        display: flex; flex-direction: column;
+        --r-opening-hero-size: clamp(2.375rem, 8.333333cqw, 4.75rem);
+        --r-type-intro: clamp(1rem, 2.6cqw, 1.375rem);
+        --r-hero-art-position: right bottom;
+    }
+    .hero-copy .titleSize { font-size: min(var(--r-opening-hero-size), calc((100cqw - var(--r-content-inset) - var(--r-content-end)) * .136)); }
+    .hero-copy {
+        position: relative; inset: auto; order: 1; flex: none;
+        padding-block: clamp(5rem, 12cqw, 7.5rem) var(--r-space-8); max-width: none;
+    }
+    .hero-art {
+        position: relative; inset: auto; order: 2; flex: none; margin-top: auto;
+        width: 100%; height: clamp(24rem, 72cqw, 40rem); mask-image: none;
+    }
+    .trp-layout {
+        --trp-lead: var(--r-space-12);
+    }
+}
+@media (min-width: 1100px) and (max-width: 1199px) and (orientation: portrait) {
+    .trp-layout {
+        --r-type-statement-side: clamp(1.5rem, 5.4cqw, 3rem);
+        --r-type-statement-main: clamp(3.125rem, 13cqw, 7.5rem);
+    }
+}
+
+/* Balance the visible boundaries around the statement/film sequence. Reach
+   the compact rhythm at 768px; enter continuously from zero at 1000px. */
+@media (width < 1000px) {
+    .trp-section, #journey {
+        --r-opening-spacing-balance: clamp(0, calc((1000px - 100vw) / 232px), 1);
+    }
+    .trp-section {
+        margin-block-start: calc(var(--r-space-12) * var(--r-opening-spacing-balance));
+    }
+    #journey {
+        --r-opening-timeline-lead: calc(clamp(140px, 26vh, 300px) * (1 - var(--r-opening-spacing-balance)) + var(--r-space-12) * var(--r-opening-spacing-balance));
+    }
+}
+
+/* Stage 3: TimelineTitle / ProgressTimeline. CSS is the single source for
+   SVG dimensions, readable detail scale and first-paint section geometry. */
+@property --r-timeline-unit { syntax: '<length>'; inherits: true; initial-value: 1px; }
+@property --r-timeline-year-height { syntax: '<length>'; inherits: true; initial-value: 140px; }
+@property --r-timeline-event-space { syntax: '<length>'; inherits: true; initial-value: 64px; }
+.timeline-layout {
+    --r-rail: calc(var(--r-spine-opening-inset) - var(--r-spine-frame-offset));
+    --r-timeline-gap: calc(100 * var(--r-unit));
+    --r-timeline-unit: max(1px, var(--r-unit));
+    --r-timeline-label: max(.75rem, calc(10 * var(--r-timeline-unit)));
+    --r-timeline-caption: calc(13 * var(--r-timeline-unit));
+    --r-timeline-control: max(.875rem, calc(14 * var(--r-timeline-unit)));
+    --r-timeline-height: clamp(380px, min(calc(650 * var(--r-unit)), 73svh), 960px);
+    --r-timeline-vertical: 0;
+    --r-timeline-year-height: 140px;
+    --r-timeline-event-space: 64px;
+}
+.tt-wrap {
+    --tt-left: calc(var(--r-rail) + var(--r-timeline-gap));
+    --tt-gap: var(--r-timeline-gap);
+    --tt-lead: var(--r-opening-timeline-lead, clamp(140px, 26vh, 300px));
+    --tt-under: calc(var(--tt-lead) + var(--tt-gap));
+    --tt-trail: max(0px, calc(var(--tt-gap) - 25px - 8px));
+    --tt-size: var(--r-type-section);
+    padding-block: var(--tt-under) var(--tt-trail);
+}
+.tt-title { margin: 0 var(--tt-left); }
+.tl-wrap { position: relative; padding-block: 0 var(--r-space-24); }
+.tl-rail {
+    position: relative;
+    padding-top: calc(25px + var(--r-space-4));
+    margin-inline: max(calc(var(--r-rail) + var(--r-space-3)), calc((100% - var(--r-media-max)) / 2));
+}
+.tl-plot { position: relative; height: var(--r-timeline-height); margin-top: var(--r-space-2); }
+.tl-controls-row { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: var(--r-space-4); }
+.tl-controls-left { position: static; flex: none; }
+.tl-controls-center { display: flex; align-items: center; min-width: 0; }
+.tl-controls-right { display: flex; align-items: center; margin-left: auto; }
+.tl-toggle-container { min-height: var(--r-control-min); gap: var(--r-space-3); }
+.tl-legend-inline { gap: var(--r-space-3); row-gap: var(--r-space-2); flex-wrap: wrap; }
+.tl-wrap .tl-hint { top: calc(var(--r-control-min) + var(--r-space-2)); left: 0; box-sizing: border-box; width: min(26rem, 100%); max-width: calc(100vw - 2rem); font-size: .875rem; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
+.tl-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tl-wrap button:focus-visible, .tl-v-year-hit:focus-visible { outline: 2px solid #FFD60A; outline-offset: 3px; }
+.tl-v-year-hit { cursor: pointer; }
+.tl-v-year { font: 700 16px/1 'Rajdhani','Rajdhani Fallback',monospace; letter-spacing: .03em; pointer-events: none; }
+.tl-v-month { font: 500 12px/1 'Rajdhani','Rajdhani Fallback',monospace; fill: #ffffff9e; }
+.tl-v-axis { font: 600 12px/1 'Rajdhani','Rajdhani Fallback',monospace; fill: #ffffff99; letter-spacing: .08em; }
+.tl-v-level { font: 600 13px/1 'Rajdhani','Rajdhani Fallback',monospace; fill: #ffffffd9; }
+.tl-v-level-line { stroke: #ffffff16; stroke-width: 1; pointer-events: none; }
+.tl-v-year-line { stroke: #ffffff32; stroke-width: 1; pointer-events: none; }
+.tl-v-month-line { stroke: #ffffff0d; stroke-width: 1; }
+.tl-v-chapter { font: 600 12px/1 'Rajdhani','Rajdhani Fallback',monospace; fill: #ffffff8c; letter-spacing: .08em; }
+@media (width < 1100px) {
+    .timeline-layout {
+        --r-timeline-gap: calc(100 * var(--r-unit) * (1 - var(--r-spine-density)) + clamp(20px, calc(20px + (100cqw - 390px) * 4 / 378), 24px) * var(--r-spine-density));
+    }
+    .tt-wrap { --tt-size: min(var(--r-type-section), calc((100cqw - 2 * var(--tt-left)) * .145)); }
+    .tl-rail { margin-inline: calc(max(var(--r-spine-opening-inset), var(--r-spine-content-inset)) + 12px); }
+}
+@media (width < 768px), (width < 1100px) and (orientation: portrait) {
+    .timeline-layout {
+        --r-timeline-vertical: 1;
+        --r-timeline-unit: 1px;
+        --r-timeline-label: .75rem;
+        /* Deliberately taller than a viewport. JS reads these registered lengths
+           and animates the very same year regions and normal-flow plot height. */
+        --r-timeline-year-height: calc(160 * var(--r-unit));
+        --r-timeline-event-space: 64px;
+        --r-timeline-height: calc(11 * var(--r-timeline-year-height) + 10 * 2px + 72px);
+    }
+    .tl-controls-row { display: grid; grid-template-columns: var(--r-control-min) minmax(0, 1fr); gap: var(--r-space-3); }
+    .tl-controls-right { grid-column: 1 / -1; margin: 0; }
+    .tl-toggle-container { width: 100%; justify-content: space-between; gap: var(--r-space-2); }
+    .tl-toggle-label-left, .tl-toggle-label-right { font-size: .875rem; }
+    .tl-legend-title { display: none; }
+    .tl-legend-item { font-size: var(--r-timeline-label); }
+    .tl-plot { margin-top: var(--r-space-8); }
+}
+@media (width < 640px) {
+    .timeline-layout { --r-timeline-control: .75rem; }
+    .tl-toggle-label-left, .tl-toggle-label-right { font-size: .75rem; }
+    .tl-toggle-track { flex: none; }
+    .tl-legend-inline { column-gap: var(--r-space-3); }
+}
+
+/* Mirrored portal boundaries of the continuous collaboration strip. Keep the
+   original rings, while fitting the live rail and tapering toward compact sizes. */
+@property --r-collab-portal-fade { syntax: '<length>'; inherits: true; initial-value: 14px; }
+.ct-wrap, .prt-wrap {
+    --r-collab-portal-width: min(clamp(3.5rem, calc(9.166666667vw - 2rem), 6.25rem), calc(2 * (var(--r-spine-content-inset) - .25rem)));
+    --r-collab-portal-gap: clamp(1rem, calc(100vw / 30), 3rem);
+    --r-collab-portal-depth: calc(var(--r-collab-portal-width) * .08);
+    --r-collab-portal-fade: min(28px, calc(var(--r-collab-portal-width) * .10));
+}
+@media (max-width: 959px) {
+    .ct-wrap, .prt-wrap {
+        --r-collab-portal-width: min(clamp(2.5rem, calc(12.5vw - 3rem), 3.5rem), calc(2 * (var(--r-spine-content-inset) - .25rem)));
+    }
+}
+@media (max-width: 639px) {
+    .ct-wrap, .prt-wrap {
+        --r-collab-portal-width: min(clamp(1.875rem, 10.256410256vw, 2.5rem), calc(2 * var(--r-spine-content-inset)));
+        --r-collab-portal-gap: calc(clamp(1rem, calc(100vw / 30), 3rem) + clamp(0px, calc((390px - 100vw) / 17.5), 4px));
+    }
+}

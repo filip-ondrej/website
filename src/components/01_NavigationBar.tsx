@@ -3,15 +3,18 @@
 import React, {
     useCallback,
     useEffect,
+    useLayoutEffect,
     useRef,
     useState,
     type MouseEvent,
 } from 'react';
+import { flushSync } from 'react-dom';
+import { useScrollLock } from '@/lib/useScrollLock';
 
 const NAV_ITEMS = [
     { label: 'PROJECTS', id: 'projects' },
-    { label: 'JOURNEY', id: 'journey' },
     { label: 'FILM', id: 'film' },
+    { label: 'JOURNEY', id: 'journey' },
     { label: 'PRESS', id: 'press' },
     { label: 'COLLABORATE', id: 'collaborate', accent: true },
     { label: 'CONTACT', id: 'contact' },
@@ -53,8 +56,41 @@ export default function NavigationGlass({
     const progressRef = useRef<HTMLSpanElement | null>(null);
     const [activeId, setActiveId] = useState<SectionId | null>(null);
     const [menuOpen, setMenuOpen] = useState(false);
+    const [headerCollaborate, setHeaderCollaborate] = useState(false);
     const [introGo, setIntroGo] = useState(false);
     const introSkipRef = useRef(false);
+    const toggleRef = useRef<HTMLButtonElement | null>(null);
+
+    useScrollLock(menuOpen);
+
+    // Measure the optional header invitation with the real loaded letter slots.
+    // Keep a full spacing token in reserve rather than fitting to the last pixel.
+    useLayoutEffect(() => {
+        const header = headerRef.current;
+        if (!header) return;
+        const inner = header.querySelector<HTMLElement>('.glass-nav__inner')!;
+        const name = header.querySelector<HTMLElement>('.glass-nav__name')!;
+        const projects = header.querySelector<HTMLElement>('.glass-nav__quick-projects')!;
+        const invitation = header.querySelector<HTMLElement>('.glass-nav__fit-collaborate')!;
+        const toggle = toggleRef.current!;
+        const actions = header.querySelector<HTMLElement>('.glass-nav__mobile-actions')!;
+        const links = header.querySelector<HTMLElement>('.glass-nav__quick-links')!;
+        let active = true;
+        const measure = () => {
+            if (!active) return;
+            const style = getComputedStyle(inner);
+            const available = inner.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            const needed = name.offsetWidth + projects.offsetWidth + invitation.offsetWidth + toggle.offsetWidth
+                + parseFloat(style.columnGap) + parseFloat(getComputedStyle(actions).columnGap)
+                + parseFloat(getComputedStyle(links).columnGap) + parseFloat(getComputedStyle(invitation).marginLeft);
+            setHeaderCollaborate(window.innerWidth < 1000 && available >= needed);
+        };
+        const observer = new ResizeObserver(measure);
+        [inner, name, projects, invitation, toggle].forEach(element => observer.observe(element));
+        measure();
+        void document.fonts.ready.then(measure);
+        return () => { active = false; observer.disconnect(); };
+    }, []);
 
     // The bar performs its entrance the moment the loader lifts — the flicker
     // machinery doubles as the materialize effect. SSR HTML has everything
@@ -88,23 +124,37 @@ export default function NavigationGlass({
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') closeMenu();
+            if (event.key === 'Escape' && menuOpen) {
+                closeMenu();
+                toggleRef.current?.focus();
+            }
         };
 
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [closeMenu]);
+    }, [closeMenu, menuOpen]);
 
     useEffect(() => {
-        if (!menuOpen) return;
-
-        const previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-
-        return () => {
-            document.body.style.overflow = previousOverflow;
+        const desktop = window.matchMedia('(min-width: 1000px)');
+        const onDesktop = () => { if (desktop.matches) closeMenu(); };
+        const onOutside = (event: Event) => {
+            if (event.target instanceof Node && !headerRef.current?.contains(event.target)) closeMenu();
         };
-    }, [menuOpen]);
+        desktop.addEventListener('change', onDesktop);
+        document.addEventListener('pointerdown', onOutside);
+        document.addEventListener('focusin', onOutside);
+        return () => {
+            desktop.removeEventListener('change', onDesktop);
+            document.removeEventListener('pointerdown', onOutside);
+            document.removeEventListener('focusin', onOutside);
+        };
+    }, [closeMenu]);
+
+    // Release our reference-counted lock before the spine receives navigation.
+    // No deferred navigation/timers can outlive a rapid close/reopen.
+    const closeBeforeNavigation = useCallback(() => {
+        flushSync(() => setMenuOpen(false));
+    }, []);
 
     useEffect(() => {
         let raf = 0;
@@ -186,7 +236,7 @@ export default function NavigationGlass({
             if (!onHomePage) return;
 
             event.preventDefault();
-            closeMenu();
+            closeBeforeNavigation();
             window.dispatchEvent(
                 new CustomEvent('spine-navigate', { detail: { top: 0 } }),
             );
@@ -196,7 +246,7 @@ export default function NavigationGlass({
                 `${window.location.pathname}${window.location.search}`,
             );
         },
-        [closeMenu, homeHref],
+        [closeBeforeNavigation, homeHref],
     );
 
     return (
@@ -204,6 +254,7 @@ export default function NavigationGlass({
             ref={headerRef}
             className={`glass-nav ${className}`.trim()}
             data-open={menuOpen ? 'true' : 'false'}
+            data-header-collaborate={headerCollaborate ? 'true' : 'false'}
         >
             <nav className="glass-nav__inner" aria-label="Primary navigation">
                 <NameLink name={name} href={homeHref} onClick={goHome} intro={intro} />
@@ -213,7 +264,7 @@ export default function NavigationGlass({
                         {NAV_ITEMS.map((item, index) => (
                             <SignalLink
                                 key={item.id}
-                                href={`#${item.id}`}
+                                href={item.id === 'collaborate' ? '/collaborate' : `#${item.id}`}
                                 label={item.label}
                                 index={String(index + 1).padStart(2, '0')}
                                 active={activeId === item.id}
@@ -221,6 +272,7 @@ export default function NavigationGlass({
                                 intro={intro}
                                 introDelay={140 + index * 80}
                                 onClick={(event) => {
+                                    if (item.id === 'collaborate') return;
                                     event.preventDefault();
                                     goToSection(item.id);
                                 }}
@@ -231,54 +283,81 @@ export default function NavigationGlass({
                     <BookLink href={bookHref} intro={intro} introDelay={140 + NAV_ITEMS.length * 80} />
                 </div>
 
-                <button
-                    className="glass-nav__toggle"
-                    type="button"
-                    aria-expanded={menuOpen}
-                    aria-controls="glass-nav-mobile"
-                    aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-                    onClick={() => setMenuOpen((open) => !open)}
-                >
-                    <span>{menuOpen ? 'CLOSE' : 'MENU'}</span>
-                    <span className="glass-nav__toggle-icon" aria-hidden="true">
-                        <i />
-                        <i />
+                <div className="glass-nav__mobile-actions">
+                    <div className="glass-nav__quick-links">
+                    <SignalLink
+                        className="glass-nav__quick-projects"
+                        href="#projects" label="PROJECTS" index="01"
+                        active={activeId === 'projects'} intro={intro}
+                        onClick={(event) => {
+                            event.preventDefault();
+                            closeBeforeNavigation();
+                            goToSection('projects');
+                        }}
+                    />
+                    <SignalLink className="glass-nav__quick-collaborate"
+                                href="/collaborate" label="COLLABORATE" index="05"
+                                accent intro={intro} onClick={closeMenu} />
+                    </div>
+                    <span className="glass-nav__fit-collaborate" aria-hidden="true">
+                        <WaveLabel word="COLLABORATE" current="COLLABORATE" />
                     </span>
-                </button>
+                    <MenuToggle open={menuOpen} buttonRef={toggleRef}
+                                onClick={() => setMenuOpen((open) => !open)} />
+                </div>
             </nav>
 
             <div
                 id="glass-nav-mobile"
                 className="glass-nav__mobile"
                 aria-hidden={!menuOpen}
+                inert={!menuOpen}
+                style={{ '--nav-row-count': NAV_ITEMS.length } as React.CSSProperties}
             >
+                <div className="glass-nav__mobile-clip">
                 <nav className="glass-nav__mobile-inner" aria-label="Mobile navigation">
                     <div className="glass-nav__mobile-links">
                         {NAV_ITEMS.map((item, index) => (
+                            <div className="glass-nav__disclosure-row" key={item.id}
+                                 style={{ '--nav-row-order': index } as React.CSSProperties}>
+                            <div className="glass-nav__disclosure-clip">
                             <SignalLink
-                                key={item.id}
-                                href={`#${item.id}`}
+                                href={item.id === 'collaborate' ? '/collaborate' : `#${item.id}`}
                                 label={item.label}
                                 index={String(index + 1).padStart(2, '0')}
                                 active={activeId === item.id}
                                 accent={'accent' in item && item.accent}
                                 tabIndex={menuOpen ? 0 : -1}
+                                revealIndex={index}
                                 onClick={(event) => {
+                                    if (item.id === 'collaborate') {
+                                        closeMenu();
+                                        return;
+                                    }
                                     event.preventDefault();
-                                    closeMenu();
+                                    closeBeforeNavigation();
                                     goToSection(item.id);
                                 }}
                             />
+                            </div></div>
                         ))}
                     </div>
 
+                    <div className="glass-nav__disclosure-row"
+                         style={{ '--nav-row-order': NAV_ITEMS.length } as React.CSSProperties}>
+                    <div className="glass-nav__disclosure-clip">
+                    <div className="glass-nav__row-mask glass-nav__book-mask">
+                    <div className="glass-nav__row-rise">
                     <BookLink
                         href={bookHref}
                         className="glass-nav__book--mobile"
                         tabIndex={menuOpen ? 0 : -1}
                         onClick={closeMenu}
                     />
+                    </div></div>
+                    </div></div>
                 </nav>
+                </div>
             </div>
 
             {/* Journey tick: rides ON the bottom hairline; gold tip = you are here. */}
@@ -286,10 +365,12 @@ export default function NavigationGlass({
 
             <style jsx global>{`
                 .glass-nav {
+                    --nav-ease: cubic-bezier(0.16, 1, 0.3, 1);
                     position: sticky;
                     top: 0;
                     z-index: 100;
-                    width: 100%;
+                    width: min(100%, var(--r-composition-max));
+                    margin-inline: auto;
                     color: #fff;
                     /* Liquid glass: more translucent, heavier blur + saturation +
                        a touch of brightness so the content refracts through, with
@@ -362,18 +443,18 @@ export default function NavigationGlass({
                     position: relative;
                     z-index: 2;
                     width: 100%;
-                    min-height: 3rem;
-                    padding-inline: var(--gutter, clamp(2rem, 8.5vw, 6.25rem));
+                    min-height: calc(3 * var(--legacy-rem));
+                    padding-inline: var(--gutter, clamp(calc(2 * var(--legacy-rem)), 8.5vw, calc(6.25 * var(--legacy-rem))));
                     display: flex;
                     align-items: center;
-                    gap: clamp(2rem, 4.5vw, 5rem);
+                    gap: clamp(calc(2 * var(--legacy-rem)), 4.5vw, calc(5 * var(--legacy-rem)));
                 }
 
                 .glass-nav__name {
                     flex: 0 0 auto;
                     color: rgba(255, 255, 255, 0.96);
                     font-family: 'Rajdhani', monospace;
-                    font-size: 1.125rem;
+                    font-size: calc(1.125 * var(--legacy-rem));
                     font-weight: 600;
                     line-height: 1;
                     letter-spacing: 0.14em;
@@ -401,9 +482,9 @@ export default function NavigationGlass({
                     align-items: center;
                     justify-content: flex-end;
                     /* CTA separation must read wider than the inter-link gap,
-                       or the button joins the cluster. The last link's 1rem
+                       or the button joins the cluster. The last link's calc(1 * var(--legacy-rem))
                        hit-area padding adds to this — visual total ~48px. */
-                    gap: clamp(1.4rem, 2.2vw, 2.2rem);
+                    gap: clamp(calc(1.4 * var(--legacy-rem)), 2.2vw, calc(2.2 * var(--legacy-rem)));
                 }
 
                 .glass-nav__links {
@@ -422,17 +503,17 @@ export default function NavigationGlass({
                     position: relative;
                     display: inline-flex;
                     align-items: baseline;
-                    gap: 0.38rem;
+                    gap: calc(0.38 * var(--legacy-rem));
                     /* Padding fills the bar vertically AND carries the visual
                        spacing horizontally (16px each side == the old 32px flex
                        gap) — the whole strip is active hover area. */
-                    padding-block: 1.1rem;
-                    padding-inline: 1rem;
+                    padding-block: calc(1.1 * var(--legacy-rem));
+                    padding-inline: calc(1 * var(--legacy-rem));
                     color: rgba(255, 255, 255, 0.68);
                     font-family: 'Rajdhani', monospace;
                     /* The site's label DNA: tiny uppercase, wide tracking —
                        same voice as the tape / graph labels, not body size. */
-                    font-size: 0.8rem;
+                    font-size: calc(0.8 * var(--legacy-rem));
                     font-weight: 600;
                     line-height: 1;
                     letter-spacing: 0.14em;
@@ -450,7 +531,7 @@ export default function NavigationGlass({
 
                 .glass-nav-link__index {
                     color: rgba(255, 255, 255, 0.3);
-                    font-size: 0.6rem;
+                    font-size: calc(0.6 * var(--legacy-rem));
                     font-weight: 600;
                     letter-spacing: 0.04em;
                     font-variant-numeric: tabular-nums;
@@ -545,18 +626,18 @@ export default function NavigationGlass({
                 .glass-nav__book {
                     flex: 0 0 auto;
                     position: relative;
-                    min-height: 2.45rem;
-                    padding: 0.76rem 1rem 0.72rem 1.1rem;
+                    min-height: calc(var(--r-space-8) + var(--r-space-2));
+                    padding: var(--r-space-3) var(--r-space-4);
                     display: inline-flex;
                     align-items: center;
                     justify-content: center;
-                    gap: 0.7rem;
+                    gap: calc(var(--r-space-3) * 14 / 15);
                     overflow: hidden;
                     border: 1px solid rgba(255, 255, 255, 0.36);
                     color: rgba(255, 255, 255, 0.94);
                     background: rgba(255, 255, 255, 0.025);
                     font-family: 'Rajdhani', monospace;
-                    font-size: 0.82rem;
+                    font-size: calc(var(--r-type-label) * 1.09375);
                     font-weight: 600;
                     line-height: 1;
                     letter-spacing: 0.13em;
@@ -613,127 +694,105 @@ export default function NavigationGlass({
                     transform: translate(2px, -2px);
                 }
 
-                .glass-nav__toggle {
-                    display: none;
-                    margin-left: auto;
-                    padding: 0.65rem 0;
-                    align-items: center;
-                    gap: 0.75rem;
-                    border: 0;
-                    color: #fff;
-                    background: transparent;
-                    font-family: 'Rajdhani', monospace;
-                    font-size: 0.78rem;
-                    font-weight: 600;
-                    line-height: 1;
-                    letter-spacing: 0.14em;
-                    cursor: pointer;
+                .glass-nav__mobile-actions { display: none; }
+                .glass-nav__toggle { cursor: pointer; }
+                .glass-nav__action-label {
+                    display: inline-grid; grid-template-areas: 'label';
+                    align-items: center; justify-items: center;
+                    position: relative; z-index: 1;
                 }
-
-                .glass-nav__toggle-icon {
-                    position: relative;
-                    width: 25px;
-                    height: 14px;
+                .glass-nav__action-label > * { grid-area: label; }
+                .glass-nav__action-measure { display: flex; visibility: hidden; pointer-events: none; }
+                .glass-nav__quick-links { display: flex; align-items: center; gap: var(--r-space-6); }
+                .glass-nav__fit-collaborate {
+                    position: absolute; visibility: hidden; pointer-events: none;
+                    left: 0; top: 0;
+                    margin-left: var(--r-space-4);
+                    font: 600 calc(var(--r-type-label) * 16 / 15)/1 'Rajdhani', monospace;
+                    letter-spacing: .14em; white-space: nowrap;
                 }
+                .glass-nav[data-header-collaborate='false'] .glass-nav__quick-collaborate { display: none; }
 
-                .glass-nav__toggle-icon i {
-                    position: absolute;
-                    left: 0;
-                    width: 100%;
-                    height: 1px;
-                    background: currentColor;
-                    transition:
-                            top 0.36s cubic-bezier(0.16, 1, 0.3, 1),
-                            transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
-                }
-
-                .glass-nav__toggle-icon i:first-child {
-                    top: 3px;
-                }
-
-                .glass-nav__toggle-icon i:last-child {
-                    top: 11px;
-                }
-
-                .glass-nav[data-open='true'] .glass-nav__toggle-icon i:first-child {
-                    top: 7px;
-                    transform: rotate(45deg);
-                }
-
-                .glass-nav[data-open='true'] .glass-nav__toggle-icon i:last-child {
-                    top: 7px;
-                    transform: rotate(-45deg);
-                }
-
-                /* Compact dropdown panel, NOT a full-screen sheet. Positioned
-                   absolute (the header's backdrop-filter makes it the containing
-                   block for fixed descendants anyway — position: fixed silently
-                   resolved inset against the 49px bar, leaving the links spilling
-                   over the page with a 1px-tall background). Solid paint: the
-                   panel must read even where backdrop blur can't apply. */
+                /* The panel grows from its rows' real animated layout heights.
+                   Surface, type and bottom hairline therefore unfold together. */
                 .glass-nav__mobile {
                     position: absolute;
-                    top: 100%;
-                    left: 0;
-                    right: 0;
+                    top: 100%; left: 0; right: 0;
                     z-index: 1;
+                    display: block;
                     visibility: hidden;
                     pointer-events: none;
-                    max-height: calc(100svh - 3rem);
-                    overflow-y: auto;
-                    /* Fully opaque: nested backdrop-filter doesn't apply inside
-                       the header's own filter, and any alpha lets bright content
-                       (gold title glow) ghost through the rows. Solid black is
-                       the site's language for the rare filled surface anyway. */
                     background: #070708;
                     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-                    opacity: 0;
-                    transform: translateY(-8px);
-                    transition:
-                            opacity 0.28s ease,
-                            transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-                            visibility 0s linear 0.4s;
+                    transition: visibility 0s linear 380ms;
                 }
-
                 .glass-nav[data-open='true'] .glass-nav__mobile {
                     visibility: visible;
                     pointer-events: auto;
-                    opacity: 1;
-                    transform: translateY(0);
                     transition-delay: 0s;
                 }
-
+                .glass-nav__mobile-clip { min-height: 0; overflow: hidden; }
                 .glass-nav__mobile-inner {
-                    padding: 0.5rem var(--gutter, clamp(2rem, 8.5vw, 6.25rem)) 1.5rem;
+                    max-height: calc(100svh - var(--nav-header-height) - 2px);
+                    overflow-y: auto;
+                    overscroll-behavior: contain;
+                    padding: 0 var(--r-spine-content-inset);
+                    transition: padding-block 380ms var(--nav-ease);
                 }
-
-                .glass-nav__mobile-links {
-                    display: flex;
-                    flex-direction: column;
+                .glass-nav[data-open='true'] .glass-nav__mobile-inner {
+                    padding-block: var(--r-space-6);
+                    transition-duration: 440ms;
                 }
-
-                /* Same label DNA as the desktop links, one readable size up. */
+                .glass-nav__disclosure-row {
+                    display: grid;
+                    grid-template-rows: 0fr;
+                    transition: grid-template-rows 240ms var(--nav-ease);
+                    transition-delay: calc((var(--nav-row-count) - var(--nav-row-order)) * 20ms);
+                }
+                .glass-nav__disclosure-clip { min-height: 0; overflow: hidden; }
+                .glass-nav[data-open='true'] .glass-nav__disclosure-row {
+                    grid-template-rows: 1fr;
+                    transition-duration: 440ms;
+                    transition-delay: calc(60ms + var(--nav-row-order) * 50ms);
+                }
+                .glass-nav__mobile-links { display: flex; flex-direction: column; }
                 .glass-nav__mobile-links .glass-nav-link {
                     width: 100%;
-                    padding-block: 0.95rem;
-                    padding-inline: 0;
-                    gap: 0.7rem;
+                    min-height: calc(var(--r-control-min) + var(--r-space-2));
+                    padding: var(--r-space-3) 0;
+                    gap: var(--r-space-3);
                     border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-                    font-size: 1.05rem;
+                    font-size: var(--r-type-control);
                     font-weight: 600;
                     letter-spacing: 0.12em;
                 }
-
                 .glass-nav__mobile-links .glass-nav-link__index {
-                    min-width: 2.2rem;
-                    font-size: 0.65rem;
+                    min-width: calc(var(--r-space-8) * 0.8);
+                    font-size: var(--r-type-label);
                 }
-
+                .glass-nav__row-mask { display: block; overflow: hidden; width: 100%; }
+                .glass-nav__row-rise {
+                    display: flex; align-items: baseline; gap: inherit;
+                    width: 100%;
+                    opacity: 0;
+                    transform: translateY(120%) scale(0.982);
+                    transform-origin: left center;
+                    transition: transform 240ms var(--nav-ease), opacity 240ms var(--nav-ease);
+                    transition-delay: calc((var(--nav-row-count) - var(--nav-row-order)) * 20ms);
+                }
+                .glass-nav[data-open='true'] .glass-nav__row-rise {
+                    opacity: 1; transform: translateY(0) scale(1);
+                    transition-duration: 440ms;
+                    transition-delay: calc(60ms + var(--nav-row-order) * 50ms);
+                }
+                .glass-nav__mobile-links .glass-nav__row-mask { gap: inherit; }
+                .glass-nav__book-mask { margin-top: var(--r-space-6); }
                 .glass-nav__book--mobile {
                     width: 100%;
-                    min-height: 2.8rem;
-                    margin-top: 1.25rem;
-                    font-size: 0.85rem;
+                    min-height: var(--r-control-min);
+                    padding: var(--r-space-3) var(--r-space-4);
+                    gap: var(--r-space-3);
+                    font-size: calc(var(--r-type-label) * 1.09375);
                 }
 
                 .glass-nav a:focus-visible,
@@ -742,40 +801,137 @@ export default function NavigationGlass({
                     outline-offset: 4px;
                 }
 
-                @media (max-width: 1260px) {
+                /* Desktop migration: the same bounded frame/rail coordinates
+                   as the spine. Only the existing canonical unit/type/spacing
+                   roles grow; mobile uses the same roles in its disclosure below. */
+                @media (min-width: 1000px) {
                     .glass-nav__inner {
-                        gap: 2rem;
+                        min-height: var(--r-space-12);
+                        padding-inline: calc(var(--r-spine-content-inset) - var(--r-spine-frame-offset));
+                        gap: var(--r-space-8);
+                    }
+
+                    .glass-nav__name {
+                        font-size: var(--r-type-body);
                     }
 
                     .glass-nav__desktop {
-                        gap: 1.35rem;
+                        gap: calc(var(--r-space-8) * 1.1);
                     }
 
-                    .glass-nav-link {
-                        font-size: 0.75rem;
-                        letter-spacing: 0.1em;
-                        padding-inline: 0.45rem;
+                    .glass-nav__desktop .glass-nav-link {
+                        gap: calc(var(--r-space-2) * 0.76);
+                        padding-block: calc(var(--r-space-4) * 1.1);
+                        padding-inline: var(--r-space-4);
+                        font-size: calc(var(--r-type-label) * 16 / 15);
+                        letter-spacing: 0.14em;
                     }
 
-                    .glass-nav-link__index {
-                        font-size: 0.58rem;
+                    .glass-nav__desktop .glass-nav-link__index {
+                        font-size: calc(var(--r-type-label) * 0.8);
+                    }
+
+                    .glass-nav__desktop .glass-nav__book {
+                        min-height: calc(var(--r-space-8) + var(--r-space-2));
+                        padding: var(--r-space-3) var(--r-space-4);
+                        gap: calc(var(--r-space-3) * 14 / 15);
+                        font-size: calc(var(--r-type-label) * 1.09375);
+                    }
+
+                    .glass-nav__desktop .glass-nav__book svg {
+                        width: calc(13 * var(--r-unit));
+                        height: calc(13 * var(--r-unit));
                     }
                 }
 
-                @media (max-width: 980px) {
-                    .glass-nav__desktop {
-                        display: none;
+                /* Content-fit blend ends exactly at the approved desktop sizing.
+                   At 1000px the primary labels are 12px with 17.5px equal gaps. */
+                @media (min-width: 1000px) and (max-width: 1400px) {
+                    .glass-nav {
+                        --nav-fit: clamp(0, calc((100vw - 1000px) / 400px), 1);
+                        --nav-link-type: calc(.75rem + (var(--r-type-label) * 16 / 15 - .75rem) * var(--nav-fit));
                     }
+                    .glass-nav__inner {
+                        gap: calc(var(--r-space-6) + (var(--r-space-8) - var(--r-space-6)) * var(--nav-fit));
+                    }
+                    .glass-nav__desktop {
+                        gap: calc(var(--r-space-6) + (var(--r-space-8) * 1.1 - var(--r-space-6)) * var(--nav-fit));
+                    }
+                    .glass-nav__desktop .glass-nav-link {
+                        padding-inline: calc(var(--r-space-2) * 1.25 + (var(--r-space-4) - var(--r-space-2) * 1.25) * var(--nav-fit));
+                        font-size: var(--nav-link-type);
+                    }
+                    .glass-nav__desktop .glass-nav-link__index {
+                        font-size: calc(var(--nav-link-type) * .75);
+                    }
+                    .glass-nav__desktop .glass-nav__book {
+                        font-size: calc(var(--nav-link-type) * 1.025390625);
+                    }
+                }
 
+                @media (max-width: 999.98px) {
+                    .glass-nav { --nav-header-height: calc(var(--r-control-min) + var(--r-space-2) * 2); }
+                    .glass-nav__desktop { display: none; }
+                    .glass-nav__inner {
+                        min-height: var(--nav-header-height);
+                        padding: var(--r-space-2) var(--r-spine-content-inset);
+                        gap: var(--r-space-4);
+                    }
+                    .glass-nav__name {
+                        display: inline-flex; align-items: center;
+                        min-height: var(--r-control-min);
+                        font-size: calc(var(--r-type-label) * 7 / 6);
+                    }
+                    .glass-nav__mobile-actions {
+                        display: flex; align-items: center;
+                        margin-left: auto; gap: var(--r-space-6);
+                    }
+                    .glass-nav__quick-projects,
+                    .glass-nav__quick-collaborate {
+                        min-height: var(--r-control-min);
+                        display: inline-flex; align-items: center;
+                        padding: 0;
+                        font-size: calc(var(--r-type-label) * 16 / 15);
+                        gap: 0;
+                    }
+                    .glass-nav__quick-links .glass-nav-link__index { display: none; }
                     .glass-nav__toggle {
-                        display: inline-flex;
+                        min-height: var(--r-control-min);
+                        padding: var(--r-space-3) var(--r-space-4);
+                        font-size: calc(var(--r-type-label) * 1.09375);
                     }
                 }
 
-                @media (min-width: 981px) {
+                /* Trim cap-height line boxes inside mobile action controls so
+                   their visible uppercase ink shares the flex-centered baseline. */
+                @media (max-width: 999.98px) {
+                    .glass-nav__book .glass-nav-link__slot { display: inline-flex; align-items: center; }
+                    .glass-nav__book .glass-nav-link__slot-letter,
+                    .glass-nav__book .glass-nav-link__slot-digit > span {
+                        display: inline-block;
+                        text-box: trim-both cap alphabetic;
+                    }
+                }
+                @supports not (text-box-trim: trim-both) {
+                    @media (max-width: 999.98px) {
+                        .glass-nav__book > .glass-nav-link__label,
+                        .glass-nav__action-label > .glass-nav-link__label { transform: translateY(.08em); }
+                    }
+                }
+
+                @media (min-width: 1000px) {
                     .glass-nav__mobile {
                         display: none;
                     }
+                }
+
+                @media (min-width: 640px) and (max-width: 999.98px) {
+                    .glass-nav__mobile {
+                        left: auto;
+                        right: var(--r-spine-content-inset);
+                        width: min(calc(var(--r-space-24) * 5), calc(100% - var(--r-spine-content-inset) * 2));
+                    }
+                    .glass-nav__mobile-inner { padding-inline: var(--r-space-6); }
                 }
 
                 @media (prefers-reduced-motion: reduce) {
@@ -783,6 +939,8 @@ export default function NavigationGlass({
                     .glass-nav *::before,
                     .glass-nav *::after {
                         scroll-behavior: auto !important;
+                        transition-delay: 0s !important;
+                        animation-delay: 0s !important;
                         transition-duration: 0.01ms !important;
                         animation-duration: 0.01ms !important;
                     }
@@ -826,7 +984,7 @@ function useIntro(intro: IntroPhase, delayMs: number, startFlicker: () => void) 
 /* ---------------- shared wave-flicker machinery ----------------
    Used by the section links AND the BOOK A CALL button. */
 
-function useWaveFlicker(word: string) {
+function useWaveFlicker(word: string, rewrite = false) {
     const [current, setCurrent] = useState(word);
     const [flickering, setFlickering] = useState(false);
     const intervalRef = useRef<number | null>(null);
@@ -850,24 +1008,30 @@ function useWaveFlicker(word: string) {
         setFlickering(false);
     }, [clearTimers, word]);
 
-    const startFlicker = useCallback(() => {
+    const runFlicker = useCallback((restart: boolean, activation = rewrite) => {
         const reduced =
             window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-        if (reduced || intervalRef.current !== null) return;
+        if (restart) clearTimers();
+        if (reduced) {
+            if (restart) settle();
+            return;
+        }
+        if (intervalRef.current !== null) return;
 
         startedAtRef.current = performance.now();
         setFlickering(true);
 
-        const totalDuration =
-            FLICKER_HOLD_MS + Math.max(0, word.length - 1) * FLICKER_STAGGER_MS;
+        const hold = activation ? 160 : FLICKER_HOLD_MS;
+        const stagger = activation ? 20 : FLICKER_STAGGER_MS;
+        const totalDuration = hold + Math.max(0, word.length - 1) * stagger;
 
         const tick = () => {
             const elapsed = performance.now() - startedAtRef.current;
             let next = '';
 
             for (let index = 0; index < word.length; index += 1) {
-                const joinsAt = index * FLICKER_STAGGER_MS;
-                const settlesAt = joinsAt + FLICKER_HOLD_MS;
+                const joinsAt = index * stagger;
+                const settlesAt = joinsAt + hold;
                 const character = word[index];
 
                 next +=
@@ -882,13 +1046,42 @@ function useWaveFlicker(word: string) {
         };
 
         tick();
-        intervalRef.current = window.setInterval(tick, FLICKER_TICK_MS);
+        intervalRef.current = window.setInterval(tick, activation ? 20 : FLICKER_TICK_MS);
         timeoutRef.current = window.setTimeout(settle, totalDuration + 20);
-    }, [settle, word]);
+    }, [clearTimers, settle, word, rewrite]);
+
+    const startFlicker = useCallback(() => runFlicker(false, false), [runFlicker]);
+    const restartFlicker = useCallback(() => runFlicker(true), [runFlicker]);
 
     useEffect(() => clearTimers, [clearTimers]);
 
-    return { current, flickering, startFlicker };
+    return { current, flickering, startFlicker, restartFlicker };
+}
+
+function MenuToggle({ open, buttonRef, onClick }: {
+    open: boolean;
+    buttonRef: React.RefObject<HTMLButtonElement | null>;
+    onClick: () => void;
+}) {
+    const word = open ? 'CLOSE' : 'MENU';
+    const { current, flickering, startFlicker, restartFlicker } = useWaveFlicker(word, true);
+    const previousOpen = useRef(open);
+    useLayoutEffect(() => {
+        if (previousOpen.current === open) return;
+        previousOpen.current = open;
+        restartFlicker();
+    }, [open, restartFlicker]);
+    return (
+        <NavAction buttonRef={buttonRef} className="glass-nav__toggle" expanded={open}
+                   label={open ? 'Close navigation' : 'Open navigation'}
+                   flickering={flickering} onFlicker={startFlicker} onClick={onClick}>
+            <span className="glass-nav__action-label">
+            <span className="glass-nav__action-measure" aria-hidden="true"><WaveLabel word="MENU" current="MENU" /></span>
+            <span className="glass-nav__action-measure" aria-hidden="true"><WaveLabel word="CLOSE" current="CLOSE" /></span>
+            <WaveLabel word={word} current={current} />
+            </span>
+        </NavAction>
+    );
 }
 
 /* Each slot is sized by its OWN letter (ghost, hidden while a digit shows) \u2014
@@ -911,7 +1104,7 @@ function WaveLabel({ word, current }: { word: string; current: string }) {
                             {letter === ' ' ? '\u00A0' : letter}
                         </span>
                         {isDigit && (
-                            <span className="glass-nav-link__slot-digit">{shown}</span>
+                            <span className="glass-nav-link__slot-digit"><span>{shown}</span></span>
                         )}
                     </span>
                 );
@@ -950,6 +1143,8 @@ function NameLink({ name, href, intro = 'skip', onClick }: NameLinkProps) {
 }
 
 interface SignalLinkProps {
+    className?: string;
+    revealIndex?: number;
     href: string;
     label: string;
     index: string;
@@ -962,6 +1157,8 @@ interface SignalLinkProps {
 }
 
 function SignalLink({
+                        className = '',
+                        revealIndex,
                         href,
                         label,
                         index,
@@ -979,7 +1176,8 @@ function SignalLink({
     return (
         <a
             href={href}
-            className="glass-nav-link"
+            className={`glass-nav-link ${className}`.trim()}
+            style={revealIndex === undefined ? undefined : { '--nav-row-order': revealIndex } as React.CSSProperties}
             data-active={active ? 'true' : 'false'}
             data-accent={accent ? 'true' : 'false'}
             data-flickering={flickering ? 'true' : 'false'}
@@ -993,11 +1191,13 @@ function SignalLink({
             onBlur={startFlicker}
             onClick={onClick}
         >
-            <span className="glass-nav-link__index" aria-hidden="true">
-                [{index}]
-            </span>
-
-            <WaveLabel word={word} current={current} />
+            {revealIndex === undefined ? <>
+                <span className="glass-nav-link__index" aria-hidden="true">[{index}]</span>
+                <WaveLabel word={word} current={current} />
+            </> : <span className="glass-nav__row-mask"><span className="glass-nav__row-rise">
+                <span className="glass-nav-link__index" aria-hidden="true">[{index}]</span>
+                <WaveLabel word={word} current={current} />
+            </span></span>}
         </a>
     );
 }
@@ -1009,6 +1209,50 @@ interface BookLinkProps {
     introDelay?: number;
     tabIndex?: number;
     onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+}
+
+type NavActionProps = {
+    children: React.ReactNode;
+    label: string;
+    className?: string;
+    flickering: boolean;
+    hidden?: boolean;
+    tabIndex?: number;
+    onFlicker?: () => void;
+} & ({
+    href: string;
+    onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+} | {
+    href?: undefined;
+    expanded: boolean;
+    buttonRef: React.RefObject<HTMLButtonElement | null>;
+    onClick: () => void;
+});
+
+// One control surface for the booking anchor and disclosure button. Their tag,
+// destination and label differ; border, padding, type and interaction stay shared.
+function NavAction(props: NavActionProps) {
+    const shared = {
+        className: `glass-nav__book ${props.className ?? ''}`.trim(),
+        'aria-label': props.label,
+        'data-flickering': props.flickering ? 'true' : 'false',
+        'data-hidden': props.hidden ? 'true' : 'false',
+        tabIndex: props.tabIndex,
+        onMouseEnter: props.onFlicker,
+        onMouseLeave: props.onFlicker,
+        onFocus: props.onFlicker,
+        onBlur: props.onFlicker,
+    };
+    return props.href !== undefined ? (
+        <a {...shared} href={props.href} target="_blank" rel="noopener noreferrer" onClick={props.onClick}>
+            {props.children}
+        </a>
+    ) : (
+        <button {...shared} ref={props.buttonRef} type="button" aria-expanded={props.expanded}
+                aria-controls="glass-nav-mobile" onClick={props.onClick}>
+            {props.children}
+        </button>
+    );
 }
 
 function BookLink({
@@ -1024,21 +1268,8 @@ function BookLink({
     const hidden = useIntro(intro, introDelay, startFlicker);
 
     return (
-        <a
-            className={`glass-nav__book ${className}`.trim()}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={word}
-            data-flickering={flickering ? 'true' : 'false'}
-            data-hidden={hidden ? 'true' : 'false'}
-            tabIndex={tabIndex}
-            onMouseEnter={startFlicker}
-            onMouseLeave={startFlicker}
-            onFocus={startFlicker}
-            onBlur={startFlicker}
-            onClick={onClick}
-        >
+        <NavAction href={href} className={className} label={word} flickering={flickering}
+                   hidden={hidden} tabIndex={tabIndex} onFlicker={startFlicker} onClick={onClick}>
             <WaveLabel word={word} current={current} />
             <svg
                 aria-hidden="true"
@@ -1049,6 +1280,6 @@ function BookLink({
             >
                 <path d="M3.5 12.5 12.5 3.5M6 3.5h6.5V10" />
             </svg>
-        </a>
+        </NavAction>
     );
 }

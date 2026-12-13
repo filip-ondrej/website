@@ -69,6 +69,49 @@ export const PROJECTS: ProjectItem[] = [
     },
 ];
 
+// Stage 4A provisional homepage edit: change these three IDs to curate/order
+// the showcase without changing the shared records or the /projects matrix.
+export const HOMEPAGE_FEATURED_PROJECT_IDS: readonly [string, string, string] = [
+    'thailand-2022',
+    'sydney-2019',
+    'robocup-line',
+];
+
+// Concise tile copy only. Full project titles/blurbs remain in PROJECTS for
+// galleries, modals and the unmodified /projects matrix.
+export const HOMEPAGE_PROJECT_COPY: Record<string, { title: string; caption: string }> = {
+    'thailand-2022': {
+        title: 'RoboCup Thailand',
+        caption: 'Best Hardware Award. Custom PCBs and a 3D-printed chassis.',
+    },
+    'sydney-2019': {
+        title: 'RoboCup Sydney',
+        caption: '4th worldwide at 15. Multi-agent simulation and pathfinding.',
+    },
+    'robocup-line': {
+        title: 'Rescue Line Robot',
+        caption: '5 of 6 national categories won. Custom PCBs and PID control.',
+    },
+};
+
+export const HOMEPAGE_PROJECTS = HOMEPAGE_FEATURED_PROJECT_IDS.map((id) => {
+    const project = PROJECTS.find((item) => item.id === id);
+    if (!project) throw new Error(`Unknown homepage project: ${id}`);
+    return project;
+});
+
+// Existing, available project media only. The archive uses 20 tiles drawn from
+// this small source pool, not twenty distinct projects. Regenerate the two
+// lightweight collages with node scripts/generate-project-mosaic.mjs.
+export const PROJECT_ARCHIVE_MEDIA = [
+    '/images/projects/robocup-line2.jpg',
+    '/images/projects/thailand.jpg',
+    '/images/projects/robocup-line.jpg',
+    '/images/projects/sydney.jpg',
+    '/images/projects/robocup-line3.jpg',
+    '/images/projects/heat-pump.png',
+];
+
 /*
  * Temporary /projects composition.
  *

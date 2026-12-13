@@ -34,6 +34,8 @@ const GOLD = '245, 158, 11';
 
 /* ==================== COMPONENT ==================== */
 export default function CollaborationModal({ data, isOpen, onClose, logo, href, caption }: Props) {
+    const onCloseRef = React.useRef(onClose);
+    React.useLayoutEffect(() => { onCloseRef.current = onClose; }, [onClose]);
     const backdropRef = React.useRef<HTMLDivElement>(null);
     const containerRef = React.useRef<HTMLDivElement>(null);
     const arrowRef = React.useRef<SVGSVGElement | null>(null);
@@ -58,7 +60,7 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
         if (!isOpen) return;
 
         const handleEsc = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
+            if (e.key === 'Escape') onCloseRef.current();
         };
 
         const handleArrowKeys = (e: KeyboardEvent) => {
@@ -74,6 +76,25 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
             }
         };
 
+        const opener = document.activeElement as HTMLElement | null;
+        const handleTab = (e: KeyboardEvent) => {
+            if (e.key !== 'Tab') return;
+            const root = containerRef.current;
+            if (!root) return;
+            const items = Array.from(root.querySelectorAll<HTMLElement>(
+                'button:not([disabled]), a[href], video[controls], iframe, [tabindex]:not([tabindex="-1"])'
+            )).filter(el => el.getClientRects().length > 0 && !el.closest('[inert]'));
+            const first = items[0], last = items[items.length - 1];
+            if (!first) return;
+            const active = document.activeElement;
+            if (e.shiftKey && (active === first || !root.contains(active))) {
+                e.preventDefault(); last.focus();
+            } else if (!e.shiftKey && (active === last || !root.contains(active))) {
+                e.preventDefault(); first.focus();
+            }
+        };
+        document.addEventListener('keydown', handleTab);
+        const focusTimer = window.setTimeout(() => containerRef.current?.querySelector<HTMLElement>('.close-btn-panel')?.focus({ preventScroll: true }), 60);
         document.addEventListener('keydown', handleEsc);
         document.addEventListener('keydown', handleArrowKeys);
 
@@ -83,10 +104,13 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
         }
 
         return () => {
+            clearTimeout(focusTimer);
+            document.removeEventListener('keydown', handleTab);
+            if (opener?.isConnected) opener.focus({ preventScroll: true });
             document.removeEventListener('keydown', handleEsc);
             document.removeEventListener('keydown', handleArrowKeys);
         };
-    }, [isOpen, onClose]);
+    }, [isOpen]);
 
     React.useEffect(() => {
         if (!isOpen) return;
@@ -131,7 +155,7 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                     }
                 });
             },
-            { threshold: 0.05 }
+            { root: container, threshold: 0 }
         );
 
         const sections = container.querySelectorAll('.story-section, .story-media');
@@ -289,13 +313,13 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
     return (
         <div
             ref={backdropRef}
-            className="collab-modal-backdrop"
+            className="collab-modal-backdrop r-modal-backdrop"
             onClick={handleBackdropClick}
             role="dialog"
             aria-modal="true"
             aria-label={data.name}
         >
-            <div ref={containerRef} className="collab-modal-container">
+            <div ref={containerRef} className="collab-modal-container r-modal-shell" data-hero-reading={scrollProgress > 0 && activeSection > 0 ? '' : undefined}>
                 {/* Progress system — same 3-col grid as the achievement modal */}
                 <div className="progress-system">
                     <div className="progress-bar" style={{ width: `${scrollProgress * 100}%` }} />
@@ -332,7 +356,7 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 </div>
 
                 {/* HERO */}
-                <div id="collab-hero" className="hero-section" onMouseEnter={triggerArrowBounce}>
+                <div id="collab-hero" className="modal-hero" onMouseEnter={triggerArrowBounce}>
                     {data.images && data.images[0] ? (
                         <>
                             <img src={data.images[0]} alt={data.name} className="hero-image" />
@@ -369,27 +393,26 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                         </h1>
 
                         <p className="hero-hook">{data.description}</p>
-                    </div>
-
-                    <button
-                        className="scroll-indicator"
-                        onClick={() => scrollToSection('collab-summary')}
-                        aria-label="Scroll to content"
-                    >
-                        <span className="scroll-text">Read More</span>
-                        <svg
-                            ref={arrowRef}
-                            className="scroll-arrow"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
+                        <button
+                            className="scroll-indicator"
+                            onClick={() => scrollToSection('collab-summary')}
+                            aria-label="Scroll to content"
                         >
-                            <path d="M12 5v14M19 12l-7 7-7-7" />
-                        </svg>
-                    </button>
+                            <span className="scroll-text">Read More</span>
+                            <svg
+                                ref={arrowRef}
+                                className="scroll-arrow"
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                            >
+                                <path d="M12 5v14M19 12l-7 7-7-7" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 {/* SUMMARY */}
@@ -494,7 +517,7 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
 
             <style jsx>{`
                 /* Presentation system mirrors AchievementModal (the reference modal):
-                   vmin-scaled type/spacing, min(90vmin, 900px) square container, one
+                   vmin-scaled type/spacing, min(calc(90 * var(--r-modal-unit)), 900px) square container, one
                    centered story column. Collab-specific bits (info cards, outcomes,
                    website button) restyled into the same language; gold = site amber. */
 
@@ -517,9 +540,10 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 .collab-modal-container {
-                    width: min(90vmin, 900px);
-                    height: min(90vmin, 900px);
-                    aspect-ratio: 1 / 1;
+                    
+                    
+                    
+                    
                     background: #000;
                     border: 1px solid rgba(255, 255, 255, 0.1);
                     overflow-y: auto;
@@ -550,12 +574,12 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                     background: rgba(0, 0, 0, 0.95);
                     backdrop-filter: blur(10px);
                     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-                    display: grid;
-                    grid-template-columns: 1fr auto 1fr;
-                    align-items: center;
-                    padding: 0 clamp(12px, 2vmin, 20px);
-                    height: clamp(50px, 7vmin, 60px);
-                    overflow: hidden;
+                    
+                    
+                    
+                    
+                    
+                    
                 }
 
                 .progress-bar {
@@ -567,51 +591,41 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                     transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
                 }
 
-                .panel-left {
-                    display: flex;
-                    align-items: center;
-                    height: 100%;
-                }
+                
 
                 .type-chip {
                     display: flex;
                     align-items: center;
-                    gap: clamp(6px, 1vmin, 8px);
+                    gap: var(--mh-pad);
                 }
 
                 .type-dot {
-                    width: clamp(8px, 1.2vmin, 10px);
-                    height: clamp(8px, 1.2vmin, 10px);
+                    width: clamp(8px, calc(1.2 * var(--r-modal-unit)), 10px);
+                    height: clamp(8px, calc(1.2 * var(--r-modal-unit)), 10px);
                     border-radius: 50%;
                     background: rgba(${GOLD}, 0.9);
                 }
 
                 .type-label {
-                    font: 600 clamp(9px, 1.3vmin, 11px)/1 'Rajdhani', monospace;
-                    letter-spacing: 0.12em;
+                    font: 600 var(--mh-context)/1 'Rajdhani', monospace;
+                    letter-spacing: var(--mh-tracking);
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.8);
                     white-space: nowrap;
                 }
 
-                .section-dots {
-                    display: flex;
-                    gap: clamp(16px, 3vmin, 32px);
-                    justify-content: center;
-                    align-items: center;
-                    transform: translateY(2px);
-                }
+                
 
                 .section-dot {
                     position: relative;
                     background: transparent;
                     border: none;
                     cursor: pointer;
-                    padding: clamp(6px, 1vmin, 8px);
+                    padding: var(--mh-pad);
                     display: flex;
                     flex-direction: column;
                     align-items: center;
-                    gap: clamp(6px, 1vmin, 8px);
+                    gap: var(--mh-pad);
                     transition: all 0.3s ease;
                 }
 
@@ -620,8 +634,8 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 .section-dot-inner {
-                    width: clamp(8px, 1.2vmin, 10px);
-                    height: clamp(8px, 1.2vmin, 10px);
+                    width: var(--mh-dot);
+                    height: var(--mh-dot);
                     background: rgba(255, 255, 255, 0.2);
                     border: 2px solid rgba(255, 255, 255, 0.4);
                     border-radius: 50%;
@@ -641,8 +655,8 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 .section-label {
-                    font: 400 clamp(8px, 1.2vmin, 10px)/1 'Rajdhani', monospace;
-                    letter-spacing: 0.12em;
+                    font: 400 var(--mh-label)/1 'Rajdhani', monospace;
+                    letter-spacing: var(--mh-tracking);
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.5);
                     white-space: nowrap;
@@ -658,13 +672,14 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 .close-btn-panel {
-                    width: clamp(28px, 4vmin, 32px);
-                    height: clamp(28px, 4vmin, 32px);
+                    position: relative;
+                    width: var(--mh-close);
+                    height: var(--mh-close);
                     background: transparent;
                     border: 1px solid rgba(255, 255, 255, 0.2);
                     cursor: pointer;
                     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-                    overflow: hidden;
+                    overflow: visible;
                     justify-self: end;
                 }
 
@@ -675,8 +690,8 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
 
                 .close-icon {
                     position: relative;
-                    width: clamp(12px, 1.8vmin, 14px);
-                    height: clamp(12px, 1.8vmin, 14px);
+                    width: var(--mh-icon);
+                    height: var(--mh-icon);
                     margin: auto;
                 }
 
@@ -703,12 +718,12 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 /* ===== Hero ===== */
-                .hero-section {
+                .modal-hero {
                     position: relative;
                     width: 100%;
-                    aspect-ratio: 4 / 3;
-                    display: flex;
-                    align-items: flex-end;
+                    
+                    
+                    
                     overflow: hidden;
                     background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
                 }
@@ -727,8 +742,8 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                     top: 50%;
                     left: 50%;
                     transform: translate(-50%, -50%);
-                    width: clamp(140px, 25vmin, 200px);
-                    height: clamp(140px, 25vmin, 200px);
+                    width: clamp(140px, calc(25 * var(--r-modal-unit)), 200px);
+                    height: clamp(140px, calc(25 * var(--r-modal-unit)), 200px);
                     display: flex;
                     align-items: center;
                     justify-content: center;
@@ -756,17 +771,14 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 .hero-content {
                     position: relative;
                     z-index: 2;
-                    padding: clamp(30px, 5vmin, 60px);
-                    /* extra bottom clearance so a two-line hook never collides with
-                       the READ MORE indicator that overlaps the hero's bottom edge */
-                    padding-bottom: clamp(48px, 8vmin, 72px);
+                    padding: var(--r-modal-copy-pad-top) clamp(30px, calc(5 * var(--r-modal-unit)), 60px) var(--r-modal-copy-pad-bottom);
                     width: 100%;
                 }
 
                 .hero-meta {
                     display: flex;
                     align-items: center;
-                    gap: clamp(10px, 1.5vmin, 16px);
+                    gap: clamp(10px, calc(1.5 * var(--r-modal-unit)), 16px);
                     margin-bottom: 2px;
                     opacity: 0;
                     animation: fadeInUp 0.6s 0.2s ease forwards;
@@ -774,7 +786,7 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 .meta-item {
-                    font: 400 clamp(9px, 1.3vmin, 11px)/1 'Rajdhani', monospace;
+                    font: 400 clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.15em;
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.6);
@@ -785,9 +797,9 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 .hero-title {
-                    font: 700 clamp(28px, 5vmin, 64px)/1 'Rajdhani', monospace;
+                    font: 700 clamp(28px, calc(5 * var(--r-modal-unit)), 64px)/1 'Rajdhani', monospace;
                     color: #fff;
-                    margin: 0 0 clamp(8px, 1.2vmin, 10px) 0;
+                    margin: 0 0 clamp(8px, calc(1.2 * var(--r-modal-unit)), 10px) 0;
                     letter-spacing: -0.02em;
                     opacity: 0;
                     animation: fadeInUp 0.6s 0.3s ease forwards;
@@ -799,20 +811,17 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 .hero-hook {
-                    font: 400 clamp(14px, 2vmin, 22px)/1.4 'Rajdhani', monospace;
+                    font: 400 clamp(14px, calc(2 * var(--r-modal-unit)), 22px)/1.4 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.9);
-                    margin: 0 0 6px 0;
+                    margin: 0;
                     max-width: 650px;
                     opacity: 0;
                     animation: fadeInUp 0.6s 0.4s ease forwards;
                 }
 
                 .scroll-indicator {
-                    position: absolute;
-                    bottom: clamp(-10px, -1.5vmin, -15px);
-                    left: 0;
-                    right: 0;
-                    margin: 0 auto;
+                    position: relative;
+                    margin: var(--r-modal-invitation-gap) auto 0;
                     width: max-content;
                     background: transparent;
                     border: none;
@@ -821,11 +830,11 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                     opacity: 0;
                     animation: fadeInUp 0.8s 0.8s ease forwards;
                     transition: transform 0.3s ease;
-                    padding: clamp(15px, 2.5vmin, 20px);
+                    padding: 0 clamp(15px, calc(2.5 * var(--r-modal-unit)), 20px);
                     display: flex;
                     flex-direction: column;
                     align-items: center;
-                    gap: clamp(6px, 1vmin, 8px);
+                    gap: clamp(6px, calc(1 * var(--r-modal-unit)), 8px);
                 }
 
                 .scroll-indicator:hover {
@@ -833,7 +842,7 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 .scroll-text {
-                    font: 400 clamp(10px, 1.5vmin, 13px)/1 'Rajdhani', monospace;
+                    font: 400 clamp(10px, calc(1.5 * var(--r-modal-unit)), 13px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.12em;
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.7);
@@ -849,8 +858,8 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                     stroke: rgba(255, 255, 255, 0.5);
                     transition: stroke 0.3s ease;
                     display: block;
-                    width: clamp(20px, 3vmin, 24px);
-                    height: clamp(20px, 3vmin, 24px);
+                    width: clamp(20px, calc(3 * var(--r-modal-unit)), 24px);
+                    height: clamp(20px, calc(3 * var(--r-modal-unit)), 24px);
                 }
 
                 .scroll-arrow-anim {
@@ -877,9 +886,9 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 .section-header {
                     display: flex;
                     align-items: center;
-                    gap: clamp(12px, 2vmin, 16px);
-                    margin-bottom: clamp(30px, 4vmin, 40px);
-                    padding: 0 clamp(30px, 4vmin, 60px) clamp(12px, 2vmin, 16px) clamp(30px, 4vmin, 60px);
+                    gap: clamp(12px, calc(2 * var(--r-modal-unit)), 16px);
+                    margin-bottom: clamp(30px, calc(4 * var(--r-modal-unit)), 40px);
+                    padding: 0 clamp(30px, calc(4 * var(--r-modal-unit)), 60px) clamp(12px, calc(2 * var(--r-modal-unit)), 16px) clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                     max-width: 900px;
                     margin-left: auto;
                     margin-right: auto;
@@ -900,17 +909,17 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 .section-header > div:first-child {
                     display: flex;
                     align-items: center;
-                    gap: clamp(12px, 2vmin, 16px);
+                    gap: clamp(12px, calc(2 * var(--r-modal-unit)), 16px);
                 }
 
                 .section-number {
-                    font: 700 clamp(24px, 3.5vmin, 32px)/1 'Rajdhani', monospace;
+                    font: 700 clamp(24px, calc(3.5 * var(--r-modal-unit)), 32px)/1 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.5);
                     letter-spacing: -0.02em;
                 }
 
                 .section-title {
-                    font: 500 clamp(9px, 1.3vmin, 11px)/1 'Rajdhani', monospace;
+                    font: 500 clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.2em;
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.7);
@@ -918,13 +927,13 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
 
                 .read-time-wrapper {
                     position: absolute;
-                    right: clamp(30px, 4vmin, 60px);
+                    right: clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                     top: 50%;
                     transform: translateY(-50%);
                     display: flex;
                     align-items: center;
-                    gap: clamp(4px, 0.7vmin, 6px);
-                    font: 400 clamp(9px, 1.3vmin, 11px)/1 'Rajdhani', monospace;
+                    gap: clamp(4px, calc(0.7 * var(--r-modal-unit)), 6px);
+                    font: 400 clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.15em;
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.6);
@@ -934,26 +943,26 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 .read-time-wrapper svg {
                     opacity: 0.7;
                     flex-shrink: 0;
-                    width: clamp(10px, 1.5vmin, 12px);
-                    height: clamp(10px, 1.5vmin, 12px);
+                    width: clamp(10px, calc(1.5 * var(--r-modal-unit)), 12px);
+                    height: clamp(10px, calc(1.5 * var(--r-modal-unit)), 12px);
                 }
 
                 /* ===== Summary ===== */
                 .summary-section {
-                    padding: clamp(30px, 4vmin, 50px) 0;
+                    padding: clamp(30px, calc(4 * var(--r-modal-unit)), 50px) 0;
                     background: transparent;
                 }
 
                 .summary-content {
                     max-width: 900px;
                     margin: 0 auto;
-                    padding: 0 clamp(30px, 4vmin, 60px);
+                    padding: 0 clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                 }
 
                 .summary-text {
-                    font: 400 clamp(15px, 2.2vmin, 20px)/1.6 'Rajdhani', monospace;
+                    font: 400 clamp(15px, calc(2.2 * var(--r-modal-unit)), 20px)/1.6 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.85);
-                    margin: 0 0 clamp(28px, 4vmin, 40px) 0;
+                    margin: 0 0 clamp(28px, calc(4 * var(--r-modal-unit)), 40px) 0;
                     text-align: center;
                     max-width: min(700px, 90%);
                     margin-left: auto;
@@ -962,14 +971,14 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
 
                 .summary-info {
                     display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(clamp(180px, 28vmin, 250px), 1fr));
-                    gap: clamp(12px, 2.2vmin, 20px);
+                    grid-template-columns: repeat(auto-fit, minmax(clamp(180px, calc(28 * var(--r-modal-unit)), 250px), 1fr));
+                    gap: clamp(12px, calc(2.2 * var(--r-modal-unit)), 20px);
                     max-width: 800px;
                     margin: 0 auto;
                 }
 
                 .info-card {
-                    padding: clamp(16px, 2.7vmin, 24px);
+                    padding: clamp(16px, calc(2.7 * var(--r-modal-unit)), 24px);
                     background: rgba(255, 255, 255, 0.05);
                     border: 1px solid rgba(255, 255, 255, 0.15);
                     position: relative;
@@ -1002,11 +1011,11 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 .info-label {
-                    font: 600 clamp(9px, 1.3vmin, 11px)/1 'Rajdhani', monospace;
+                    font: 600 clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.2em;
                     text-transform: uppercase;
                     color: rgba(255, 255, 255, 0.7);
-                    margin-bottom: clamp(8px, 1.4vmin, 12px);
+                    margin-bottom: clamp(8px, calc(1.4 * var(--r-modal-unit)), 12px);
                     transition: color 0.4s ease;
                 }
 
@@ -1015,7 +1024,7 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 .info-value {
-                    font: 400 clamp(14px, 1.9vmin, 16px)/1.4 'Rajdhani', monospace;
+                    font: 400 clamp(14px, calc(1.9 * var(--r-modal-unit)), 16px)/1.4 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.9);
                     transition: color 0.4s ease;
                 }
@@ -1026,21 +1035,21 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
 
                 /* ===== Stakes / outcomes ===== */
                 .stakes-section {
-                    padding: clamp(30px, 4vmin, 50px) 0;
+                    padding: clamp(30px, calc(4 * var(--r-modal-unit)), 50px) 0;
                     background: transparent;
                 }
 
                 .outcomes-grid {
                     display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(clamp(180px, 28vmin, 250px), 1fr));
-                    gap: clamp(12px, 2.2vmin, 20px);
+                    grid-template-columns: repeat(auto-fit, minmax(clamp(180px, calc(28 * var(--r-modal-unit)), 250px), 1fr));
+                    gap: clamp(12px, calc(2.2 * var(--r-modal-unit)), 20px);
                     max-width: 900px;
                     margin: 0 auto;
-                    padding: 0 clamp(30px, 4vmin, 60px);
+                    padding: 0 clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                 }
 
                 .outcome-card {
-                    padding: clamp(16px, 2.7vmin, 24px);
+                    padding: clamp(16px, calc(2.7 * var(--r-modal-unit)), 24px);
                     background: rgba(255, 255, 255, 0.05);
                     border: 1px solid rgba(255, 255, 255, 0.15);
                     position: relative;
@@ -1073,9 +1082,9 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 .outcome-marker {
-                    font: 700 clamp(12px, 1.7vmin, 14px)/1 'Rajdhani', monospace;
+                    font: 700 clamp(12px, calc(1.7 * var(--r-modal-unit)), 14px)/1 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.3);
-                    margin-bottom: clamp(8px, 1.4vmin, 12px);
+                    margin-bottom: clamp(8px, calc(1.4 * var(--r-modal-unit)), 12px);
                     transition: color 0.4s ease;
                 }
 
@@ -1084,7 +1093,7 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 .outcome-card p {
-                    font: 400 clamp(14px, 1.9vmin, 16px)/1.6 'Rajdhani', monospace;
+                    font: 400 clamp(14px, calc(1.9 * var(--r-modal-unit)), 16px)/1.6 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.9);
                     margin: 0;
                     transition: color 0.4s ease;
@@ -1096,14 +1105,14 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
 
                 /* ===== Story (markdown) — ONE centered column, same as the graph modal ===== */
                 .story-content {
-                    padding: clamp(30px, 4vmin, 50px) 0;
+                    padding: clamp(30px, calc(4 * var(--r-modal-unit)), 50px) 0;
                     max-width: 900px;
                     margin: 0 auto;
                 }
 
                 .story-content .section-header {
-                    margin: 0 0 clamp(35px, 5vmin, 50px) 0;
-                    padding: 0 clamp(30px, 4vmin, 60px) clamp(12px, 2vmin, 16px) clamp(30px, 4vmin, 60px);
+                    margin: 0 0 clamp(35px, calc(5 * var(--r-modal-unit)), 50px) 0;
+                    padding: 0 clamp(30px, calc(4 * var(--r-modal-unit)), 60px) clamp(12px, calc(2 * var(--r-modal-unit)), 16px) clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                 }
 
                 /* The markdown subtree is memoized (built inside useMemo), and styled-jsx
@@ -1122,9 +1131,9 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 :global(.collab-modal-container .story-h2) {
-                    font: 700 clamp(22px, 3.5vmin, 34px)/1.2 'Rajdhani', monospace;
+                    font: 700 clamp(22px, calc(3.5 * var(--r-modal-unit)), 34px)/1.2 'Rajdhani', monospace;
                     color: #fff;
-                    margin: clamp(40px, 6vmin, 60px) auto clamp(18px, 2.5vmin, 24px) auto;
+                    margin: clamp(40px, calc(6 * var(--r-modal-unit)), 60px) auto clamp(18px, calc(2.5 * var(--r-modal-unit)), 24px) auto;
                     position: relative;
                     padding-left: 0;
                 }
@@ -1133,9 +1142,9 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                     position: absolute;
                     left: 0;
                     top: 50%;
-                    transform: translateY(-50%) translateX(calc(-100% - clamp(20px, 3vmin, 28px)));
-                    width: clamp(18px, 2.5vmin, 22px);
-                    height: clamp(18px, 2.5vmin, 22px);
+                    transform: translateY(-50%) translateX(calc(-100% - clamp(20px, calc(3 * var(--r-modal-unit)), 28px)));
+                    width: clamp(18px, calc(2.5 * var(--r-modal-unit)), 22px);
+                    height: clamp(18px, calc(2.5 * var(--r-modal-unit)), 22px);
                     display: flex;
                     align-items: center;
                     justify-content: center;
@@ -1156,11 +1165,11 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 :global(.collab-modal-container .story-h3) {
-                    font: 600 clamp(17px, 2.5vmin, 24px)/1.3 'Rajdhani', monospace;
+                    font: 600 clamp(17px, calc(2.5 * var(--r-modal-unit)), 24px)/1.3 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.9);
-                    margin: clamp(30px, 4vmin, 40px) auto clamp(12px, 2vmin, 16px) auto;
+                    margin: clamp(30px, calc(4 * var(--r-modal-unit)), 40px) auto clamp(12px, calc(2 * var(--r-modal-unit)), 16px) auto;
                     position: relative;
-                    padding-left: clamp(20px, 3vmin, 24px);
+                    padding-left: clamp(20px, calc(3 * var(--r-modal-unit)), 24px);
                 }
 
                 :global(.collab-modal-container .story-h3::before) {
@@ -1171,9 +1180,9 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 :global(.collab-modal-container .story-p) {
-                    font: 400 clamp(15px, 2vmin, 17px)/1.7 'Rajdhani', monospace;
+                    font: 400 clamp(15px, calc(2 * var(--r-modal-unit)), 17px)/1.7 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.75);
-                    margin: clamp(16px, 2.5vmin, 20px) auto;
+                    margin: clamp(16px, calc(2.5 * var(--r-modal-unit)), 20px) auto;
                 }
 
                 :global(.collab-modal-container .story-emphasis) {
@@ -1183,8 +1192,8 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 :global(.collab-modal-container .story-list) {
-                    margin: clamp(12px, 2vmin, 16px) auto;
-                    padding-left: clamp(1rem, 2.5vmin, 1.25rem);
+                    margin: clamp(12px, calc(2 * var(--r-modal-unit)), 16px) auto;
+                    padding-left: clamp(calc(1 * var(--legacy-rem)), calc(2.5 * var(--r-modal-unit)), calc(1.25 * var(--legacy-rem)));
                     list-style-position: outside;
                 }
 
@@ -1197,20 +1206,20 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 }
 
                 :global(.collab-modal-container .story-li) {
-                    margin: clamp(4px, 0.7vmin, 6px) 0;
+                    margin: clamp(4px, calc(0.7 * var(--r-modal-unit)), 6px) 0;
                     color: rgba(255, 255, 255, 0.75);
-                    font: 400 clamp(15px, 2vmin, 17px)/1.7 'Rajdhani', monospace;
+                    font: 400 clamp(15px, calc(2 * var(--r-modal-unit)), 17px)/1.7 'Rajdhani', monospace;
                 }
 
                 :global(.collab-modal-container .story-li > ul),
                 :global(.collab-modal-container .story-li > ol) {
-                    margin-top: clamp(6px, 1vmin, 8px);
-                    margin-bottom: clamp(6px, 1vmin, 8px);
+                    margin-top: clamp(6px, calc(1 * var(--r-modal-unit)), 8px);
+                    margin-bottom: clamp(6px, calc(1 * var(--r-modal-unit)), 8px);
                 }
 
                 :global(.collab-modal-container .story-quote) {
-                    margin: clamp(35px, 5vmin, 50px) auto;
-                    padding: clamp(24px, 3.5vmin, 32px);
+                    margin: clamp(35px, calc(5 * var(--r-modal-unit)), 50px) auto;
+                    padding: clamp(24px, calc(3.5 * var(--r-modal-unit)), 32px);
                     position: relative;
                     background: transparent;
                     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -1218,17 +1227,17 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
 
                 :global(.collab-modal-container .quote-mark) {
                     position: absolute;
-                    top: clamp(-8px, -1.2vmin, -10px);
-                    left: clamp(15px, 2.5vmin, 20px);
-                    font-size: clamp(36px, 5vmin, 48px);
+                    top: clamp(-8px, calc(-1.2 * var(--r-modal-unit)), -10px);
+                    left: clamp(15px, calc(2.5 * var(--r-modal-unit)), 20px);
+                    font-size: clamp(36px, calc(5 * var(--r-modal-unit)), 48px);
                     color: rgba(255, 255, 255, 0.1);
                     font-family: Georgia, serif;
                     background: #000;
-                    padding: 0 clamp(8px, 1.2vmin, 10px);
+                    padding: 0 clamp(8px, calc(1.2 * var(--r-modal-unit)), 10px);
                 }
 
                 :global(.collab-modal-container .story-quote p) {
-                    font: 500 clamp(16px, 2.5vmin, 20px)/1.5 'Rajdhani', monospace;
+                    font: 500 clamp(16px, calc(2.5 * var(--r-modal-unit)), 20px)/1.5 'Rajdhani', monospace;
                     font-style: italic;
                     color: rgba(255, 255, 255, 0.8);
                     margin: 0;
@@ -1239,8 +1248,8 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                    achievement story images. span-based because it sits inside a <p>. */
                 :global(.collab-modal-container .story-media) {
                     display: block;
-                    margin-top: clamp(35px, 5vmin, 50px);
-                    margin-bottom: clamp(35px, 5vmin, 50px);
+                    margin-top: clamp(35px, calc(5 * var(--r-modal-unit)), 50px);
+                    margin-bottom: clamp(35px, calc(5 * var(--r-modal-unit)), 50px);
                     opacity: 0;
                     transform: translateY(30px);
                     transition: all 0.6s ease;
@@ -1265,14 +1274,14 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
 
                 :global(.collab-modal-container .story-media img) {
                     height: auto;
-                    max-height: clamp(300px, 45vmin, 400px);
+                    max-height: clamp(300px, calc(45 * var(--r-modal-unit)), 400px);
                     object-fit: cover;
                 }
 
                 :global(.collab-modal-container .story-media-caption) {
                     display: block;
-                    padding: clamp(10px, 1.5vmin, 12px) 0 0;
-                    font: 400 clamp(10px, 1.5vmin, 12px)/1.4 'Rajdhani', monospace;
+                    padding: clamp(10px, calc(1.5 * var(--r-modal-unit)), 12px) 0 0;
+                    font: 400 clamp(10px, calc(1.5 * var(--r-modal-unit)), 12px)/1.4 'Rajdhani', monospace;
                     color: rgba(255, 255, 255, 0.5);
                     letter-spacing: 0.06em;
                     text-transform: uppercase;
@@ -1280,7 +1289,7 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
 
                 /* ===== Footer ===== */
                 .footer-section {
-                    padding: clamp(30px, 4vmin, 40px) clamp(30px, 4vmin, 60px);
+                    padding: clamp(30px, calc(4 * var(--r-modal-unit)), 40px) clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
                     border-top: 1px solid rgba(255, 255, 255, 0.05);
                     background: rgba(0, 0, 0, 0.5);
                     display: flex;
@@ -1291,12 +1300,12 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                 .website-button {
                     display: inline-flex;
                     align-items: center;
-                    gap: clamp(8px, 1.4vmin, 12px);
-                    padding: clamp(14px, 2vmin, 18px) clamp(24px, 4vmin, 36px);
+                    gap: clamp(8px, calc(1.4 * var(--r-modal-unit)), 12px);
+                    padding: clamp(14px, calc(2 * var(--r-modal-unit)), 18px) clamp(24px, calc(4 * var(--r-modal-unit)), 36px);
                     background: transparent;
                     border: 1px solid rgba(255, 255, 255, 0.3);
                     color: rgba(255, 255, 255, 0.9);
-                    font: 600 clamp(11px, 1.6vmin, 14px)/1 'Rajdhani', monospace;
+                    font: 600 clamp(11px, calc(1.6 * var(--r-modal-unit)), 14px)/1 'Rajdhani', monospace;
                     letter-spacing: 0.12em;
                     text-transform: uppercase;
                     text-decoration: none;
@@ -1353,42 +1362,22 @@ export default function CollaborationModal({ data, isOpen, onClose, logo, href, 
                    desktop window must keep the one-row header and the 4/3 hero;
                    the vmin clamps handle the shrink. Mobile redo comes later. ===== */
                 @media (max-width: 480px) {
-                    .progress-system {
-                        grid-template-columns: 1fr;
-                        grid-template-rows: auto auto auto;
-                        padding: clamp(10px, 1.5vmin, 12px);
-                        gap: clamp(10px, 1.5vmin, 12px);
-                        height: auto;
-                    }
+                    
 
-                    .panel-left {
-                        order: 2;
-                        height: auto;
-                        justify-content: center;
-                    }
+                    
 
-                    .section-dots {
-                        order: 1;
-                        gap: clamp(12px, 2vmin, 20px);
-                    }
+                    
 
-                    .close-btn-panel {
-                        order: 3;
-                        justify-self: center;
-                    }
+                    
 
                     .summary-info,
                     .outcomes-grid {
                         grid-template-columns: 1fr;
                     }
 
-                    .collab-modal-backdrop {
-                        padding: 6px;
-                    }
+                    
 
-                    .section-label {
-                        display: none;
-                    }
+                    
                 }
 
                 @media (prefers-reduced-motion: reduce) {

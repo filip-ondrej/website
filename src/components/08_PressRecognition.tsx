@@ -3,6 +3,7 @@
 import React from 'react';
 import { LineAnchor } from '@/components/00_LineAnchor';
 import { useScrollLock } from '@/lib/useScrollLock';
+import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
 
 type VideoItem = {
     id: string;
@@ -71,100 +72,63 @@ const getVimeoId = (url?: string) => {
 };
 
 export default function Recognition() {
-    /* ---------------------------------
-       responsive layout math
-    --------------------------------- */
-    // 1440 (the design reference), NOT 0: with 0 every derived size collapsed in
-    // the SSR/static-export HTML — the section rendered flat, crawlers saw a
-    // collapsed cage, and below-fold lazy media measured as "near viewport" on
-    // first paint and loaded early. The layout effect corrects to the real width
-    // before the first client paint, so nothing visible changes at runtime.
-    const [vw, setVw] = React.useState(1440);
-
+    // CSS resolves canonical rails/rhythm and a carousel-specific frame width.
+    // Read the probes, never duplicate the canonical formulas in JavaScript.
+    const layoutProbeRef = React.useRef<HTMLDivElement | null>(null);
+    const [layout, setLayout] = React.useState({ vw: 1440, inset: 100, frame: 620, nav: 32, pad: 12, trail: 200 });
     React.useLayoutEffect(() => {
-        const onR = () => setVw(window.innerWidth);
-        onR();
-        window.addEventListener('resize', onR);
-        return () => window.removeEventListener('resize', onR);
+        const el = layoutProbeRef.current;
+        if (!el) return;
+        const measure = () => {
+            const [rail, frame, nav, pad, trail] = Array.from(el.children).map(child => child.getBoundingClientRect().width);
+            const nextLayout = { vw: el.getBoundingClientRect().width, inset: rail, frame, nav, pad, trail };
+            setLayout(previous => Object.keys(nextLayout).every(key => Math.abs(previous[key as keyof typeof previous] - nextLayout[key as keyof typeof nextLayout]) < .01) ? previous : nextLayout);
+        };
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        for (const child of el.children) observer.observe(child);
+        measure();
+        return () => observer.disconnect();
     }, []);
-
-    // Content cage inset. Track the spine's linear scale (offsetX 100 @ 1440 →
-    // 100/1440 = 0.0694vw) instead of 0.08vw so the content edge moves WITH the
-    // spine at every width instead of only matching near 1440. Mirror the gutter
-    // token's clamp [2rem, …, 6.25rem] in px (root font-size is fluid: 16px@1440,
-    // clamped [11,22]) so the edge aligns to var(--gutter). No-op @1440: rem=16 →
-    // floor 32, cap 100; spine term 0.0694*1440=100 → min(100,100)=100. (was: max(20, min(vw*0.08, 100))=100)
-    const fluidRem = Math.min(22, Math.max(11, (0.25 * 16) + 0.833 * (vw / 100)));
-    const INSET = Math.min(6.25 * fluidRem, Math.max(2 * fluidRem, vw * (100 / 1440)));
-
-    // NAV_SIZE / HEADER_PAD drove the vertical cage anchor (TOP_Y) via a hard
-    // 640px step that made the cage top + bottom line-anchors JUMP. Make them a
-    // single continuous linear scale off the spine factor. No-op @1440: factor=1
-    // → NAV_SIZE=32, HEADER_PAD=12. (was: vw<=640 ? 28/8 : 32/12)
-    const uiScale = Math.min(1.6, Math.max(0.18, vw / 1440));
-    const NAV_SIZE = 32 * uiScale;
-    const HEADER_PAD = 12 * uiScale;
-
-    // cage constants
+    const { vw, inset: INSET, frame: frameWidth, nav: NAV_SIZE, pad: HEADER_PAD, trail: EXTRA_BOTTOM_SPACE } = layout;
     const TOP_Y = NAV_SIZE + HEADER_PAD * 2;
-    // Continuous instead of a 640px step that snapped svgHeight + under-right
-    // anchor. No-op @1440: 200*1=200. (was: vw<=640 ? 100 : 200)
-    const EXTRA_BOTTOM_SPACE = 200 * uiScale;
-    const MID_RATIO = 0.5;
     const CAP_OFFSET = TOP_Y;
-
-    // aspect guess
-    const ASPECT_W = 16;
-    const ASPECT_H = 11;
-
-    // x positions
     const xL = INSET;
-    const xR = Math.max(INSET, vw - INSET);
-    const xM = xL + (xR - xL) * MID_RATIO;
-
-    // frame width
-    const frameWidth = xM - xL;
-
-    /* ---------------------------------
-       card size + dynamic frame height
-    --------------------------------- */
-    // Continuous instead of a 640px step that snapped card width / side gap.
-    // Eased between the wide value (0.92) and the small-screen value (0.96) over
-    // the 640→360 band. No-op @1440: factor clamps to 1 → 0.92. (was: vw<=640 ? 0.96 : 0.92)
-    const cardScaleT = Math.min(1, Math.max(0, (640 - vw) / (640 - 360)));
-    const CARD_SCALE = 0.92 + 0.04 * cardScaleT;
+    // Card dividers follow the cell pitch independently of ProgressLine.
+    const cellPitch = frameWidth;
+    const xM = xL + cellPitch;
+    const CARD_SCALE = .92;
     const cardOuterW = frameWidth * CARD_SCALE;
     const sideGap = (frameWidth - cardOuterW) / 2;
     const cardOffsetX = sideGap;
-
-    const guessedCardHeight = frameWidth * (ASPECT_H / ASPECT_W) + 64;
     const [measuredCardH, setMeasuredCardH] = React.useState<number | null>(null);
-    const cardHeight = measuredCardH ?? guessedCardHeight;
-
+    const cardHeight = measuredCardH ?? cardOuterW * 9 / 16 + 130;
     const frameHeight = cardHeight + sideGap * 2;
     const verticalPadding = sideGap;
-
-    // y coords (bottom of cage is key for line anchors)
-    const yTop = TOP_Y;
-    const yBottom = yTop + frameHeight;
-    const yCap = yTop - CAP_OFFSET; // 0
-
+    const yTop = TOP_Y, yBottom = yTop + frameHeight, yCap = yTop - CAP_OFFSET;
     const svgHeight = yBottom + EXTRA_BOTTOM_SPACE;
 
     /* ---------------------------------
        carousel state
     --------------------------------- */
     const total = VIDEOS.length;
-    const [currentSlide, setCurrentSlide] = React.useState(0);
+    // The middle copy is the resting position; the adjacent copies fill both
+    // ends during a wrap, including the preview after the last video.
+    const [slidePosition, setSlidePosition] = React.useState(total);
+    const currentSlide = ((slidePosition % total) + total) % total;
 
     // Gate the track's slide transition: OFF for the first paint so the carousel is
     // placed instantly at its correct position (no animating-into-place from the
     // half-settled initial geometry), then ON so user navigation still glides.
     const [animateTrack, setAnimateTrack] = React.useState(false);
     React.useEffect(() => {
-        const id = requestAnimationFrame(() => setAnimateTrack(true));
-        return () => cancelAnimationFrame(id);
-    }, []);
+        if (animateTrack) return;
+        let secondFrame = 0;
+        const firstFrame = requestAnimationFrame(() => {
+            secondFrame = requestAnimationFrame(() => setAnimateTrack(true));
+        });
+        return () => { cancelAnimationFrame(firstFrame); cancelAnimationFrame(secondFrame); };
+    }, [animateTrack]);
 
     // Mount the five looping card players only once the section is within one
     // viewport of view (loading speed: 5 Vimeo boots on page load for a section
@@ -188,15 +152,25 @@ export default function Recognition() {
         return () => io.disconnect();
     }, []);
 
-    const prev = () => setCurrentSlide((i) => (i === 0 ? total - 1 : i - 1));
-    const next = () => setCurrentSlide((i) => (i === total - 1 ? 0 : i + 1));
+    const moveSlide = (direction: number) => {
+        if (!animateTrack) return;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setSlidePosition(position => {
+            if (position < total || position >= total * 2) return position;
+            return reducedMotion
+                ? total + ((position - total + direction + total) % total)
+                : position + direction;
+        });
+    };
+    const prev = () => moveSlide(-1);
+    const next = () => moveSlide(1);
 
     /* ---------------------------------
        header band geometry
     --------------------------------- */
     const headerX = xL;
     const headerY = yCap;
-    const headerW = frameWidth;
+    const headerW = cellPitch;
     const headerH = yTop - yCap;
     const headerPadX = HEADER_PAD;
     const headerPadY = HEADER_PAD;
@@ -204,9 +178,11 @@ export default function Recognition() {
     /* ---------------------------------
        viewport / track geometry
     --------------------------------- */
-    const viewportW = frameWidth * 2.2;
-    const trackW = frameWidth * total;
-    const trackTranslateX = currentSlide * frameWidth;
+    // Keep the continuous strip reaching the viewport edge even after card
+    // growth stops on large screens. Extra cards retain the original teaser role.
+    const viewportW = Math.max(frameWidth * 2.2, vw - xL);
+    const trackW = cellPitch * total * 3;
+    const trackTranslateX = slidePosition * cellPitch;
 
     // card measurement ref (for dynamic height)
     const mainCardRef = React.useRef<HTMLElement | null>(null);
@@ -214,29 +190,17 @@ export default function Recognition() {
     React.useLayoutEffect(() => {
         const el = mainCardRef.current;
         if (!el) return;
-        // Measure now AND keep measuring via a ResizeObserver, so the card height
-        // self-corrects as the card finishes laying out (font swap, Vimeo iframe,
-        // loader clearing). Previously this was a one-shot read: if it ran before the
-        // card settled, the geometry stayed wrong until a slide change re-ran it —
-        // which is why navigating "reset" the layout.
         const measure = () => {
-            const h = el.getBoundingClientRect().height;
-            setMeasuredCardH((prev) => {
-                if (prev !== null && Math.abs(prev - h) <= 2) return prev;
-                // The cage-bottom line anchors ride yBottom, which is derived from this
-                // measurement. Nudge the anchor re-measure path directly (rAF = after
-                // React commits the new layout) instead of relying only on the global
-                // document-height observer — the indirect path sometimes left the
-                // spine's horizontal run floating off the cage line.
-                requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
-                return h;
-            });
+            const h = el.offsetHeight;
+            setMeasuredCardH(previous => previous === h ? previous : h);
         };
         measure();
         const ro = new ResizeObserver(measure);
         ro.observe(el);
         return () => ro.disconnect();
-    }, [currentSlide, vw]);
+    }, [slidePosition]);
+
+    React.useLayoutEffect(() => { requestAnchorMeasurements(); }, [layout, measuredCardH]);
 
     /* ---------------------------------
        video hover + fullscreen
@@ -341,6 +305,9 @@ export default function Recognition() {
     return (
         <>
             <section className="recog-wrap" ref={sectionElRef}>
+                <div ref={layoutProbeRef} className="recog-layout-probe" aria-hidden="true">
+                    {['--r-spine-content-inset', '--rec-frame', '--rec-nav', '--rec-pad', '--rec-trail'].map(property => <i key={property} style={{ width: `var(${property})` }} />)}
+                </div>
                 {/* LINE ANCHORS OVERLAY */}
                 <div className="pointer-events-none absolute inset-0 z-[25]">
                     {/* small top-left anchor */}
@@ -349,6 +316,7 @@ export default function Recognition() {
                             id="recognition-start-left-top"
                             position="left"
                             offsetX={100}
+                            rail="content"
                         />
                     </div>
 
@@ -361,28 +329,33 @@ export default function Recognition() {
                             id="recognition-bottom-left"
                             position="left"
                             offsetX={100}
+                            rail="content"
+                            space="composition"
                         />
                     </div>
                     <div
-                        className="absolute right-0 w-0"
+                        className="absolute inset-x-0"
                         style={{ top: yBottom }}
                     >
                         <LineAnchor
                             id="recognition-bottom-right"
                             position="right"
-                            offsetX={100}
+                            rail="content"
+                            space="composition"
                         />
                     </div>
 
-                    {/* extra point 100px below bottom line on the right */}
+                    {/* Exit stays inside the section's responsive trail. The old
+                        fixed 100px overshot that trail on narrow viewports. */}
                     <div
-                        className="absolute right-0 w-0"
-                        style={{ top: yBottom + 100 }}
+                        className="absolute inset-x-0"
+                        style={{ top: yBottom + Math.min(100, EXTRA_BOTTOM_SPACE) }}
                     >
                         <LineAnchor
                             id="recognition-under-right"
                             position="right"
-                            offsetX={100}
+                            rail="content"
+                            space="composition"
                         />
                     </div>
                 </div>
@@ -394,20 +367,10 @@ export default function Recognition() {
                     height={svgHeight}
                     style={{ height: svgHeight }}
                 >
-                    <line
-                        x1={xM}
-                        y1={yTop}
-                        x2={xM}
-                        y2={yBottom}
-                        className="gridLine"
-                    />
-                    <line
-                        x1={xR}
-                        y1={yTop}
-                        x2={xR}
-                        y2={svgHeight}
-                        className="gridLine"
-                    />
+                    {Array.from({ length: Math.ceil((vw - xL) / cellPitch) }, (_, index) => {
+                        const x = xL + (index + 1) * cellPitch;
+                        return <line key={index} x1={x} y1={yTop} x2={x} y2={yBottom} className="gridLine" />;
+                    })}
                     <line
                         x1={xL}
                         y1={yTop}
@@ -469,8 +432,8 @@ export default function Recognition() {
                             >
                                 <span className="navBtnInner">
                                     <svg
-                                        width={NAV_SIZE - 12}
-                                        height={NAV_SIZE - 12}
+                                        width={Math.max(20, NAV_SIZE - 12)}
+                                        height={Math.max(20, NAV_SIZE - 12)}
                                         viewBox="0 0 24 24"
                                         className="chevronIcon"
                                     >
@@ -495,7 +458,7 @@ export default function Recognition() {
                                 <span className="navBtnInner">
                                     <svg
                                         width={NAV_SIZE - 12}
-                                        height={NAV_SIZE - 12}
+                                        height={Math.max(20, NAV_SIZE - 12)}
                                         viewBox="0 0 24 24"
                                         className="chevronIcon"
                                     >
@@ -527,6 +490,13 @@ export default function Recognition() {
                 >
                     <div
                         className="carouselTrack"
+                        onTransitionEnd={event => {
+                            if (event.target !== event.currentTarget || event.propertyName !== 'transform') return;
+                            if (slidePosition < total || slidePosition >= total * 2) {
+                                setAnimateTrack(false);
+                                setSlidePosition(total + currentSlide);
+                            }
+                        }}
                         style={{
                             width: trackW,
                             height: '100%',
@@ -539,10 +509,12 @@ export default function Recognition() {
                                 : 'none',
                         }}
                     >
-                        {VIDEOS.map((vid, rawIndex) => {
-                            const frameLeft = rawIndex * frameWidth;
-                            const indexLabel = String(rawIndex + 1).padStart(2, '0');
-                            const isMain = rawIndex === currentSlide;
+                        {Array.from({ length: total * 3 }, (_, rawIndex) => {
+                            const logicalIndex = rawIndex % total;
+                            const vid = VIDEOS[logicalIndex];
+                            const frameLeft = rawIndex * cellPitch;
+                            const indexLabel = String(logicalIndex + 1).padStart(2, '0');
+                            const isMain = rawIndex === slidePosition;
 
                             const vimeoId =
                                 getVimeoId(vid.vimeoUrl) ||
@@ -550,8 +522,8 @@ export default function Recognition() {
 
                             // only current + next are fully visible → clickable
                             const isClickable =
-                                rawIndex === currentSlide ||
-                                rawIndex === (currentSlide + 1) % total;
+                                rawIndex === slidePosition ||
+                                rawIndex === slidePosition + 1;
 
                             const handleClick = () => {
                                 if (!isClickable || !vimeoId) return;
@@ -654,7 +626,7 @@ export default function Recognition() {
                                                 xmlns="http://www.w3.org/2000/svg"
                                             >
                                                 <defs>
-                                                    <filter id={`softGlow-${vid.id}`}>
+                                                    <filter id={`softGlow-${vid.id}-${rawIndex}`}>
                                                         <feGaussianBlur
                                                             stdDeviation="2"
                                                             result="coloredBlur"
@@ -669,7 +641,7 @@ export default function Recognition() {
                                                     d="M 25 15 L 25 85 L 85 50 Z"
                                                     fill="white"
                                                     opacity="0.9"
-                                                    filter={`url(#softGlow-${vid.id})`}
+                                                    filter={`url(#softGlow-${vid.id}-${rawIndex})`}
                                                 />
                                             </svg>
                                         </div>
@@ -712,15 +684,26 @@ export default function Recognition() {
                     }
 
                     .recog-wrap {
+                        --rec-compact: clamp(0, calc((1100px - 100vw) / 710px), 1);
+                        --rec-columns: calc(2 - .92 * var(--rec-compact));
+                        --rec-frame: min(56rem, calc((100vw - 2 * var(--r-spine-content-inset)) / var(--rec-columns)));
+                        --rec-nav: clamp(2rem, calc(32 * var(--r-unit)), 3rem);
+                        --rec-pad: var(--r-space-3);
+                        /* Only the following PCB boundary tightens on compact
+                           screens; card geometry and desktop rhythm stay put. */
+                        --rec-trail: calc((200 - 152 * clamp(0, calc((1100px - 100vw) / 332px), 1)) * var(--r-unit));
                         position: relative;
                         background: transparent;
                         color: #fff;
-                        padding-bottom: clamp(40px, 8vw, 80px);
+                        padding-bottom: var(--r-space-16);
                         overflow-x: hidden;
                         font-family: 'Rajdhani', monospace;
                         margin: 0;
                     }
 
+                    .recog-layout-probe { position: absolute; inset: 0 0 auto; height: 0; visibility: hidden; pointer-events: none; }
+                    .recog-layout-probe i { display: block; height: 0; }
+                    @media (max-width: 1099px) { .recog-wrap { --rec-nav: var(--r-control-min); } }
                     .gridSvg {
                         position: absolute;
                         left: 0;
@@ -761,7 +744,7 @@ export default function Recognition() {
                     .counterText {
                         font-family: 'Rajdhani', monospace;
                         font-weight: 600;
-                        font-size: clamp(12px, 2vw, 20px);
+                        font-size: clamp(16px, calc(20 * var(--r-unit)), 24px);
                         line-height: 1;
                         letter-spacing: 0.16em;
                         text-transform: uppercase;
@@ -772,7 +755,7 @@ export default function Recognition() {
                     .navBlock {
                         display: flex;
                         align-items: center;
-                        gap: clamp(4px, 1vw, 8px);
+                        gap: max(8px, calc(var(--r-control-min) - var(--rec-nav) + 4px));
                     }
                     .navBtn {
                         appearance: none;
@@ -794,6 +777,8 @@ export default function Recognition() {
                             transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
                             color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
                     }
+                    .navBtn::before { content: ''; position: absolute; width: max(100%, var(--r-control-min)); height: max(100%, var(--r-control-min)); }
+                    .navBtn:focus-visible, .videoCard:focus-visible { outline: 2px solid rgba(255,255,255,.8); outline-offset: 3px; }
                     .navBtnInner {
                         width: 100%;
                         height: 100%;
@@ -893,7 +878,7 @@ export default function Recognition() {
 
                     .capIndex,
                     .capYear {
-                        font: 600 clamp(9px, 1.5vw, 11px)/1 'Rajdhani', monospace;
+                        font: 600 var(--r-type-label)/1 'Rajdhani', monospace;
                         letter-spacing: 0.16em;
                         color: rgba(255, 255, 255, 0.56);
                         text-transform: uppercase;
@@ -913,7 +898,7 @@ export default function Recognition() {
                     .cardTitle {
                         font-family: 'Rajdhani', monospace;
                         font-weight: 800;
-                        font-size: clamp(15px, 2.8vw, 22px);
+                        font-size: clamp(22px, calc(22 * var(--r-unit)), 30px);
                         line-height: 1.15;
                         color: #fff;
                         margin: 0;
@@ -945,6 +930,10 @@ export default function Recognition() {
                         opacity: 1;
                     }
 
+                    @media (prefers-reduced-motion: reduce) {
+                        .carouselTrack { transition: none !important; }
+                        .videoCard, .navBtn, .navBtnInner, .playOverlay, .playIcon { transition: none !important; }
+                    }
                     /* teaser cards never show play overlay */
                     .videoCard.teaser .playOverlay {
                         opacity: 0 !important;
@@ -974,7 +963,7 @@ export default function Recognition() {
 
                     .videoSourceTag {
                         padding: clamp(4px, 1vw, 5px) clamp(8px, 1.5vw, 10px);
-                        font-size: clamp(9px, 1.5vw, 11px);
+                        font-size: var(--r-type-label);
                         font-weight: 600;
                         line-height: 1;
                         letter-spacing: 0.16em;

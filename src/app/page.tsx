@@ -31,9 +31,11 @@ export default function Home() {
                 <TimelineTitle reserveBelowPx={0} />
                 <ProgressTimeline />
             </div>
-            <div id="projects">
-                <ProjectTitle />
-                <Projects />
+            <div id="projects" className="r-frame" data-responsive-frame>
+                <div className="r-layout">
+                    <ProjectTitle />
+                    <Projects />
+                </div>
             </div>
             <div id="collaborate">
                 <CollaborationTitle />

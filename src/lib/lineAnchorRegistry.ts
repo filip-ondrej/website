@@ -1,3 +1,5 @@
+import { flushSync } from 'react-dom';
+
 type Point = { x: number; y: number };
 type Registration = { measure: () => Point | null };
 
@@ -6,6 +8,15 @@ type Registration = { measure: () => Point | null };
 const owners = new Map<string, Registration>();
 let frame: number | null = null;
 let settleTimer: ReturnType<typeof setTimeout> | null = null;
+const layoutFrames = new Set<(timestamp: number) => void>();
+
+/** Run an anchor-bearing layout update immediately before the batched read.
+ * Normal-flow animations must not depend on the ordering of independent rAFs.
+ * A callback requesting another frame is queued for the next publication. */
+export function requestAnchorLayoutFrame(update: (timestamp: number) => void) {
+    layoutFrames.add(update);
+    requestAnchorMeasurements();
+}
 
 /** Read the complete current registry, then publish once, before this paint. */
 export function requestAnchorMeasurements() {
@@ -13,15 +24,23 @@ export function requestAnchorMeasurements() {
     frame = requestAnimationFrame((timestamp) => {
         // Requests made by a publication listener belong to the NEXT frame.
         frame = null;
+        const updates = [...layoutFrames];
+        layoutFrames.clear();
+        for (const update of updates) update(timestamp);
         const next: Record<string, Point> = {};
         for (const [id, owner] of owners) {
             const point = owner.measure();
             if (point && owners.get(id) === owner) next[id] = point;
         }
-        window.lineAnchors = next;
-        // Publish even if coordinates match: viewport height / drawing budgets
-        // may have changed. Do not suppress later font, media or zoom signals.
-        window.dispatchEvent(new CustomEvent('anchors-updated', { detail: { timestamp } }));
+        const publish = () => {
+            window.lineAnchors = next;
+            // Publish even if coordinates match: viewport height / drawing budgets
+            // may have changed. Do not suppress later font, media or zoom signals.
+            window.dispatchEvent(new CustomEvent('anchors-updated', { detail: { timestamp } }));
+        };
+        // A growing layout and the paths rebuilt from it must reach the same
+        // paint. Ordinary measurement requests retain their existing scheduling.
+        if (updates.length) flushSync(publish); else publish();
     });
 }
 

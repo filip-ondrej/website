@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import React from 'react';
 import { LineAnchor } from '@/components/00_LineAnchor';
+import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
 
 type HeroProps = {
     title?: string;
@@ -40,6 +41,13 @@ export default function Hero({
     const layer3Ref = React.useRef<HTMLDivElement>(null);
     const containerRef = React.useRef<HTMLDivElement>(null);
     const fadeRef = React.useRef<HTMLDivElement>(null);
+
+    React.useEffect(() => {
+        if (!sectionRef.current) return;
+        const observer = new ResizeObserver(requestAnchorMeasurements);
+        observer.observe(sectionRef.current);
+        return () => observer.disconnect();
+    }, []);
 
     const rafRef = React.useRef(0);
     const isInViewRef = React.useRef(false);
@@ -135,22 +143,23 @@ export default function Hero({
     return (
         <section
             ref={sectionRef}
-            className={['hero-section relative w-screen overflow-hidden', className ?? ''].join(' ')}
+            className={['hero-section relative w-full overflow-hidden', className ?? ''].join(' ')}
             style={{
                 isolation: 'isolate',
                 backgroundColor: 'var(--color-bg, #0b0b0d)',
             }}
             aria-label="Hero"
         >
+            <div className="hero-frame r-frame"><div className="hero-layout opening-layout r-layout">
             {/* anchors */}
-            <div className="pointer-events-none absolute top-20 left-0 z-50">
-                <LineAnchor id="hero-top" position="left" offsetX={100} />
+            <div className="opening-anchor-top pointer-events-none absolute inset-x-0 z-50">
+                <LineAnchor id="hero-top" position="left" space="composition" />
             </div>
 
             {/* Layered artwork with zoom/fade container */}
             <div
                 ref={containerRef}
-                className="absolute inset-0"
+                className="hero-art"
                 style={{
                     transform: 'scale3d(1, 1, 1)',
                     opacity: 1,
@@ -182,7 +191,7 @@ export default function Hero({
                                 /* Pin the artwork's bottom to the box bottom so the
                                    meaningful lower portion always stays in view and
                                    any cropping eats the black top first. */
-                                objectPosition: 'center bottom',
+                                objectPosition: 'var(--r-hero-art-position, center bottom)',
                                 /* Modest bottom-anchored zoom to crop the black top
                                    quarter on screens where the image otherwise fits
                                    exactly. Dial 1.12 up for less black / down for more.
@@ -199,10 +208,12 @@ export default function Hero({
                 ))}
             </div>
 
+            {/* Permanent tabletop blend, below the independent scroll fade. */}
+            <div className="hero-bottom-blend pointer-events-none absolute inset-x-0 bottom-0" aria-hidden />
             {/* Bottom fade */}
             <div
                 ref={fadeRef}
-                className="pointer-events-none absolute left-0 right-0 bottom-0"
+                className="hero-fade pointer-events-none absolute left-0 right-0 bottom-0"
                 style={{
                     height: '30%',
                     background: 'linear-gradient(to bottom, transparent 0%, var(--color-bg, #0b0b0d) 100%)',
@@ -214,14 +225,14 @@ export default function Hero({
 
             {/* Title block */}
             <div
-                className="hero-copy pointer-events-none absolute z-30"
+                className="hero-copy r-content pointer-events-none absolute z-30"
             >
                 <div
-                    className="subtitleSize"
+                    className="hero-index"
                     style={{
                         color: 'var(--color-muted)',
                         textShadow: '0 1px 12px rgba(0,0,0,0.4)',
-                        marginBottom: 'var(--space-xs)',
+                        marginBottom: 'var(--r-space-3)',
                     }}
                 >
                     [00] Introduction
@@ -252,12 +263,12 @@ export default function Hero({
 
                 {subtitle && (
                     <p
-                        className="subtitleSize"
+                        className="hero-subtitle"
                         style={{
-                            marginTop: 'var(--space-sm)',
+                            marginTop: 'var(--r-space-6)',
                             color: 'var(--color-muted)',
                             textShadow: '0 1px 12px rgba(0,0,0,0.4)',
-                            maxWidth: '50rem',
+                            maxWidth: 'var(--r-reading-max)',
                         }}
                     >
                         Filip Ondrej — 10 years winning robotics World Championships.<br />
@@ -267,65 +278,12 @@ export default function Hero({
             </div>
 
             <style jsx>{`
-        /* Landscape: fill the viewport height so the artwork bottom meets the
-           screen bottom. svh accounts for mobile browser chrome. */
-        .hero-section {
-          height: 100svh;
-        }
-        /* Portrait: a tall narrow box would force the 16:9 art to overflow
-           sideways (cover scales on height). Size by aspect ratio instead so
-           the whole picture stays visible by width. */
-        @media (orientation: portrait) {
-          .hero-section {
-            height: auto;
-            aspect-ratio: 16 / 9;
-          }
-        }
-
-        /* Title block anchored in rem so it rides the fluid scale engine
-           (1rem scales with the viewport). Was left:200px / bottom:300px. */
-        .hero-copy {
-          /* Continuous: tracks ~2x the spine (spine ~6.94vw, title ~13.9vw),
-             floored at the gutter and capped at 12.5rem (== 200px @ 1440). No
-             breakpoint step, so it never jumps relative to the spine. */
-          left: clamp(var(--gutter), 13.9vw, 12.5rem);
-          /* Middle-left: span the full height and center the copy with flex —
-             NO transform, so the type stays crisp (translateY(-50%) can land on a
-             half-pixel and blur it). */
-          top: 0;
-          bottom: 0;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: flex-start;
-          /* Right edge lands on the gutter regardless of the fluid left. */
-          max-width: calc(100vw - clamp(var(--gutter), 13.9vw, 12.5rem) - var(--gutter));
-        }
-        /* Pure rem so both sizes ride the fluid root font as ONE unit (per the
-           globals scale engine) instead of each running its own vw clamp. The
-           old clamp(px, vw, px) form gave the title and subtitle different
-           lock-in points, so on the way down one would freeze while the other
-           kept shrinking — the staggered, non-uniform scaling. Magnitudes are
-           the originals at 1440 (root = 16px): 92px and 22px. No-op at 1440. */
-        .titleSize {
-          font-size: 5.6rem;   /* 5.75rem is 92px @1440 */
-        }
-        .subtitleSize {
-          font-size: 1.375rem;  /* 22px @1440 */
-        }
-
         /* Gold accent on the punchline word ("ROBOTS?"). */
         .hero-gold {
           background: linear-gradient(135deg, #FEF3C7 0%, #FDE047 25%, #FFD60A 50%, #F59E0B 75%, #B45309 100%);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
-        }
-
-        /* XXS phones: shrink the title below its desktop floor so the long
-           headline fits the gutter-constrained width. */
-        @media (max-width: 480px) {
-          .titleSize { font-size: clamp(22px, 8vw, 44px); }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -336,9 +294,10 @@ export default function Hero({
         }
       `}</style>
 
-            <div className="pointer-events-none absolute bottom-20 left-0 z-50">
-                <LineAnchor id="hero-bottom" position="left" offsetX={100} />
+            <div className="opening-anchor-bottom pointer-events-none absolute inset-x-0 z-50">
+                <LineAnchor id="hero-bottom" position="left" space="composition" />
             </div>
+            </div></div>
         </section>
     );
 }
