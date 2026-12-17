@@ -2,6 +2,10 @@
 
 This document owns mission, copy rules, content locations and the owner-supplied fact bank. [STYLE_GUIDE.md](STYLE_GUIDE.md) owns presentation; [ROADMAP.md](ROADMAP.md) owns unfinished work. Repository cleanup does not change published content or media.
 
+## Fictional prototype refinement — 14 December 2026
+
+The isolated case study now follows AchievementModal’s visual/motion language. Its shortened March 2026 / Rev C / Hamburg metadata remains fictional. Published records/media and all engineering content capabilities are preserved; visual approval remains pending. [Current review](.audit/2026-12-13/engineering-modal-refinement/evidence/REPORT.md).
+
 ## Fictional engineering prototype — 13 December 2026
 
 Kestrel is an isolated local design study, not a published project or owner achievement. All project names, people, roles, trial metrics, results and the attributed quote are invented. The three photos are generated illustrations of the same fictional rover; the inline video is a silent simulated seam-crossing animation. The parametric source, meshes and dimensioned schematic are simplified concept examples, not manufacturing or certification documents. Existing published records and assets remain unchanged. [Prototype and provenance](.audit/2026-12-13/engineering-modal/deliverable/README.md).

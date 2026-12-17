@@ -1,57 +1,53 @@
 {
   "task": {
-    "id": "2026-12-13-engineering-modal-prototype",
-    "date": "2026-12-13",
-    "title": "Kestrel — comprehensive engineering modal prototype",
-    "summary": "An isolated fictional engineering case study demonstrates the available and proposed modal content patterns while preserving the approved production modals.",
+    "id": "2026-12-13-engineering-modal-refinement",
+    "date": "2026-12-14",
+    "title": "Achievement-based engineering modal refinement",
+    "summary": "Refine the isolated Kestrel prototype using the actual approved AchievementModal visual/motion language, retaining its optional engineering content.",
     "changes": [
-      "Create a separate local prototype with five content-generated chapter entries and 17 optional body block types plus the hero.",
-      "Add three coherent generated photos, stationary hero copy with gallery dissolve, a playable local simulated video, and an on-demand interactive CAD assembly.",
-      "Supply six genuine downloadable concept/model/drawing/document files and a lightweight viewer evaluation; add no dependencies or published routes."
+      "Copy current AchievementModal CSS/behavior and existing ProjectModal gallery/document controls into the isolated prototype.",
+      "Restore the hero, metadata, READ THE STORY SVG, typography/editorial rhythm, native components and source choreography.",
+      "Fit all five narrow chapter labels while preserving shell geometry, media capabilities and optional content."
     ],
     "results": [
-      "28 focused checks pass; all 98 runtime/public/config input hashes match task start.",
-      "Approved shell dimensions match at mobile/tablet/desktop/ultrawide profiles; native compositions and full-length desktop/mobile story exports included.",
-      "Hero copy stays fixed during image changes. Optional/empty chapters regenerate navigation. CAD activation/controls/idle/disposal/fallback, video playback, downloads, focus and reduced motion pass."
+      "Five native Achievement/Kestrel viewport comparisons: shell/header bounds and gradients match; labels fit; no horizontal overflow.",
+      "975 sampled computed declarations match; seven composition checks and fifteen capability checks pass.",
+      "Native mobile/desktop side-by-side recordings and refreshed full-story captures included.",
+      "All 98 production/public/config input hashes match task start."
     ],
     "decisions": [
-      "Stages 1–7B.2 stay owner-approved; current production/manual owner changes remain authoritative.",
-      "Use a bounded native WebGL viewer only for the isolated concept; defer the shared production viewer/architecture choice until design review.",
-      "Stop for owner design review and component selection. No consolidation, production Stage 7B.3, commit, push or deployment."
+      "Stages 1–7B.2 remain owner-approved; the initial prototype identity/animations are rejected.",
+      "Copy the actual immediate-close behavior; add no invented exit fade or global timing system.",
+      "Stop for owner visual/motion review; no production changes, consolidation, global motion harmonization, commit, push or deployment."
     ],
     "limitations": [
-      "Live headless Edge 159 / DPR 1; no physical-device, Firefox or screen-reader certification.",
-      "All names, roles, metrics, quotes and outcomes are fictional. Generated images, simulated video and concept CAD are explicitly labelled.",
-      "Concept meshes intersect and the drawing is schematic; files are not validated for manufacture.",
-      "No production build or broad regression suite repeated because production inputs are unchanged."
+      "Live headless Edge 159 / DPR 1; recordings demonstrate choreography, not physical-device frame pacing or cross-browser certification.",
+      "Different fictional content and extra chapters are intentional; this is not pixel identity or owner approval.",
+      "Existing fictional media/engineering-file limitations remain. No build or broad test suite repeated."
     ],
     "questions": [
-      "Which content patterns should be selected or refined before designing the future shared modal architecture?"
+      "Owner review of the refined visual identity, motion and added engineering patterns."
     ],
     "links": [
       {
-        "label": "Local preview and launch instructions",
-        "path": "deliverables/engineering-modal/README.md"
+        "label": "Native side-by-side comparisons and recordings",
+        "path": "deliverables/engineering-modal-refinement/index.html"
       },
       {
-        "label": "Full-length screenshots and representative compositions",
-        "path": "deliverables/engineering-modal/index.html"
+        "label": "Refinement report",
+        "path": "deliverables/engineering-modal-refinement/REPORT.md"
       },
       {
-        "label": "Concise component inventory",
+        "label": "Actual reference motion contract",
+        "path": "deliverables/engineering-modal-refinement/MOTION_CONTRACT.md"
+      },
+      {
+        "label": "Component inventory",
         "path": "deliverables/engineering-modal/COMPONENTS.md"
       },
       {
-        "label": "Lightweight 3D viewer evaluation",
-        "path": "deliverables/engineering-modal/VIEWER_EVALUATION.md"
-      },
-      {
-        "label": "Dimensions and focused results",
-        "path": "deliverables/engineering-modal/RESULTS.json"
-      },
-      {
-        "label": "Interactive prototype source",
-        "path": "deliverables/engineering-modal/prototype/index.html"
+        "label": "Preview and restart instructions",
+        "path": "deliverables/engineering-modal/README.md"
       },
       {
         "label": "Verification",
@@ -319,15 +315,31 @@
     {
       "date": "2026-12-13",
       "text": "Isolated Kestrel fictional engineering modal prototype prepared for owner design review: comprehensive optional content, content-generated chapters, coherent galleries, simulated local video, on-demand no-dependency CAD and real concept downloads. Approved production sources/records remain byte-identical; no shared extraction or deployment."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Initial engineering prototype visuals/motion rejected; Achievement-based isolated refinement restores exact source styles/choreography and native gallery/documents, fixes narrow chapter fit, retains all capabilities. Native actual-Sydney comparisons and recordings prepared; production inputs unchanged. Owner visual/motion review pending."
     }
   ],
   "upload": {
     "targetBytes": 20000000,
     "implementationChanges": {
-      "taskId": "2026-12-13-engineering-modal-prototype",
-      "path": "deliverables/engineering-modal/RESULTS.json"
+      "taskId": "2026-12-13-engineering-modal-refinement",
+      "path": "deliverables/engineering-modal-refinement/RESULTS.json"
     },
     "exclude": [
+      {
+        "pattern": "deliverables/engineering-modal-refinement/kestrel-*-reading.jpg",
+        "reason": "The current side-by-side comparison sheets preserve both native full-viewport panels without downsampling; duplicate single panels remain in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/engineering-modal-refinement/kestrel-*-entry.jpg",
+        "reason": "The current side-by-side comparison sheets preserve both native full-viewport panels without downsampling; duplicate single panels remain in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/engineering-modal-refinement/achievement-*.jpg",
+        "reason": "The current side-by-side comparison sheets preserve both native full-viewport panels without downsampling; duplicate single panels remain in full local REVIEW."
+      },
       {
         "pattern": "deliverables/stage-7b2-copy-offset/before/**.jpg",
         "reason": "All before modal regions are retained without scaling in the eight current native comparison sheets; duplicate full viewports stay in full local REVIEW."
@@ -1069,6 +1081,10 @@
     ]
   },
   "artifactRoots": [
+    {
+      "source": ".audit/2026-12-13/engineering-modal-refinement/evidence",
+      "target": "deliverables/engineering-modal-refinement"
+    },
     {
       "source": ".audit/2026-12-13/engineering-modal/deliverable",
       "target": "deliverables/engineering-modal"
