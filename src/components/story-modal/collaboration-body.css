@@ -1,0 +1,498 @@
+﻿/* ===== Section headers ===== */
+                .story-modal[data-domain="collaboration"] .legacy-story .section-header {
+                    display: flex;
+                    align-items: center;
+                    gap: clamp(12px, calc(2 * var(--r-modal-unit)), 16px);
+                    margin-bottom: clamp(30px, calc(4 * var(--r-modal-unit)), 40px);
+                    padding: 0 clamp(30px, calc(4 * var(--r-modal-unit)), 60px) clamp(12px, calc(2 * var(--r-modal-unit)), 16px) clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
+                    max-width: 900px;
+                    margin-left: auto;
+                    margin-right: auto;
+                    width: 100%;
+                    position: relative;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .section-header::after {
+                    content: '';
+                    position: absolute;
+                    bottom: 0;
+                    left: 30px;
+                    right: 30px;
+                    height: 1px;
+                    background: rgba(255, 255, 255, 0.2);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .section-header > div:first-child {
+                    display: flex;
+                    align-items: center;
+                    gap: clamp(12px, calc(2 * var(--r-modal-unit)), 16px);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .section-number {
+                    font: 700 clamp(24px, calc(3.5 * var(--r-modal-unit)), 32px)/1 'Rajdhani', monospace;
+                    color: rgba(255, 255, 255, 0.5);
+                    letter-spacing: -0.02em;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .section-title {
+                    font: 500 clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px)/1 'Rajdhani', monospace;
+                    letter-spacing: 0.2em;
+                    text-transform: uppercase;
+                    color: rgba(255, 255, 255, 0.7);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .read-time-wrapper {
+                    position: absolute;
+                    right: clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
+                    top: 50%;
+                    transform: translateY(-50%);
+                    display: flex;
+                    align-items: center;
+                    gap: clamp(4px, calc(0.7 * var(--r-modal-unit)), 6px);
+                    font: 400 clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px)/1 'Rajdhani', monospace;
+                    letter-spacing: 0.15em;
+                    text-transform: uppercase;
+                    color: rgba(255, 255, 255, 0.6);
+                    white-space: nowrap;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .read-time-wrapper svg {
+                    opacity: 0.7;
+                    flex-shrink: 0;
+                    width: clamp(10px, calc(1.5 * var(--r-modal-unit)), 12px);
+                    height: clamp(10px, calc(1.5 * var(--r-modal-unit)), 12px);
+                }
+
+                /* ===== Summary ===== */
+                .story-modal[data-domain="collaboration"] .legacy-story .summary-section {
+                    padding: clamp(30px, calc(4 * var(--r-modal-unit)), 50px) 0;
+                    background: transparent;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .summary-content {
+                    max-width: 900px;
+                    margin: 0 auto;
+                    padding: 0 clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .summary-text {
+                    font: 400 clamp(15px, calc(2.2 * var(--r-modal-unit)), 20px)/1.6 'Rajdhani', monospace;
+                    color: rgba(255, 255, 255, 0.85);
+                    margin: 0 0 clamp(28px, calc(4 * var(--r-modal-unit)), 40px) 0;
+                    text-align: center;
+                    max-width: min(700px, 90%);
+                    margin-left: auto;
+                    margin-right: auto;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .summary-info {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(clamp(180px, calc(28 * var(--r-modal-unit)), 250px), 1fr));
+                    gap: clamp(12px, calc(2.2 * var(--r-modal-unit)), 20px);
+                    max-width: 800px;
+                    margin: 0 auto;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .info-card {
+                    padding: clamp(16px, calc(2.7 * var(--r-modal-unit)), 24px);
+                    background: rgba(255, 255, 255, 0.05);
+                    border: 1px solid rgba(255, 255, 255, 0.15);
+                    position: relative;
+                    overflow: hidden;
+                    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .info-card::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: -100%;
+                    width: 100%;
+                    height: 1px;
+                    background: linear-gradient(90deg,
+                        transparent 0%,
+                        rgba(245, 158, 11, 0.8) 50%,
+                        transparent 100%
+                    );
+                    transition: left 0.6s ease;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .info-card:hover {
+                    border-color: rgba(245, 158, 11, 0.6);
+                    transform: translateY(-3px);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .info-card:hover::before {
+                    left: 100%;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .info-label {
+                    font: 600 clamp(9px, calc(1.3 * var(--r-modal-unit)), 11px)/1 'Rajdhani', monospace;
+                    letter-spacing: 0.2em;
+                    text-transform: uppercase;
+                    color: rgba(255, 255, 255, 0.7);
+                    margin-bottom: clamp(8px, calc(1.4 * var(--r-modal-unit)), 12px);
+                    transition: color 0.4s ease;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .info-card:hover .info-label {
+                    color: rgba(245, 158, 11, 0.95);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .info-value {
+                    font: 400 clamp(14px, calc(1.9 * var(--r-modal-unit)), 16px)/1.4 'Rajdhani', monospace;
+                    color: rgba(255, 255, 255, 0.9);
+                    transition: color 0.4s ease;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .info-card:hover .info-value {
+                    color: rgba(255, 255, 255, 1);
+                }
+
+                /* ===== Stakes / outcomes ===== */
+                .story-modal[data-domain="collaboration"] .legacy-story .stakes-section {
+                    padding: clamp(30px, calc(4 * var(--r-modal-unit)), 50px) 0;
+                    background: transparent;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .outcomes-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(clamp(180px, calc(28 * var(--r-modal-unit)), 250px), 1fr));
+                    gap: clamp(12px, calc(2.2 * var(--r-modal-unit)), 20px);
+                    max-width: 900px;
+                    margin: 0 auto;
+                    padding: 0 clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .outcome-card {
+                    padding: clamp(16px, calc(2.7 * var(--r-modal-unit)), 24px);
+                    background: rgba(255, 255, 255, 0.05);
+                    border: 1px solid rgba(255, 255, 255, 0.15);
+                    position: relative;
+                    overflow: hidden;
+                    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .outcome-card::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: -100%;
+                    width: 100%;
+                    height: 1px;
+                    background: linear-gradient(90deg,
+                        transparent 0%,
+                        rgba(245, 158, 11, 0.8) 50%,
+                        transparent 100%
+                    );
+                    transition: left 0.6s ease;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .outcome-card:hover {
+                    border-color: rgba(245, 158, 11, 0.6);
+                    transform: translateY(-3px);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .outcome-card:hover::before {
+                    left: 100%;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .outcome-marker {
+                    font: 700 clamp(12px, calc(1.7 * var(--r-modal-unit)), 14px)/1 'Rajdhani', monospace;
+                    color: rgba(255, 255, 255, 0.3);
+                    margin-bottom: clamp(8px, calc(1.4 * var(--r-modal-unit)), 12px);
+                    transition: color 0.4s ease;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .outcome-card:hover .outcome-marker {
+                    color: rgba(245, 158, 11, 0.95);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .outcome-card p {
+                    font: 400 clamp(14px, calc(1.9 * var(--r-modal-unit)), 16px)/1.6 'Rajdhani', monospace;
+                    color: rgba(255, 255, 255, 0.9);
+                    margin: 0;
+                    transition: color 0.4s ease;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .outcome-card:hover p {
+                    color: rgba(255, 255, 255, 1);
+                }
+
+                /* ===== Story (markdown) — ONE centered column, same as the graph modal ===== */
+                .story-modal[data-domain="collaboration"] .legacy-story .story-content {
+                    padding: clamp(30px, calc(4 * var(--r-modal-unit)), 50px) 0;
+                    max-width: 900px;
+                    margin: 0 auto;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-content .section-header {
+                    margin: 0 0 clamp(35px, calc(5 * var(--r-modal-unit)), 50px) 0;
+                    padding: 0 clamp(30px, calc(4 * var(--r-modal-unit)), 60px) clamp(12px, calc(2 * var(--r-modal-unit)), 16px) clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
+                }
+
+                /* The markdown subtree is memoized (built inside useMemo), and styled-jsx
+                   does NOT add its scope class to JSX created in hook callbacks — so every
+                   rule below is written fully-global, anchored under the container class
+                   (V7 gotcha: never mix scoped + :global for these; keep specificity ascending). */
+                .story-modal[data-domain="collaboration"] .legacy-story .story-h2,.story-modal[data-domain="collaboration"] .legacy-story .story-h3,.story-modal[data-domain="collaboration"] .legacy-story .story-p,.story-modal[data-domain="collaboration"] .legacy-story .story-quote,.story-modal[data-domain="collaboration"] .legacy-story .story-list,.story-modal[data-domain="collaboration"] .legacy-story .story-media {
+                    max-width: min(550px, 90%);
+                    margin-left: auto;
+                    margin-right: auto;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-h2 {
+                    font: 700 clamp(22px, calc(3.5 * var(--r-modal-unit)), 34px)/1.2 'Rajdhani', monospace;
+                    color: #fff;
+                    margin: clamp(40px, calc(6 * var(--r-modal-unit)), 60px) auto clamp(18px, calc(2.5 * var(--r-modal-unit)), 24px) auto;
+                    position: relative;
+                    padding-left: 0;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .h2-marker {
+                    position: absolute;
+                    left: 0;
+                    top: 50%;
+                    transform: translateY(-50%) translateX(calc(-100% - clamp(20px, calc(3 * var(--r-modal-unit)), 28px)));
+                    width: clamp(18px, calc(2.5 * var(--r-modal-unit)), 22px);
+                    height: clamp(18px, calc(2.5 * var(--r-modal-unit)), 22px);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .h2-arrow {
+                    width: 100%;
+                    height: 100%;
+                    color: rgba(255, 255, 255, 0.35);
+                    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+                    transform: rotate(0deg);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-h2:hover .h2-arrow {
+                    color: rgba(255, 255, 255, 0.85);
+                    transform: rotate(90deg);
+                    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-h3 {
+                    font: 600 clamp(17px, calc(2.5 * var(--r-modal-unit)), 24px)/1.3 'Rajdhani', monospace;
+                    color: rgba(255, 255, 255, 0.9);
+                    margin: clamp(30px, calc(4 * var(--r-modal-unit)), 40px) auto clamp(12px, calc(2 * var(--r-modal-unit)), 16px) auto;
+                    position: relative;
+                    padding-left: clamp(20px, calc(3 * var(--r-modal-unit)), 24px);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-h3::before {
+                    content: '// ';
+                    position: absolute;
+                    left: 0;
+                    color: rgba(255, 255, 255, 0.2);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-p {
+                    font: 400 clamp(15px, calc(2 * var(--r-modal-unit)), 17px)/1.7 'Rajdhani', monospace;
+                    color: rgba(255, 255, 255, 0.75);
+                    margin: clamp(16px, calc(2.5 * var(--r-modal-unit)), 20px) auto;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-emphasis {
+                    color: #fff;
+                    font-weight: 600;
+                    position: relative;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-list {
+                    margin: clamp(12px, calc(2 * var(--r-modal-unit)), 16px) auto;
+                    padding-left: clamp(calc(1 * var(--legacy-rem)), calc(2.5 * var(--r-modal-unit)), calc(1.25 * var(--legacy-rem)));
+                    list-style-position: outside;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-list.ordered {
+                    list-style-type: decimal;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-list:not(.ordered) {
+                    list-style-type: disc;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-li {
+                    margin: clamp(4px, calc(0.7 * var(--r-modal-unit)), 6px) 0;
+                    color: rgba(255, 255, 255, 0.75);
+                    font: 400 clamp(15px, calc(2 * var(--r-modal-unit)), 17px)/1.7 'Rajdhani', monospace;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-li > ul,.story-modal[data-domain="collaboration"] .legacy-story .story-li > ol {
+                    margin-top: clamp(6px, calc(1 * var(--r-modal-unit)), 8px);
+                    margin-bottom: clamp(6px, calc(1 * var(--r-modal-unit)), 8px);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-quote {
+                    margin: clamp(35px, calc(5 * var(--r-modal-unit)), 50px) auto;
+                    padding: clamp(24px, calc(3.5 * var(--r-modal-unit)), 32px);
+                    position: relative;
+                    background: transparent;
+                    border: 1px solid rgba(255, 255, 255, 0.1);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .quote-mark {
+                    position: absolute;
+                    top: clamp(-8px, calc(-1.2 * var(--r-modal-unit)), -10px);
+                    left: clamp(15px, calc(2.5 * var(--r-modal-unit)), 20px);
+                    font-size: clamp(36px, calc(5 * var(--r-modal-unit)), 48px);
+                    color: rgba(255, 255, 255, 0.1);
+                    font-family: Georgia, serif;
+                    background: #000;
+                    padding: 0 clamp(8px, calc(1.2 * var(--r-modal-unit)), 10px);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-quote p {
+                    font: 500 clamp(16px, calc(2.5 * var(--r-modal-unit)), 20px)/1.5 'Rajdhani', monospace;
+                    font-style: italic;
+                    color: rgba(255, 255, 255, 0.8);
+                    margin: 0;
+                    position: relative;
+                }
+
+                /* Story media (pictures + video embeds) — same column + reveal as
+                   achievement story images. span-based because it sits inside a <p>. */
+                .story-modal[data-domain="collaboration"] .legacy-story .story-media {
+                    display: block;
+                    margin-top: clamp(35px, calc(5 * var(--r-modal-unit)), 50px);
+                    margin-bottom: clamp(35px, calc(5 * var(--r-modal-unit)), 50px);
+                    opacity: 0;
+                    transform: translateY(30px);
+                    transition: all 0.6s ease;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-media.in-view {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-media img,.story-modal[data-domain="collaboration"] .legacy-story .story-media iframe {
+                    display: block;
+                    width: 100%;
+                    border: 1px solid rgba(255, 255, 255, 0.1);
+                    background: #000;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-media iframe {
+                    aspect-ratio: 16 / 9;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-media img {
+                    height: auto;
+                    max-height: clamp(300px, calc(45 * var(--r-modal-unit)), 400px);
+                    object-fit: cover;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-media-caption {
+                    display: block;
+                    padding: clamp(10px, calc(1.5 * var(--r-modal-unit)), 12px) 0 0;
+                    font: 400 clamp(10px, calc(1.5 * var(--r-modal-unit)), 12px)/1.4 'Rajdhani', monospace;
+                    color: rgba(255, 255, 255, 0.5);
+                    letter-spacing: 0.06em;
+                    text-transform: uppercase;
+                }
+
+                /* ===== Footer ===== */
+                .story-modal[data-domain="collaboration"] .legacy-story .footer-section {
+                    padding: clamp(30px, calc(4 * var(--r-modal-unit)), 40px) clamp(30px, calc(4 * var(--r-modal-unit)), 60px);
+                    border-top: 1px solid rgba(255, 255, 255, 0.05);
+                    background: rgba(0, 0, 0, 0.5);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .website-button {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: clamp(8px, calc(1.4 * var(--r-modal-unit)), 12px);
+                    padding: clamp(14px, calc(2 * var(--r-modal-unit)), 18px) clamp(24px, calc(4 * var(--r-modal-unit)), 36px);
+                    background: transparent;
+                    border: 1px solid rgba(255, 255, 255, 0.3);
+                    color: rgba(255, 255, 255, 0.9);
+                    font: 600 clamp(11px, calc(1.6 * var(--r-modal-unit)), 14px)/1 'Rajdhani', monospace;
+                    letter-spacing: 0.12em;
+                    text-transform: uppercase;
+                    text-decoration: none;
+                    transition: all 0.3s ease;
+                    position: relative;
+                    overflow: hidden;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .website-button::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: -100%;
+                    width: 100%;
+                    height: 100%;
+                    background: linear-gradient(90deg,
+                        transparent 0%,
+                        rgba(255, 255, 255, 0.1) 50%,
+                        transparent 100%
+                    );
+                    transition: left 0.5s ease;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .website-button:hover::before {
+                    left: 100%;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .website-button:hover {
+                    border-color: rgba(255, 255, 255, 0.6);
+                    background: rgba(255, 255, 255, 0.08);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .website-button svg {
+                    transition: transform 0.3s ease;
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .website-button:hover svg {
+                    transform: translateX(2px) translateY(-2px);
+                }
+
+                /* Section reveal */
+                .story-modal[data-domain="collaboration"] .legacy-story .story-section {
+                    opacity: 0;
+                    transform: translateY(40px);
+                    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+                }
+
+                .story-modal[data-domain="collaboration"] .legacy-story .story-section.in-view {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+
+                /* ===== Small — real phones only. NOT height-gated: a scaled-down
+                   desktop window must keep the one-row header and the 4/3 hero;
+                   the vmin clamps handle the shrink. Mobile redo comes later. ===== */
+                @media (max-width: 480px) {
+                    
+
+                    
+
+                    
+
+                    
+
+                    .story-modal[data-domain="collaboration"] .legacy-story .summary-info,.story-modal[data-domain="collaboration"] .legacy-story .outcomes-grid {
+                        grid-template-columns: 1fr;
+                    }
+
+                    
+
+                    
+                }
+
+                @media (prefers-reduced-motion: reduce) {
+                    .story-modal[data-domain="collaboration"] .legacy-story *,.story-modal[data-domain="collaboration"] .legacy-story *::before,.story-modal[data-domain="collaboration"] .legacy-story *::after,.story-modal[data-domain="collaboration"] .legacy-story .story-media,.story-modal[data-domain="collaboration"] .legacy-story .h2-arrow {
+                        animation-duration: 0.01ms !important;
+                        animation-iteration-count: 1 !important;
+                        transition-duration: 0.01ms !important;
+                    }
+                }
+            

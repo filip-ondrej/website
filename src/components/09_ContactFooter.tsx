@@ -74,6 +74,7 @@ const timelineImages = [
 ];
 
 export default function ContactFooter() {
+    const [manual, setManual] = React.useState(false);
     const [currentIndex, setCurrentIndex] = React.useState(0);
     const rootRef = React.useRef<HTMLElement | null>(null);
 
@@ -110,6 +111,7 @@ export default function ContactFooter() {
     React.useEffect(() => {
         if (!inView || galleryHovered || reducedMotion) return;
         const timer = setInterval(() => {
+            setManual(false);
             setCurrentIndex((prev) => (prev + 1) % timelineImages.length);
         }, 4000);
         return () => clearInterval(timer);
@@ -142,7 +144,7 @@ export default function ContactFooter() {
                 {/* CONTENT */}
                 <div className="content">
                     {/* LEFT: Image Gallery */}
-                    <div className="gallery">
+                    <div className="gallery" data-manual={manual}>
                         <div
                             className="gallery-container"
                             onMouseEnter={() => setGalleryHovered(true)}
@@ -174,7 +176,7 @@ export default function ContactFooter() {
                                 <button
                                     key={img.year}
                                     className={`dot ${i === currentIndex ? 'active' : ''}`}
-                                    onClick={() => setCurrentIndex(i)}
+                                    onClick={() => { setManual(true); setCurrentIndex(i); }}
                                 >
                                     <span className="label">{img.year}</span>
                                 </button>
@@ -321,6 +323,8 @@ export default function ContactFooter() {
                     border-top: 1px solid rgba(255, 255, 255, 0.1);
                     background: #000;
                 }
+
+                .gallery[data-manual="true"] .slide { transition: opacity 800ms var(--motion-settle); }
 
                 .slide {
                     position: absolute;

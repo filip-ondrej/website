@@ -1,57 +1,44 @@
 {
   "task": {
-    "id": "2026-12-13-engineering-modal-refinement",
-    "date": "2026-12-14",
-    "title": "Achievement-based engineering modal refinement",
-    "summary": "Refine the isolated Kestrel prototype using the actual approved AchievementModal visual/motion language, retaining its optional engineering content.",
+    "id": "2026-12-20-archive-production",
+    "date": "2026-12-20",
+    "title": "Stage 8A.2 / Project archive integrated",
+    "summary": "Owner-approved archive integrated at /projects. The previous renderer and both archive preview pages were removed.",
     "changes": [
-      "Copy current AchievementModal CSS/behavior and existing ProjectModal gallery/document controls into the isolated prototype.",
-      "Restore the hero, metadata, READ THE STORY SVG, typography/editorial rhythm, native components and source choreography.",
-      "Fit all five narrow chapter labels while preserving shell geometry, media capabilities and optional content."
+      "Moved the approved matrix and presentation into src/app/projects. Enabled archive path selection and short-page progress in production."
     ],
     "results": [
-      "Five native Achievement/Kestrel viewport comparisons: shell/header bounds and gradients match; labels fit; no horizontal overflow.",
-      "975 sampled computed declarations match; seven composition checks and fifteen capability checks pass.",
-      "Native mobile/desktop side-by-side recordings and refreshed full-story captures included.",
-      "All 98 production/public/config input hashes match task start."
+      "One isolated production build passed with ten existing warnings. The export matched seven approved layouts and both reference screenshots.",
+      "Verified desktop and mobile navigation, six gallery and modal sessions, scroll locking, focus restoration and the straight rail through the footer."
     ],
     "decisions": [
-      "Stages 1–7B.2 remain owner-approved; the initial prototype identity/animations are rejected.",
-      "Copy the actual immediate-close behavior; add no invented exit fade or global timing system.",
-      "Stop for owner visual/motion review; no production changes, consolidation, global motion harmonization, commit, push or deployment."
+      "Retained the native All Projects gateway, homepage showcase navigation and the independent motion and consolidation development tools."
     ],
     "limitations": [
-      "Live headless Edge 159 / DPR 1; recordings demonstrate choreography, not physical-device frame pacing or cross-browser certification.",
-      "Different fictional content and extra chapters are intentional; this is not pixel identity or owner approval.",
-      "Existing fictional media/engineering-file limitations remain. No build or broad test suite repeated."
+      "The 390px return to the homepage showcase partly obscures its heading behind the navbar. Nine footer slide assets remain absent. Placeholder content is unchanged.",
+      "Headless Edge on the local export only. No commit, push or deployment."
     ],
-    "questions": [
-      "Owner review of the refined visual identity, motion and added engineering patterns."
-    ],
+    "questions": [],
     "links": [
       {
-        "label": "Native side-by-side comparisons and recordings",
-        "path": "deliverables/engineering-modal-refinement/index.html"
+        "label": "Integration report",
+        "path": "deliverables/archive-production/REPORT.md"
       },
       {
-        "label": "Refinement report",
-        "path": "deliverables/engineering-modal-refinement/REPORT.md"
+        "label": "Comparison",
+        "path": "deliverables/archive-production/comparison.json"
       },
       {
-        "label": "Actual reference motion contract",
-        "path": "deliverables/engineering-modal-refinement/MOTION_CONTRACT.md"
+        "label": "Navigation and footer",
+        "path": "deliverables/archive-production/navigation.json"
       },
       {
-        "label": "Component inventory",
-        "path": "deliverables/engineering-modal/COMPONENTS.md"
+        "label": "Modal checks",
+        "path": "deliverables/archive-production/stories-edge.json"
       },
       {
-        "label": "Preview and restart instructions",
-        "path": "deliverables/engineering-modal/README.md"
-      },
-      {
-        "label": "Verification",
-        "path": "VERIFICATION.json"
+        "label": "Production build",
+        "path": "deliverables/archive-production/build.json"
       }
     ]
   },
@@ -319,15 +306,191 @@
     {
       "date": "2026-12-14",
       "text": "Initial engineering prototype visuals/motion rejected; Achievement-based isolated refinement restores exact source styles/choreography and native gallery/documents, fixes narrow chapter fit, retains all capabilities. Native actual-Sydney comparisons and recordings prepared; production inputs unchanged. Owner visual/motion review pending."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "Owner requests an easier permanent test location. /test now hosts the unchanged engineering modal sample on the normal site server, with canonical public test-samples assets and isolated styling. Focused route/media/download checks and TypeScript pass; existing production sources preserved."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "Owner accepts overall Achievement-inspired prototype direction. Rook robotics story and requested gallery, fullscreen photos, code, downloads, wide media and CAD refinements implemented only in /test sample. 31 focused checks and native desktop/mobile evidence pass; production preserved. Stop for owner review; no consolidation, commit, push or deployment."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "Current robotics design accepted. Final Stage 7B.3 prototype refinement fixes moving-edge X hover, adds mouse/touch image zoom/pan, improves CAD fit/light, extends C/Python highlighting and verifies fully data-driven chapter/block configurations. Focused checks pass; production preserved. Stop for final Stage 7B.3 approval; no consolidation, commit, push or deployment."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "Owner rejects close hover: prior correction rotated the bordered face. Focused zoomed-image correction rotates one rigid SVG X only, keeping border/hit target stationary and PromoVideo timing. Verified at 173%/299% in Edge and Firefox; other source/public inputs match. Stop for owner review; Stage 7B.3 approval pending."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "Stage 7B.3 and stationary-frame SVG-X correction owner-approved. Stage 7B.4 production modal consolidation implemented for review; legacy content supported, 18 blocks optional, protected controller/records preserved. No Stage 7C or deployment."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "Final Stage 7B.4 refinement stabilizes reading-session lifecycle and HTML identity across parent renders, cleans up gallery/code listeners, and requires hero imagery for publication with a defensive compact fallback. MTEC imagery is a Stage 10 content error. Final owner approval pending."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "Stage 7B.4 owner-approved and completed. Final hero contract requires photographs only for Project/Achievement stories; collaborations intentionally support optional photograph, logo or compact text. MTEC imagery blocker superseded; seven stories validate. Stage 7C unstarted; no deployment."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "Stage 7C assessment and proposal ready for owner review. Six baseline clips, motion inventory and timing recommendations delivered. Stages 1–7B.4 protected. No implementation or deployment."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "Stage 7C.1 approved. Stage 7C.2 interactive comparison prototype delivered for owner review. No production edits or deployment."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "Stage 7C.2 now opens on /test during development. Standalone ZIP retained. No production motion implementation."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "Owner selected the complete Stage 7C.2 configuration. Preferred is the saved playground default. No production changes."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "Stage 7C.3 production motion implemented for review. All 57 parameters matched. 55 focused checks and one production build passed."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Owner approved Stage 7C.3 and completed Stage 7. Stage 8A.1 archive assessment covers five widths, story integration and record gaps. The two-level grid recommendation awaits review. No runtime changes."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Stage 8A.2 mixed-size editorial matrix is available at /test/archive for visual review. Five-width captures, reading order, story interactions and task-start preservation verified. Production remains unchanged."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Open /test for the proposed project archive. /test/archive remains an alias. The motion studio is now at /test/motion. This supersedes earlier preview addresses."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Owner rejected the two-size editorial prototype. Stage 8A.2 square revision at /test restores 3×3, 2×2 and 1×1 cells and awaits visual review. All 85 measured tiles were square. Production is unchanged."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Stage 8A.2 refinement at /test uses six columns with fixed title budgets and aligned 16∶9 image frames. All 663 long-title substitutions preserved the frames. Visual review pending."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Stage 8A.2 at /test keeps 16∶9 for flagships and adopts 3∶2 for medium projects and 4∶3 for small ones. All 663 long-title substitutions preserved the frames. Visual review pending."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Stage 8A.2 at /test raises medium photos to give titles and hashtags equal space. Verified across 38 widths. Visual review pending."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Stage 8A.2 at /test/archive applies manual homepage-style galleries and larger gaps to the six-column matrix. Compared both pages side by side and checked alignment at 42 widths. Visual approval pending."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Stage 8A.2 at /test/archive restores the medium hashtag row on narrower desktops. Tag clearance verified in Edge and Firefox across 64 widths. Visual approval pending."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Owner requested combined square and X rotation for the shared photo viewer. Applied at source and verified corner hover and closing in Edge and Firefox. Archive visual approval remains pending."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Stage 8A.2 now presents the Technical Register and the manual project gallery at /test. Verified six, nine and twelve tracks. Production /projects awaits visual approval."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Consolidated the Technical Register and manual project gallery into one development preview at /test/archive. The old /test link now redirects there."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Checked all three archive widths. A scaled 1536 CSS px viewport reproduces the six-column view on a simulated 1920-pixel display."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Compared /projects with /test/archive at matching widths and checked an earlier nine-column transition in isolation. No runtime edits."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Owner authorized the earlier nine-column transition. Implemented at 78rem for /test/archive and verified the responsive register and gallery. Production remains pending."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Reproduced the six-column preview at 1440 × 900. Updated the laptop layout and verified nine columns at 1280 × 800 and 1440 × 900. Owner visual review remains open."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Owner requested eight columns in place of nine. Updated the preview and verified the 3 + 3 + 2 arrangement. Production remains unchanged."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Removed the upper rule and extra top padding on /test/archive. Verified the header and matrix moved together. Visual review remains open."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Stage 8A.2 preview uses fixed square spans and 3/6/9/12 columns. Matrix geometry awaits visual approval. The Technical Register is selected and unchanged."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Rebalanced the matrix preview to seven densities using available layout width. Six columns at 1000–1440 CSS pixels and eight at 1920 await visual approval."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Added a collapsible viewport and grid readout to /test. Production remains unchanged."
+    },
+    {
+      "date": "2026-12-20",
+      "text": "Moved the eight-column threshold to 74rem and verified the owner’s exact matrix width at DPR 2."
+    },
+    {
+      "date": "2026-12-20",
+      "text": "Stage 8A.2 final review captured without design edits. Compact gallery hit areas and packing priority tradeoffs are documented for owner review. Production work remains pending."
+    },
+    {
+      "date": "2026-12-20",
+      "text": "Stage 8A.2 interlocking architecture approved. Refined the development matrix, register and footer rail. Visual review pending."
+    },
+    {
+      "date": "2026-12-20",
+      "text": "Stage 8A.2 preview centred. Readout and register divider removed. Focused checks only."
+    },
+    {
+      "date": "2026-12-20",
+      "text": "Stage 8A.2 preview title spacing equalised. Focused Edge checks passed."
+    },
+    {
+      "date": "2026-12-20",
+      "text": "Stage 8A.2 owner-approved and integrated at /projects. Production build and focused export checks completed. No deployment."
     }
   ],
   "upload": {
     "targetBytes": 20000000,
     "implementationChanges": {
-      "taskId": "2026-12-13-engineering-modal-refinement",
-      "path": "deliverables/engineering-modal-refinement/RESULTS.json"
+      "taskId": "2026-12-20-archive-production",
+      "path": "deliverables/archive-production/preservation.json"
     },
     "exclude": [
+      {
+        "pattern": "deliverables/robotics-refinement/**.webm",
+        "reason": "The current robotics design is accepted. Final Stage 7B.3 recordings replace prior image/CAD interaction evidence. Accepted full-story captures, prior results and motion metadata remain; full local REVIEW retains original videos."
+      },
+      {
+        "pattern": "deliverables/test-page/**.jpg",
+        "reason": "The overall visual direction is now owner-accepted. Superseded Kestrel/sample-route imagery and recordings are replaced by current Rook full-length captures and changed-interaction recordings. Prior reports/motion contract remain in the upload and complete comparison evidence stays in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/engineering-modal-refinement/**.webm",
+        "reason": "The overall visual direction is now owner-accepted. Superseded Kestrel/sample-route imagery and recordings are replaced by current Rook full-length captures and changed-interaction recordings. Prior reports/motion contract remain in the upload and complete comparison evidence stays in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/engineering-modal-refinement/**.jpg",
+        "reason": "The overall visual direction is now owner-accepted. Superseded Kestrel/sample-route imagery and recordings are replaced by current Rook full-length captures and changed-interaction recordings. Prior reports/motion contract remain in the upload and complete comparison evidence stays in full local REVIEW."
+      },
+      {
+        "pattern": "deliverables/engineering-modal/prototype/**",
+        "reason": "The current canonical sample is included in implementation/public/test-samples/project-modal. The old ignored prototype is a duplicate historical snapshot; full local REVIEW retains it."
+      },
       {
         "pattern": "deliverables/engineering-modal-refinement/kestrel-*-reading.jpg",
         "reason": "The current side-by-side comparison sheets preserve both native full-viewport panels without downsampling; duplicate single panels remain in full local REVIEW."
@@ -1082,104 +1245,12 @@
   },
   "artifactRoots": [
     {
-      "source": ".audit/2026-12-13/engineering-modal-refinement/evidence",
-      "target": "deliverables/engineering-modal-refinement"
+      "source": ".audit/2026-12-20/archive-production/review",
+      "target": "deliverables/archive-production"
     },
     {
-      "source": ".audit/2026-12-13/engineering-modal/deliverable",
-      "target": "deliverables/engineering-modal"
-    },
-    {
-      "source": ".audit/2026-12-13/stage-7b2-complete/evidence",
-      "target": "deliverables/stage-7b2-complete"
-    },
-    {
-      "source": ".audit/2026-12-13/stage-7b2-copy-offset/evidence",
-      "target": "deliverables/stage-7b2-copy-offset"
-    },
-    {
-      "source": ".audit/2026-12-13/stage-7b2-photo-frame/evidence",
-      "target": "deliverables/stage-7b2-photo-frame"
-    },
-    {
-      "source": ".audit/2026-12-13/stage-7b2-project-route/evidence",
-      "target": "deliverables/stage-7b2-project-route"
-    },
-    {
-      "source": ".audit/2026-12-13/stage-7b2-matrix/evidence",
-      "target": "deliverables/stage-7b2-matrix"
-    },
-    {
-      "source": ".audit/2026-12-13/stage-7b2-square1200/evidence",
-      "target": "deliverables/stage-7b2-square1200"
-    },
-    {
-      "source": ".audit/2026-12-13/stage-7b2-original-photo/evidence",
-      "target": "deliverables/stage-7b2-original-photo"
-    },
-    {
-      "source": ".audit/2026-12-13/stage-7b2-desktop-copy/evidence",
-      "target": "deliverables/stage-7b2-desktop-copy"
-    },
-    {
-      "source": ".audit/2026-12-13/stage-7b2-tall-portrait/evidence",
-      "target": "deliverables/stage-7b2-tall-portrait"
-    },
-    {
-      "source": ".audit/2026-12-13/stage-7b2-photo-room/evidence",
-      "target": "deliverables/stage-7b2-photo-room"
-    },
-    {
-      "source": ".audit/2026-12-13/stage-7b2-sydney/evidence",
-      "target": "deliverables/stage-7b2-sydney"
-    },
-    {
-      "source": ".audit/2026-12-13/stage-7b2-single-row/evidence",
-      "target": "deliverables/stage-7b2-single-row"
-    },
-    {
-      "source": ".audit/2026-12-13/stage-7b2-spacing/evidence",
-      "target": "deliverables/stage-7b2-spacing"
-    },
-    {
-      "source": ".audit/2026-12-13/stage-7b2-refinement/evidence",
-      "target": "deliverables/stage-7b2-refinement"
-    },
-    {
-      "source": ".audit/2026-12-12/stage-7b2/evidence",
-      "target": "deliverables/stage-7b2"
-    },
-    {
-      "source": ".audit/2026-12-12/stage-7b-assessment/evidence",
-      "target": "deliverables/stage-7b-assessment"
-    },
-    {
-      "source": ".audit/2026-12-12/stage-7a2-coordination/evidence",
-      "target": "deliverables/stage-7a2-coordination"
-    },
-    {
-      "source": ".audit/2026-12-12/stage-7a2-refinement/evidence",
-      "target": "deliverables/stage-7a2-refinement"
-    },
-    {
-      "source": ".audit/2026-12-12/stage-7a2/evidence",
-      "target": "deliverables/stage-7a2"
-    },
-    {
-      "source": ".audit/2026-12-10/stage-7a1/evidence",
-      "target": "deliverables/stage-7a1"
-    },
-    {
-      "source": ".audit/2026-12-10/footer-composition/evidence",
-      "target": "deliverables/footer-composition"
-    },
-    {
-      "source": ".audit/2026-12-10/stage-6b/evidence",
-      "target": "deliverables/stage-6b"
-    },
-    {
-      "source": ".audit/2026-12-10/stage-6a/evidence",
-      "target": "deliverables/stage-6a"
+      "source": "scripts/validate-story-heroes.mjs",
+      "target": "deliverables/implementation/scripts/validate-story-heroes.mjs"
     },
     {
       "source": "public/images/projects/archive",

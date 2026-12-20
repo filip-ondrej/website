@@ -74,9 +74,9 @@ const styles = `
   opacity: 0;
   transform: translateY(100%);
   transition:
-    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: calc(var(--ct-i, 0) * 80ms);
+    transform var(--motion-word),
+    opacity var(--motion-word);
+  transition-delay: calc(var(--ct-i, 0) * var(--motion-word-step));
 }
 
 /* When visible, all words slide up in sequence */

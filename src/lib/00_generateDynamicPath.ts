@@ -1,4 +1,4 @@
-import { linePathConfig } from '@/data/00_linePathConfig';
+import { linePathConfig as homePath } from '@/data/00_linePathConfig';
 
 type SegmentData = {
     length: number;
@@ -7,7 +7,7 @@ type SegmentData = {
     type: string;
 };
 
-export function generateDynamicPath() {
+export function generateDynamicPath(linePathConfig = homePath) {
     const anchors = typeof window !== 'undefined' ? window.lineAnchors || {} : {};
 
     // Return empty if no anchors registered yet

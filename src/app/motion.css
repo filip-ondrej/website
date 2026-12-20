@@ -1,0 +1,20 @@
+/* Shared interaction timings. Local choreography stays with the component.
+   Zero delays use the CSS default. Cinematic and scroll effects are independent. */
+:root {
+    --motion-settle: cubic-bezier(.16, 1, .3, 1);
+    --motion-lift: 240ms cubic-bezier(.22, 1, .36, 1);
+    --motion-detail: cubic-bezier(.23, 1, .32, 1);
+    --motion-control: 300ms;
+    --motion-dim: 400ms;
+
+    --motion-edge: 160ms ease;
+    --motion-card: transform var(--motion-lift), box-shadow var(--motion-lift),
+        border-color var(--motion-edge), background var(--motion-edge), opacity 300ms ease;
+    --motion-dissolve: 450ms var(--motion-settle);
+    --motion-word: 800ms var(--motion-settle);
+    --motion-word-step: 80ms;
+
+    --motion-scrim: 300ms ease-out;
+    --motion-zoom: 400ms var(--motion-settle) backwards;
+    --motion-turn: 300ms var(--motion-detail);
+}

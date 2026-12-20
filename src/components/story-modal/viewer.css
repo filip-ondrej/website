@@ -1,0 +1,74 @@
+
+                @keyframes story-modal-fadeIn {
+                    from { opacity: 0; }
+                    to { opacity: 1; }
+                }
+
+                .story-modal .lightbox-container {
+                    position: relative;
+                    max-width: 90vw;
+                    max-height: 90vh;
+                    animation: story-modal-scaleIn var(--motion-zoom);
+                }
+
+                @keyframes story-modal-scaleIn {
+                    from {
+                        opacity: 0;
+                        transform: scale(0.95);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: scale(1);
+                    }
+                }
+
+/* The visual frame and X turn together. Keep the hit area still so a
+   pointer near a corner never leaves the button during the rotation. */
+.story-modal .photo-viewer .close-btn {
+    position: absolute;
+    top: clamp(12px, 2.2vmin, 20px);
+    right: clamp(12px, 2.2vmin, 20px);
+    z-index: 20;
+    width: var(--r-control-min);
+    height: var(--r-control-min);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    overflow: visible;
+}
+
+.story-modal .viewer-close-face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(10px);
+    transition: transform var(--motion-turn), background-color var(--motion-turn),
+                border-color var(--motion-turn);
+}
+
+.story-modal .close-btn:hover .viewer-close-face {
+    transform: rotate(90deg);
+    background: rgba(0, 0, 0, 0.9);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.story-modal .photo-viewer .close-btn:focus-visible { outline: none; }
+.story-modal .close-btn:focus-visible .viewer-close-face {
+    outline: 2px solid #ffffffd9;
+    outline-offset: -2px;
+}
+
+.story-modal .viewer-close-glyph {
+    display: block;
+    width: clamp(15px, 2.2vmin, 20px);
+    height: clamp(15px, 2.2vmin, 20px);
+    color: rgba(255, 255, 255, 0.9);
+    transition: color .3s ease;
+}
+
+.story-modal .close-btn:hover .viewer-close-glyph { color: #fff; }

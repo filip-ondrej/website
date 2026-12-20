@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import ProjectsMatrix from '@/components/ProjectsMatrix';
+import Archive from './Archive';
 
 export const metadata: Metadata = {
     title: 'Project Matrix — Filip Ondrej',
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function ProjectsPage() {
-    return <ProjectsMatrix />;
+    return <Archive />;
 }

@@ -1,5 +1,116 @@
 # Repository working instructions
 
+## Stage 8A.2 / Owner-approved archive integrated at /projects
+
+**20 December 2026.** Use /projects for the approved archive. Keep the existing homepage gallery gateway, showcase navigation, shared story lifecycle and single root ProgressLine. Select the vertical content rail from the mounted archive anchors. The homepage path stays unchanged.
+
+The /test and /test/archive pages are retired. Only /test/motion and /test/consolidation remain as development tools. Earlier route and approval notes below are historical. No deployment.
+
+[Integration report](.audit/2026-12-20/archive-production/review/REPORT.md) / [Visual comparison](.audit/2026-12-20/archive-production/review/comparison.json) / [Build](.audit/2026-12-20/archive-production/review/build.json)
+
+## Shared photo viewer — Close button rotation · visual review pending
+
+**18 December 2026.** The shared photo viewer now rotates the square and X together. This owner request supersedes the earlier glyph-only correction and the archive checkpoint freeze for this viewer control alone. Use one rotating visual face with a stationary 44 px hit area. Keep the existing motion token, focus, gestures and layer lifecycle. Archive approval is separate. No build, commit or deployment.
+
+[Close-up comparisons](.audit/2026-12-18/photo-close-rotation/evidence/index.html) · [Verification](.audit/2026-12-18/photo-close-rotation/evidence/REPORT.md)
+
+## Stage 8A.1 — Project Archive assessment · prior checkpoint
+
+**18 December 2026. The owner approved Stage 7C.3. Stage 7 is complete.** This supersedes earlier pending approval and Stage 8 status notes. Preserve the approved homepage, motion settings and shared story lifecycle. Stage 8A.1 covers assessment of /projects only. Stop for owner review before prototyping, implementation, content population, production build, commit, push or deployment.
+
+[Assessment and direction](.audit/2026-12-18/stage-8a1/evidence/REPORT.md) · [Screenshot review](.audit/2026-12-18/stage-8a1/evidence/index.html)
+
+## Stage 7C.3 — Production motion · owner-approved 18 December 2026
+
+**17 December 2026.** The owner authorized production implementation of Preferred across the eight comparison scenes. The 57 custom settings supersede Proposed. Keep the shared CSS tokens and per-layer exit lifecycle. Preserve the controller, ProgressLine, timeline, loading, PromoVideo, activity gates and automatic schedules. The implementation received owner approval on 18 December. This supersedes earlier motion and test-route status notes.
+
+[Implementation report](.audit/2026-12-17/stage-7c3/evidence/REPORT.md) · [Approved and measured values](.audit/2026-12-17/stage-7c3/evidence/PARAMETERS.md)
+
+## Stage 7C.2 — Owner motion preference recorded
+
+**17 December 2026.** The owner selected the [full 57-parameter configuration](.audit/2026-12-17/stage-7c2/evidence/PREFERRED.json) for all eight scenes. It opens as Preferred on /test. This supersedes the earlier open timing questions. Retain the 200 ms binary hold and leave/blur repeat, 400 ms partner dim, 1400 ms press slide, 800 ms manual footer fade and 300/250 ms story/media exits. [Comparison specification](.audit/2026-12-17/stage-7c2/evidence/MOTION.md). Production implementation is not authorized by this preference.
+
+## Stage 7C.2 — Motion studio at /test
+
+**17 December 2026.** On the normal development server, open /test for the motion comparison. This supersedes separate-server instructions for this checkout. The robotics sample remains at /test-samples/project-modal/index.html. Production retains its previous test page. Motion choices and media fixtures are unchanged and await owner review. [Preview instructions](.audit/2026-12-17/stage-7c2/evidence/START.txt) · [Route verification](.audit/2026-12-17/stage-7c2-test/evidence/REPORT.md)
+
+## Stage 7C.2 — Motion comparison prototype · owner review pending
+
+**17 December 2026.** Stage 7C.1 assessment is owner-approved. This supersedes the earlier assessment-only status. The isolated prototype is the only authorized implementation. Preserve Stages 1–7B.4 and all production inputs. Stop before production motion changes, broad testing, commit, push or deployment.
+
+[Local preview instructions](.audit/2026-12-17/stage-7c2/evidence/START.txt) · [Motion specification](.audit/2026-12-17/stage-7c2/evidence/MOTION.md)
+
+## Stage 7C — Unified Motion System · owner review pending
+
+**17 December 2026.** Stages 1–7B.4 remain owner-approved. Stage 7C assessment and proposal supersede earlier unstarted status. Owner authorized assessment and proposal only. Preserve the current runtime, including all scroll ownership, same-paint ProgressLine and film synchronization, timeline geometry and expansion, activity gating, responsive layout and cinematic effects. Stop for owner review before prototyping, implementation, broad performance work, commit, push or deployment.
+
+[Recordings and review](.audit/2026-12-17/stage-7c/evidence/index.html) · [Inventory](.audit/2026-12-17/stage-7c/evidence/INVENTORY.md) · [Proposal](.audit/2026-12-17/stage-7c/evidence/SPEC.md)
+
+## Stage 7B.4 — completed and owner-approved
+
+**17 December 2026 owner approval:** Stage 7B.4 production modal consolidation, including the final lifecycle refinements and domain-specific hero requirement correction, is completed and owner-approved. This supersedes earlier pending-review statements and the universal hero-image requirement below; those entries preserve checkpoint history. Stage 7C remains unstarted and is not authorized.
+
+Published ProjectModal and AchievementModal stories require at least one hero photograph; their compact text introductions remain defensive fallbacks. CollaborationModal photographs are optional: a photograph, the original logo treatment or the existing compact text introduction are intentional layouts. Missing collaboration imagery is not a publication blocker. MTEC is valid without a photograph; the earlier Stage 10 missing-MTEC-imagery finding is superseded. The content validator now passes all seven current stories.
+
+The shared responsive shell, approved styles/animations, 18 optional blocks and stable keyed reading lifecycle remain preserved. Twelve focused collaboration layout/lifecycle checks pass at desktop/mobile sizes; TypeScript and scoped lint pass. Earlier consolidation and lifecycle evidence remains supporting history; no extensive tests or build are repeated for this correction.
+
+[Completion report and layouts](.audit/2026-12-17/stage-7b4-complete/evidence/REPORT.md). No unrelated changes, Stage 7C, commit, push or deployment.
+
+
+## Earlier Stage 7B.4 refinement — approval and hero policy superseded
+
+One keyed SharedStoryModal mount now owns one stable reading session. Ordinary parent renders preserve initial content, runtime bindings and the rendered HTML subtree; they cannot reinitialize scrolling/reveals, replace active media/CAD nodes or steal focus. The close callback follows the latest committed parent callback. A new story ID or close/reopen starts a new session; live replacement of a mounted story's content requires a new key. Gallery and code-toggle listeners explicitly clean up for repeated effect setup on the same DOM.
+
+Published projects and achievements require at least one hero photograph; their missing-media introductions are defensive. Collaborations intentionally support an optional photograph, logo or compact text introduction. Run the Stage 10 gate with node scripts/validate-story-heroes.mjs; collaboration imagery is optional and MTEC has no missing-imagery publication blocker. Existing-media compositions, animation declarations and records are preserved.
+
+[Focused refinement report](.audit/2026-12-17/stage-7b4-refinement/evidence/REPORT.md). Stage 7B.4 awaits final owner approval. No Stage 7C, extensive testing, broader performance work, commit, push or deployment.
+
+
+## Stage 7B.4 — production modal consolidation, owner review pending
+
+**17 December 2026 owner decision:** Stage 7B.3, including the stationary-frame SVG-X correction, is owner-approved. Stage 7B.4 production consolidation is now authorized and implemented for review. This status supersedes earlier pending Stage 7B.3 / migration-unstarted notes below; they retain historical provenance.
+
+ProjectModal, AchievementModal and CollaborationModal now use one responsive SharedStoryModal. Header, data-driven chapter navigation, reading progress, native scrolling, reveals/counters, gallery, photograph zoom/pan, focus, keyboard and lifecycle behavior share one owner. Existing record shapes, Markdown conventions, loaders and triggers remain supported by domain adapters. The 18 approved blocks are independently optional in ordered chapters; media-free projects retain their title. Approved Achievement styling, robotics block styling and Stage 7B.2 geometry remain the visual authorities.
+
+Review preview: http://localhost:3000/test/consolidation?domain=project (also achievement/collaboration; add &minimal or &blocks). The original /test robotics reference remains unchanged. [Architecture and migration report](.audit/2026-12-17/stage-7b4/evidence/ARCHITECTURE.md) · [Visual comparisons and focused results](.audit/2026-12-17/stage-7b4/evidence/index.html).
+
+Stage 7B.4 awaits owner review. Stage 7C, unrelated migration and performance investigation are unstarted. No commit, push or deployment.
+
+
+## Correction — zoomed photograph X hover
+
+**17 December 2026 owner correction:** The owner rejects the previous close animation. The rotating bordered face is removed: only one rigid SVG X rotates, while the button frame and hit target stay stationary. Original PromoVideo quarter-turn timing and easing are retained. The earlier boxed-face correction is superseded; its hover/angle checks did not establish the requested visual result.
+
+Verified on zoomed photographs at 173% and 299% in fresh Edge and Firefox instances: the frame stays axis-aligned, the X turns monotonically to 90°, moving corner hover stays stable, Escape closes only the photo, and clicking X restores the exact story scroll position. Only the isolated image-viewer close markup and close CSS change; all other source/public inputs remain byte-identical. [Close-up frames and recording](.audit/2026-12-17/zoomed-close-fix/evidence/index.html). Preview: http://localhost:3000/test — refresh the page to load the updated sample. Focused desktop browser checks only; no broad testing, redesign, production-component edits, commit, push or deployment. Final Stage 7B.3 approval remains pending.
+
+## Stage 7B.3 — final refinement, approval pending
+
+**17 December 2026 owner authorization:** The current robotics design is owner-accepted. Final functional refinements are implemented only in the isolated ProjectModal prototype and await final Stage 7B.3 approval. Stages 1–7B.2 and all production components remain preserved. This supersedes older “Stage 7B.3 unstarted” notes for this isolated prototype only; production architecture migration is not authorized.
+
+The fullscreen close defect is reproduced with moving pointer input at a corner: rotating the clickable button destabilized its own hover boundary. Keep the target stationary and rotate its visual face with PromoVideo’s original 300ms curve, backgrounds, border and glyphs. Wheel/pinch zoom and drag pan preserve aspect, gallery controls, Escape and exact immediate story-scroll restoration. CAD fits projected model bounds, uses readable key/fill lighting and retains native story wheel scrolling. C/Python highlighting shares existing code styling/copy/folding.
+
+Navigation now follows explicit chapter data, including an optional hero chapter. Names, labels and both chapter/block orders are data-driven; all 18 block types work in arbitrary ordinary/hero chapters. Minimal, medium and comprehensive configurations use the same renderer. [Configuration contract](public/test-samples/project-modal/CONFIGURATION.md) · [Final evidence](.audit/2026-12-17/stage-7b3-final/evidence/index.html). 35 focused checks pass; all 100 source/public/config files outside the sample retain task-start bytes.
+
+Focused live Edge/DPR 1 checks only, with CDP touch emulation for pinch/pan; no physical touchscreen or cross-browser certification. No broad suite or production build, aesthetic redesign, component consolidation, global motion work, commit, push or deployment. **Stop for final Stage 7B.3 owner approval.**
+
+## Rook robotics prototype — owner review
+
+**17 December 2026 owner direction:** The owner accepts the overall AchievementModal-inspired visual direction. The isolated /test sample now tells one fictional Arduino robotics build, with a custom carrier PCB, printed mechanical parts and C++ control software. These requested refinements await owner review; production components and Stages 1–7B.2 remain preserved.
+
+Hero galleries use the homepage tile’s actual pagination faces, 6px spacing, 44px targets, hover choreography and 450ms crossfade. Chevrons are capped at 80px; hero dots sit above the stationary editorial copy. All hero, inline, paired and gallery photographs open an aspect-preserving viewer using PromoVideo’s exact 300ms backdrop / 400ms scale-in / X hover and immediate close. Escape closes only the photograph and restores the exact story scroll position. Highlighted C++ snippets support optional filenames, copy, collapse and source downloads. Download buttons retain natural widths and wrap horizontally. Captions are clearer; optional wide technical media and a two-level CAD control hierarchy are demonstrated. Wheel input scrolls the story; CAD starts only on activation and renders on demand.
+
+31 focused checks pass, including actual OBJ rendering, ASCII STL import, content-derived navigation, all 18 independently optional body-block types and seven download links. Exact image-close scroll restoration is recorded at 1314 → 1314px. Desktop/mobile full-story captures, representative compositions, interaction recordings and component inventory are in the [current review](.audit/2026-12-17/robotics-refinement/evidence/index.html). The actual CAD export workflow is in [the build notes](public/test-samples/project-modal/assets/rook/build-notes.md). Preview: **http://localhost:3000/test**.
+
+Live headless Edge / DPR 1 only. Scripted desktop/mobile recordings demonstrate real UI frames and choreography, not physical-device frame pacing. No cross-browser/device certification, hardware validation, production build or broad test suite. Photos are generated, video simulated and meshes conceptual. No architecture consolidation, global motion work, commit, push or deployment. **Stop for owner review.**
+
+## Project modal sample — /test
+
+**17 December 2026 owner request:** the current engineering modal prototype is now accessible on the website at **/test** (http://localhost:3000/test during development). Start the normal website development server; a separate preview server is no longer required. The route embeds the complete sample in a full-viewport same-origin frame so its existing styling, responsive geometry, animations and interactions remain isolated. The parent uses the existing shared scroll lock.
+
+The canonical editable sample now lives in public/test-samples/project-modal, with its local media, CAD, downloads and licensed fonts. Its 27 files retain the previous prototype’s bytes; only the two route-wrapper files are new implementation. The older ignored prototype is a historical snapshot; its optional helper server now serves the canonical public sample when run in this repository. No existing project records, production modal components or shared design rules change. The new route has noindex metadata.
+
+[Route verification](.audit/2026-12-17/test-page/evidence/REPORT.md). Desktop/mobile composition, gallery, CAD, video, six downloads and close/reopen pass on /test without requests to port 4520; TypeScript passes. Visual approval remains pending. No commit, push or deployment.
+
 ## Current design review — Achievement-based engineering prototype
 
 **14 December 2026:** the owner rejects the initial engineering prototype’s visual identity and animations while retaining its content capabilities. The isolated refinement now uses the current AchievementModal as its primary visual/motion authority. Its exact component CSS is snapshotted locally; ProjectModal supplies its actual gallery and document-button rules. The production modals, records and shared CSS remain unchanged. Stages 1–7B.2 remain owner-approved.

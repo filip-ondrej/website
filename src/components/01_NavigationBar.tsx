@@ -27,11 +27,9 @@ const GOLD_GRADIENT =
 
 /* Wave flicker: chars flip to 0/1 LEFT→RIGHT (stagger), each flickers for
    the hold duration, then settles back in the same left→right sweep.
-   HOLD/STAGGER ≈ 3 = only ~3 chars are digits at any moment — a tight wave
-   that travels fast while the rest of the word stays READABLE. (The old
-   80/500 pair scrambled ~6 chars at once: slow ramp-in, unreadable soup.) */
-const FLICKER_STAGGER_MS = 35;
-const FLICKER_HOLD_MS = 300;
+   The separate short MENU rewrite runs only on activation. */
+const FLICKER_STAGGER_MS = 30;
+const FLICKER_HOLD_MS = 200;
 const FLICKER_TICK_MS = 30;
 
 interface NavigationGlassProps {
@@ -365,7 +363,7 @@ export default function NavigationGlass({
 
             <style jsx global>{`
                 .glass-nav {
-                    --nav-ease: cubic-bezier(0.16, 1, 0.3, 1);
+                    --nav-ease: var(--motion-settle);
                     position: sticky;
                     top: 0;
                     z-index: 100;
@@ -524,9 +522,9 @@ export default function NavigationGlass({
                     /* Slow dim/undim: the group recede breathes instead of
                        snapping (color of the hovered link stays quick). */
                     transition:
-                            color 0.34s cubic-bezier(0.16, 1, 0.3, 1),
-                            opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-                            transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+                            color var(--motion-control) var(--motion-settle),
+                            opacity var(--motion-dim) var(--motion-settle),
+                            transform var(--motion-control) var(--motion-settle);
                 }
 
                 .glass-nav-link__index {
@@ -535,7 +533,7 @@ export default function NavigationGlass({
                     font-weight: 600;
                     letter-spacing: 0.04em;
                     font-variant-numeric: tabular-nums;
-                    transition: color 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+                    transition: color var(--motion-control) var(--motion-settle);
                 }
 
                 .glass-nav-link__label {
@@ -724,7 +722,11 @@ export default function NavigationGlass({
                     pointer-events: none;
                     background: #070708;
                     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-                    transition: visibility 0s linear 380ms;
+                    --menu-unfold: 440ms;
+                    --menu-fold: 240ms;
+                    --menu-reverse: 20ms;
+                    --menu-hide: calc(var(--menu-fold) + var(--nav-row-count) * var(--menu-reverse) + 20ms);
+                    transition: visibility 0s linear var(--menu-hide);
                 }
                 .glass-nav[data-open='true'] .glass-nav__mobile {
                     visibility: visible;
@@ -737,23 +739,25 @@ export default function NavigationGlass({
                     overflow-y: auto;
                     overscroll-behavior: contain;
                     padding: 0 var(--r-spine-content-inset);
-                    transition: padding-block 380ms var(--nav-ease);
+                    transition: padding-block var(--menu-hide) var(--nav-ease);
                 }
                 .glass-nav[data-open='true'] .glass-nav__mobile-inner {
                     padding-block: var(--r-space-6);
-                    transition-duration: 440ms;
+                    transition-duration: var(--menu-unfold);
                 }
                 .glass-nav__disclosure-row {
                     display: grid;
                     grid-template-rows: 0fr;
-                    transition: grid-template-rows 240ms var(--nav-ease);
-                    transition-delay: calc((var(--nav-row-count) - var(--nav-row-order)) * 20ms);
+                    --row-open: calc(60ms + var(--nav-row-order) * 50ms);
+                    --row-close: calc((var(--nav-row-count) - var(--nav-row-order)) * var(--menu-reverse));
+                    transition: grid-template-rows var(--menu-fold) var(--nav-ease);
+                    transition-delay: var(--row-close);
                 }
                 .glass-nav__disclosure-clip { min-height: 0; overflow: hidden; }
                 .glass-nav[data-open='true'] .glass-nav__disclosure-row {
                     grid-template-rows: 1fr;
-                    transition-duration: 440ms;
-                    transition-delay: calc(60ms + var(--nav-row-order) * 50ms);
+                    transition-duration: var(--menu-unfold);
+                    transition-delay: var(--row-open);
                 }
                 .glass-nav__mobile-links { display: flex; flex-direction: column; }
                 .glass-nav__mobile-links .glass-nav-link {
@@ -777,13 +781,13 @@ export default function NavigationGlass({
                     opacity: 0;
                     transform: translateY(120%) scale(0.982);
                     transform-origin: left center;
-                    transition: transform 240ms var(--nav-ease), opacity 240ms var(--nav-ease);
-                    transition-delay: calc((var(--nav-row-count) - var(--nav-row-order)) * 20ms);
+                    transition: transform var(--menu-fold) var(--nav-ease), opacity var(--menu-fold) var(--nav-ease);
+                    transition-delay: var(--row-close);
                 }
                 .glass-nav[data-open='true'] .glass-nav__row-rise {
                     opacity: 1; transform: translateY(0) scale(1);
-                    transition-duration: 440ms;
-                    transition-delay: calc(60ms + var(--nav-row-order) * 50ms);
+                    transition-duration: var(--menu-unfold);
+                    transition-delay: var(--row-open);
                 }
                 .glass-nav__mobile-links .glass-nav__row-mask { gap: inherit; }
                 .glass-nav__book-mask { margin-top: var(--r-space-6); }
@@ -1009,11 +1013,10 @@ function useWaveFlicker(word: string, rewrite = false) {
     }, [clearTimers, word]);
 
     const runFlicker = useCallback((restart: boolean, activation = rewrite) => {
-        const reduced =
-            window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
         if (restart) clearTimers();
-        if (reduced) {
-            if (restart) settle();
+        if (reduced?.matches) {
+            settle();
             return;
         }
         if (intervalRef.current !== null) return;
@@ -1026,6 +1029,7 @@ function useWaveFlicker(word: string, rewrite = false) {
         const totalDuration = hold + Math.max(0, word.length - 1) * stagger;
 
         const tick = () => {
+            if (reduced?.matches || document.hidden) return settle();
             const elapsed = performance.now() - startedAtRef.current;
             let next = '';
 

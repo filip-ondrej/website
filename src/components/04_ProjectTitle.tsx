@@ -30,8 +30,8 @@ const styles = `
 .pt-line { display: block; overflow: hidden; }
 .pt-word {
   display: inline-block; opacity: 0; transform: translateY(100%);
-  transition: transform .8s cubic-bezier(.16,1,.3,1), opacity .8s cubic-bezier(.16,1,.3,1);
-  transition-delay: calc(var(--pt-i, 0) * 80ms);
+  transition: transform var(--motion-word), opacity var(--motion-word);
+  transition-delay: calc(var(--pt-i, 0) * var(--motion-word-step));
 }
 .pt-visible .pt-word { opacity: 1; transform: translateY(0); }
 .pt-portrait { display: none; }

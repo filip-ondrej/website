@@ -1,0 +1,72 @@
+
+                @keyframes fadeIn {
+                    from { opacity: 0; }
+                    to { opacity: 1; }
+                }
+
+                .lightbox-container {
+                    position: relative;
+                    max-width: 90vw;
+                    max-height: 90vh;
+                    animation: scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+                }
+
+                @keyframes scaleIn {
+                    from {
+                        opacity: 0;
+                        transform: scale(0.95);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: scale(1);
+                    }
+                }
+
+                .close-btn {
+                    /* Anchored to the modal's top-right corner (the modal is fixed
+                       inset:0, so this is effectively the screen corner). Always on
+                       screen, independent of the video's size.
+                       vmin clamps: 44px at the 900px reference, shrinks with a
+                       scaled-down window (matches the press lightbox X). */
+                    position: absolute;
+                    top: clamp(12px, 2.2vmin, 20px);
+                    right: clamp(12px, 2.2vmin, 20px);
+                    z-index: 1;
+                    width: var(--r-control-min);
+                    height: var(--r-control-min);
+                    background: rgba(0, 0, 0, 0.7);
+                    border: 1px solid rgba(255, 255, 255, 0.2);
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+                    backdrop-filter: blur(10px);
+                }
+
+                .close-btn:hover {
+                    background: rgba(0, 0, 0, 0.9);
+                    border-color: rgba(255, 255, 255, 0.5);
+                    transform: rotate(90deg);
+                }
+
+                .close-line {
+                    position: absolute;
+                    width: clamp(15px, 2.2vmin, 20px);
+                    height: 2px;
+                    background: rgba(255, 255, 255, 0.9);
+                    transition: background 0.3s ease;
+                }
+
+                .close-btn:hover .close-line {
+                    background: #ffffff;
+                }
+
+                .close-line:first-child {
+                    transform: rotate(45deg);
+                }
+
+                .close-line:last-child {
+                    transform: rotate(-45deg);
+                }
+

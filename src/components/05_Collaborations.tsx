@@ -46,10 +46,8 @@ export default function Collaborations() {
 
     const closeModal = () => {
         setIsModalOpen(false);
-        setTimeout(() => {
-            setSelectedCollab(null);
-            setCollabData(null);
-        }, 300);
+        setSelectedCollab(null);
+        setCollabData(null);
     };
 
     // 60fps scrolling animation for BRANDS rail
@@ -474,7 +472,7 @@ export default function Collaborations() {
                     display: grid;
                     place-items: center;
                     flex-shrink: 0;
-                    transition: opacity 0.4s ease-in-out 0.05s;
+                    transition: opacity var(--motion-dim) ease;
                     cursor: pointer;
                 }
 
@@ -542,8 +540,8 @@ export default function Collaborations() {
                             );
                     opacity: 0;
                     transition:
-                            opacity 0.45s cubic-bezier(0.23, 1, 0.32, 1),
-                            border-color 0.45s cubic-bezier(0.23, 1, 0.32, 1);
+                            opacity 400ms var(--motion-detail),
+                            border-color 400ms var(--motion-detail);
                     border-left: 1px solid rgba(255, 255, 255, 0.1);
                     border-right: 1px solid rgba(255, 255, 255, 0.1);
                     z-index: 2;
@@ -593,7 +591,7 @@ export default function Collaborations() {
                     text-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
                     text-transform: uppercase;
                     opacity: 0;
-                    transition: opacity 0.3s ease;
+                    transition: opacity var(--motion-control) ease;
                     z-index: 3;
                 }
 
@@ -631,12 +629,12 @@ export default function Collaborations() {
                 }
 
                 @media (prefers-reduced-motion: reduce) {
+                    .brand, .brand-card, .brand-caption, .brand-corner { transition: none; }
                     .tape-row,
                     .brands-row {
                         will-change: auto;
                     }
                     .brand-corner {
-                        transition: opacity 0.2s ease;
                         transform: none;
                     }
                     .brand:hover .brand-corner {

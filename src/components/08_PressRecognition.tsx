@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { LineAnchor } from '@/components/00_LineAnchor';
+import { createLayerExit } from '@/lib/layerExit';
 import { useScrollLock } from '@/lib/useScrollLock';
 import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
 
@@ -152,6 +153,16 @@ export default function Recognition() {
         return () => io.disconnect();
     }, []);
 
+    // A preference change can cancel transitionend while a clone is visible.
+    React.useEffect(() => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const rebase = () => {
+            if (reduced.matches) setSlidePosition(position => total + (position % total));
+        };
+        reduced.addEventListener('change', rebase);
+        return () => reduced.removeEventListener('change', rebase);
+    }, [total]);
+
     const moveSlide = (direction: number) => {
         if (!animateTrack) return;
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -215,6 +226,14 @@ export default function Recognition() {
     const backdropRef = React.useRef<HTMLDivElement | null>(null);
     const closeBtnRef = React.useRef<HTMLButtonElement | null>(null);
 
+    const exitRef = React.useRef<ReturnType<typeof createLayerExit> | null>(null);
+    const closeFullscreen = React.useCallback(() => {
+        const exit = exitRef.current;
+        if (!exit || exit.closing) return;
+        fullscreenIframeRef.current?.contentWindow?.postMessage({method: 'pause'}, 'https://player.vimeo.com');
+        exit.close();
+    }, []);
+
     // Shared page lock (body overflow hidden + data-scroll-locked so the
     // ProgressLine wheel engine yields). Replaces the legacy body
     // position:fixed hack, which collapsed the document height — the spine's
@@ -224,11 +243,16 @@ export default function Recognition() {
     useScrollLock(isFullscreen);
 
     React.useEffect(() => {
-        if (!isFullscreen) return;
+        const layer = backdropRef.current;
+        const panel = layer?.querySelector<HTMLElement>('.lightbox-container');
+        if (!isFullscreen || !layer || !panel) return;
+        const exit = createLayerExit(layer, panel, 'media', () => setIsFullscreen(false));
+        exitRef.current = exit;
 
         const handleKeydown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
-                setIsFullscreen(false);
+                e.preventDefault();
+                closeFullscreen();
                 return;
             }
             // Focus trap: keep Tab cycling inside the dialog.
@@ -251,20 +275,18 @@ export default function Recognition() {
 
         // A11y: remember what was focused, then move focus into the dialog.
         const previouslyFocused = document.activeElement as HTMLElement | null;
-        requestAnimationFrame(() => closeBtnRef.current?.focus());
+        closeBtnRef.current?.focus({preventScroll: true});
 
         // Setup Vimeo listener for video end AND fullscreen changes
         const setupVimeoListener = () => {
-            if (fullscreenIframeRef.current && window.Vimeo) {
+            if (exitRef.current === exit && !exit.closing && fullscreenIframeRef.current && window.Vimeo) {
                 const player = new window.Vimeo.Player(fullscreenIframeRef.current);
 
-                player.on('ended', () => {
-                    setIsFullscreen(false);
-                });
+                player.on('ended', exit.close);
 
                 // Listen for when Vimeo's native fullscreen is exited
                 player.on('fullscreenchange', (data: { fullscreen: boolean }) => {
-                    if (!data.fullscreen) {
+                    if (exitRef.current === exit && !data.fullscreen) {
                         // Vimeo fullscreen was exited, recalculate line positions
                         requestAnimationFrame(() => {
                             window.dispatchEvent(new Event('scroll'));
@@ -275,8 +297,9 @@ export default function Recognition() {
             }
         };
 
+        let script: HTMLScriptElement | undefined;
         if (!window.Vimeo) {
-            const script = document.createElement('script');
+            script = document.createElement('script');
             script.src = 'https://player.vimeo.com/api/player.js';
             script.onload = setupVimeoListener;
             document.body.appendChild(script);
@@ -287,18 +310,24 @@ export default function Recognition() {
         document.addEventListener('keydown', handleKeydown);
 
         return () => {
+            if (script) {
+                script.onload = null;
+                script.remove();
+            }
+            exitRef.current = null;
+            exit.dispose();
             document.removeEventListener('keydown', handleKeydown);
 
             // Return focus to whatever opened the modal.
-            previouslyFocused?.focus();
+            previouslyFocused?.focus({preventScroll: true});
             // useScrollLock releases the page; overflow:hidden preserves the
             // scroll position natively, so no restore/nudge dance is needed.
         };
-    }, [isFullscreen, fullscreenVimeoId]);
+    }, [isFullscreen, fullscreenVimeoId, closeFullscreen]);
 
     const handleBackdropClick = (e: React.MouseEvent) => {
         if (e.target === backdropRef.current) {
-            setIsFullscreen(false);
+            closeFullscreen();
         }
     };
 
@@ -505,7 +534,7 @@ export default function Recognition() {
                             // placement is instant and correct, not eased-in from a half-
                             // settled position.
                             transition: animateTrack
-                                ? 'transform 1.4s cubic-bezier(0.16, 1, 0.3, 1)'
+                                ? 'transform 1400ms var(--motion-settle)'
                                 : 'none',
                         }}
                     >
@@ -663,26 +692,6 @@ export default function Recognition() {
                 <div style={{ height: svgHeight }} />
 
                 <style jsx>{`
-                    @keyframes fadeInRecognition {
-                        from {
-                            opacity: 0;
-                        }
-                        to {
-                            opacity: 1;
-                        }
-                    }
-
-                    @keyframes scaleIn {
-                        from {
-                            opacity: 0;
-                            transform: scale(0.95);
-                        }
-                        to {
-                            opacity: 1;
-                            transform: scale(1);
-                        }
-                    }
-
                     .recog-wrap {
                         --rec-compact: clamp(0, calc((1100px - 100vw) / 710px), 1);
                         --rec-columns: calc(2 - .92 * var(--rec-compact));
@@ -836,11 +845,7 @@ export default function Recognition() {
                         transform: translateZ(0) scale(1);
                         will-change: transform, box-shadow;
                         z-index: 30;
-                        transition:
-                                transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
-                                box-shadow 140ms ease,
-                                border-color 120ms ease,
-                                background 120ms ease;
+                        transition: var(--motion-card);
                         cursor: default;
                     }
 
@@ -1000,7 +1005,6 @@ export default function Recognition() {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        animation: 'fadeInRecognition 0.3s ease-out',
                         backdropFilter: 'blur(10px)',
                     }}
                     onClick={handleBackdropClick}
@@ -1038,7 +1042,7 @@ export default function Recognition() {
                     <button
                         ref={closeBtnRef}
                         className="recogCloseBtn"
-                        onClick={() => setIsFullscreen(false)}
+                        onClick={closeFullscreen}
                         aria-label="Close"
                     >
                         <span className="recogCloseLine" />
@@ -1046,11 +1050,37 @@ export default function Recognition() {
                     </button>
 
                     <style jsx>{`
+                        @keyframes fadeInRecognition {
+                            from {
+                                opacity: 0;
+                            }
+                            to {
+                                opacity: 1;
+                            }
+                        }
+
+                        @keyframes scaleIn {
+                            from {
+                                opacity: 0;
+                                transform: scale(0.95);
+                            }
+                            to {
+                                opacity: 1;
+                                transform: scale(1);
+                            }
+                        }
+
+                        .fullscreenModal { animation: fadeInRecognition var(--motion-scrim); }
+
+                        @media (prefers-reduced-motion: reduce) {
+                            .fullscreenModal, .fullscreenModal * { animation: none !important; transition: none !important; }
+                        }
+
                         .lightbox-container {
                             position: relative;
                             max-width: 90vw;
                             max-height: 90vh;
-                            animation: scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+                            animation: scaleIn var(--motion-zoom);
                         }
 
                         .recogCloseBtn {
@@ -1070,7 +1100,7 @@ export default function Recognition() {
                             display: flex;
                             align-items: center;
                             justify-content: center;
-                            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+                            transition: all var(--motion-turn);
                             backdrop-filter: blur(10px);
                         }
 

@@ -1,0 +1,25 @@
+                .doc-button {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: clamp(8px, calc(1.4 * var(--r-modal-unit)), 12px);
+                    padding: clamp(12px, calc(1.8 * var(--r-modal-unit)), 16px) clamp(20px, calc(3.1 * var(--r-modal-unit)), 28px);
+                    background: transparent;
+                    border: 1px solid rgba(255, 255, 255, 0.3);
+                    color: rgba(255, 255, 255, 0.9);
+                    font: 600 clamp(11px, calc(1.5 * var(--r-modal-unit)), 13px)/1 'Rajdhani', monospace;
+                    letter-spacing: 0.12em;
+                    text-transform: uppercase;
+                    text-decoration: none;
+                    transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+                }
+                .doc-button:hover,
+                .doc-button:focus-visible {
+                    border-color: rgba(255, 255, 255, 0.6);
+                    background: rgba(255, 255, 255, 0.08);
+                    transform: translateY(-2px);
+                    outline: none;
+                }
+                .doc-button svg { transition: transform 0.3s ease; }
+                .doc-button:hover svg,
+                .doc-button:focus-visible svg { transform: translateX(2px) translateY(-2px); }
+

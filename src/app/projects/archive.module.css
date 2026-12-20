@@ -1,0 +1,147 @@
+.archive {
+    background: var(--color-bg);
+    color: #fff;
+    container-type: inline-size;
+}
+
+.layout {
+    --label: clamp(.75rem, var(--r-type-label), 1rem);
+    width: min(var(--r-media-max), 100% - 2 * var(--r-rail));
+    margin-inline: auto;
+    /* Reserve the lift equally on both sides inside the density container. */
+    --inset: clamp(.625rem, 3cqi, var(--r-space-4));
+    padding-block-end: var(--r-space-16);
+    container-type: inline-size;
+}
+
+.tracks, .note { margin-inline: var(--inset); }
+
+.note {
+    margin-top: var(--r-space-8);
+    font-size: var(--label);
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: #ffffff70;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Both rows inherit the same physical tracks, including fractional widths. */
+.tracks {
+    --columns: 6;
+    --base-gap: var(--r-space-8);
+    --gap: calc(.75 * var(--base-gap));
+    --unit: calc((100cqw - 2 * var(--inset) + var(--gap)) / var(--columns) - var(--gap));
+    display: grid;
+    grid-template-columns: repeat(var(--columns), var(--unit));
+    column-gap: var(--gap);
+    justify-content: center;
+}
+.grid, .register {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+}
+.grid {
+    isolation: isolate;
+    grid-auto-rows: var(--unit);
+    row-gap: var(--gap);
+    place-items: start;
+}
+.grid > [data-size="3"] { --span: 3; }
+.grid > [data-size="2"] { --span: 2; }
+.grid > [data-size="1"] { --span: 1; }
+
+@container (width < 51rem) {
+    .tracks { --base-gap: clamp(.75rem, 3.8cqi, 2rem); }
+}
+/* Density follows the original container before the symmetric hover inset. */
+@container (width < 33rem) {
+    .tracks { --columns: 3; }
+}
+@container (33rem <= width < 50rem) {
+    .tracks { --columns: 5; }
+}
+@container (width >= 50rem) {
+    .grid { --archive-compact-tags: flex; }
+}
+@container (74rem <= width < 108rem) {
+    .tracks { --columns: 8; }
+}
+@container (108rem <= width < 120rem) {
+    .tracks { --columns: 9; --base-gap: min(var(--r-space-8), 2.3cqi); }
+}
+@container (120rem <= width < 135rem) {
+    .tracks { --columns: 10; }
+}
+@container (width >= 135rem) {
+    .tracks { --columns: 12; }
+}
+
+.register {
+    --rule: 1px solid #ffffff30;
+    --fields: 3;
+    position: relative;
+    align-items: center;
+    padding-block: clamp(1rem, 2.4cqi, 3rem);
+    text-transform: uppercase;
+}
+.matrixAnchor { bottom: 0; }
+.register h1 {
+    grid-column: span calc(var(--columns) - var(--fields));
+    font-family: var(--font-sans, Rajdhani), monospace;
+    font-size: min(var(--r-type-section), 7.6cqi);
+    font-weight: 700;
+    line-height: .96;
+    letter-spacing: .05em;
+    color: #fffffff0;
+}
+.register dl {
+    grid-column: span var(--fields);
+    display: grid;
+    grid-template-columns: subgrid;
+}
+.register dl > div {
+    position: relative;
+    display: grid;
+    gap: clamp(.2rem, .45cqi, .625rem);
+}
+.register dl > div:last-child { grid-column: 2 / -1; }
+.register dl > div::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--gap) / -2);
+    border-left: var(--rule);
+}
+.register dt {
+    color: #ffffffad;
+    font-size: clamp(.75rem, 1.2cqi, 1.25rem);
+    font-weight: 600;
+    letter-spacing: .16em;
+    line-height: 1.2;
+}
+.register dd {
+    color: var(--color-fg);
+    font-size: clamp(1.25rem, 2.95cqi, 3.25rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+}
+.register dl > div:first-child dd { color: #ffd60ad9; }
+
+@container (33rem <= width < 74rem) {
+    .register { --fields: 2; }
+}
+@container (33rem <= width < 50rem) {
+    .register dd { font-size: 3.65cqi; }
+}
+@container (width < 33rem) {
+    .register { row-gap: clamp(.75rem, 3cqi, 1rem); }
+    .register h1, .register dl { grid-column: 1 / -1; }
+    .register h1 { font-size: 13cqi; }
+    .register dl > div:first-child::before { display: none; }
+    .register dd { font-size: clamp(1.25rem, 6cqi, 1.75rem); }
+}

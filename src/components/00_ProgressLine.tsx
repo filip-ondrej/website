@@ -2,7 +2,8 @@
 
 import { useEffect, useLayoutEffect, useState, useRef, useCallback, Fragment } from 'react';
 import { generateDynamicPath } from '@/lib/00_generateDynamicPath';
-import { linePathConfig } from '@/data/00_linePathConfig';
+import { linePathConfig as homePath, type PathSegment } from '@/data/00_linePathConfig';
+import { archivePath } from '@/app/projects/linePath';
 import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
 import { spineSegmentLength, spineSegmentPath } from '@/lib/spineSegmentGeometry';
 
@@ -124,6 +125,12 @@ const BUBBLE_EASE_RAMP = 30;
 type AnchorPoint = { x: number; y: number };
 type AnchorsMap = Record<string, AnchorPoint>;
 
+// Select from the same measured snapshot as the SVG. The layout persists
+// across client navigation, so never overwrite the homepage configuration.
+function pathFor(anchors?: AnchorsMap) {
+    return anchors?.['archive-top'] ? archivePath : homePath;
+}
+
 // One linear-slope piece of a bubble's path-vs-tip mapping. Over tip travel
 // [y0, y1] (local, from bubble start) the draw speed (px of path per px of tip)
 // goes linearly s0 → s1; S0 = total path drawn at y0. Slope-continuity across
@@ -204,6 +211,12 @@ function dist(a: AnchorPoint, b: AnchorPoint) {
 // ---- Tip mapping (module scope: the scroll loop AND computeBubbles use it) ----
 function viewportPosAt(pageY: number, vh: number, docH: number): number {
     const maxScrollForVP = docH - vh;
+    // A compact archive can fit in one viewport. Where the two ramps
+    // would overlap, use the available travel without a jump between them.
+    if (window.lineAnchors?.['archive-top'] &&
+        maxScrollForVP <= vh * (TIP_INTRO_VH + TIP_OUTRO_VH)) {
+        return maxScrollForVP > 0 ? clamp(pageY / maxScrollForVP, 0, 1) : 1;
+    }
     const introEnd = vh * TIP_INTRO_VH;
     const normalEnd = maxScrollForVP - vh * TIP_OUTRO_VH;
 
@@ -235,7 +248,7 @@ function segmentIsWithinRevealRange(
 }
 
 // Build slowdown "bubbles" for each horizontal+down pair
-function computeBubbles(anchors: AnchorsMap | undefined): Bubble[] {
+function computeBubbles(anchors: AnchorsMap | undefined, linePathConfig: PathSegment[]): Bubble[] {
     if (!anchors) return [];
 
     const bubbles: Bubble[] = [];
@@ -436,6 +449,7 @@ function getBubbleRuntimeState(
  * getSegmentLogicalProgress
  */
 function getSegmentLogicalProgress(
+    linePathConfig: PathSegment[],
     segIndex: number,
     tipY: number,
     anchors: AnchorsMap | undefined,
@@ -505,6 +519,7 @@ function clampProgressByTip(
  * canDrawSegment
  */
 function canDrawSegment(
+    linePathConfig: PathSegment[],
     segIndex: number,
     tipY: number,
     anchors: AnchorsMap | undefined,
@@ -521,7 +536,7 @@ function canDrawSegment(
 
     for (let i = 0; i < segIndex; i++) {
         if (i <= maxAllowed) {
-            const prevProg = getSegmentLogicalProgress(i, tipY, anchors, bubbles);
+            const prevProg = getSegmentLogicalProgress(linePathConfig, i, tipY, anchors, bubbles);
             if (prevProg < 0.999) {
                 return false;
             }
@@ -645,11 +660,12 @@ export function ProgressLine() {
 
     // ---- LAYOUT SYNC ----
     const rebuildAll = useCallback(() => {
-        const newPath = generateDynamicPath();
+        const path = pathFor(window.lineAnchors);
+        const newPath = generateDynamicPath(path);
         setPathData(newPath);
 
         if (typeof window !== 'undefined' && window.lineAnchors) {
-            bubblesRef.current = computeBubbles(window.lineAnchors);
+            bubblesRef.current = computeBubbles(window.lineAnchors, path);
         } else {
             bubblesRef.current = [];
         }
@@ -741,6 +757,7 @@ export function ProgressLine() {
     const drawFrame = useCallback(() => {
         const anchors = window.lineAnchors;
         if (!anchors) return;
+        const linePathConfig = pathFor(anchors);
 
         const tipY = tipYRef.current;
         const bubbles = bubblesRef.current;
@@ -790,7 +807,7 @@ export function ProgressLine() {
             }
 
             if (activeEl) {
-                let show = canDrawSegment(i, tipY, anchors, bubbles, runtime);
+                let show = canDrawSegment(linePathConfig, i, tipY, anchors, bubbles, runtime);
 
                 // don't animate a future segment until tip reached its Y,
                 // except index 0 which can start immediately.
@@ -800,7 +817,7 @@ export function ProgressLine() {
                 let finalProg = 0;
                 if (show && segLen > 0) {
                     finalProg = clampProgressByTip(
-                        getSegmentLogicalProgress(i, tipY, anchors, bubbles),
+                        getSegmentLogicalProgress(linePathConfig, i, tipY, anchors, bubbles),
                         fromA,
                         toA,
                         tipY
@@ -832,7 +849,7 @@ export function ProgressLine() {
             const lastSegIndex = linePathConfig.length - 1;
             const lastDone =
                 lastSegIndex >= 0 &&
-                getSegmentLogicalProgress(lastSegIndex, tipY, anchors, bubbles) >= 0.999;
+                getSegmentLogicalProgress(linePathConfig, lastSegIndex, tipY, anchors, bubbles) >= 0.999;
 
             const tailAnimatedVisible = tailVisible && lastDone;
             if (tailActiveEl) {
@@ -1183,6 +1200,7 @@ export function ProgressLine() {
     }
 
     // --- INTRO STUB ---
+    const linePathConfig = pathFor(anchors);
     let introFrom: AnchorPoint | null = null;
     let introTo: AnchorPoint | null = null;
     if (linePathConfig.length > 0) {
