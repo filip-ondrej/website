@@ -15,11 +15,11 @@ export default function CollaboratePage() {
             <LineAnchor id="collaborate-top" rail="content" space="composition" />
             <div className={`r-layout ${styles.layout}`}>
                 <div className={styles.invitation}>
-                    <h1 id="proposal-title">WHAT&apos;S <span>NEXT</span>?</h1>
+                    <h1 id="proposal-title">OVER TO <span>YOU.</span></h1>
                     <div className={styles.portrait}>
                         <Image src="/images/filip-layer-1.webp" alt="Filip Ondrej" fill priority />
                     </div>
-                    <p>You don&apos;t need a finished plan. A project, an idea, an invitation — I&apos;d like to hear it.</p>
+                    <p>Don&apos;t overthink it, just send it. I&apos;ve been sleeping too well lately.</p>
                 </div>
                 <div className={styles.proposal}>
                     <ProposalForm />

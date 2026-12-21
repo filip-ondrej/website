@@ -1,10 +1,19 @@
 # Production roadmap
 
-## Stage 8B.2 · Collaborate · 21 December 2026
+## Stage 8B.2 · Collaborate · 22 December 2026
 
-Stages 1–8A remain approved. The portrait layout, compact dropdowns, responsive custom answers and submission validation are ready for review. The local export and failure paths were checked. Before release, confirm the provisional copy and portrait, enable detection, configure email notifications and verify an actual submission and Reply-To after an authorized deployment. See [Netlify setup](README.md#netlify-forms).
+**Open. Responsive review and owner approval are still required.** Stages 1–8A remain approved. The current Stage 8B.2 direction supersedes the earlier Stage 8B.1 frame and reserved left column. Historical pause notes below describe earlier checkpoints.
 
-[Visual review](.audit/2026-12-21/collaborate-quiet/review/index.html) · [Verification](.audit/2026-12-21/collaborate-quiet/review/REPORT.md)
+The local route now pairs the approved invitation copy with a temporary portrait and open proposal form. It includes a continuous left rail, the shared footer, keyboard menus, conditional answers, quiet validation and a static Netlify definition. See [current measurements and test coverage](HANDOVER.md). Passing local checks and a verified review package do not close this stage.
+
+### Remaining work
+
+1. Review the current 390, 1440, 1920 and 2560px views with the owner. Check short and intermediate windows, especially around the 640, 960, 1000 and 1200px transitions and 30rem form width. Review the portrait crop, menus, both Other inputs, focus, wrapping, submit alignment, rail and footer. Physical touch, other browsers and live assistive technology remain unverified.
+2. Decide whether to stabilize the submit row as status text wraps and whether both selectors should retain their normal contrast while locked. The shared 1px hover lift is separate. Review the existing footer image gaps independently.
+3. Replace the **temporary photograph** with the owner's chosen image and check the crop and alt text at each size. Record the owner's responsive and design decision before marking Stage 8B complete.
+4. **Email delivery remains unverified.** Follow [Netlify setup](README.md#netlify-forms) for detection and the notification recipient. After a separately authorized deployment, verify real capture, spam handling, success feedback, inbox receipt and Reply-To. Record the result before claiming delivery works.
+
+No commit, push or deployment is part of this checkpoint.
 
 ## Timeline crossing · 21 December 2026
 

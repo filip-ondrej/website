@@ -1,32 +1,71 @@
 {
   "task": {
-    "id": "2026-12-21-collaborate-quiet",
-    "date": "2026-12-21",
-    "title": "Stage 8B.2 / Empty field feedback",
-    "summary": "Empty fields keep their border highlights without visible text underneath.",
+    "id": "2026-12-22-stage-8b-handover",
+    "date": "2026-12-22",
+    "title": "Stage 8B.2 / Collaborate · Independent review",
+    "summary": "Stage 8B remains open for responsive review and owner approval. The invitation copy is approved. The photograph is temporary and email delivery remains unverified.",
     "changes": [
-      "Kept the submission summary, accessible field descriptions and focus on the first invalid control. Invalid email format appears beside the label."
+      "Synchronized all six canonical documents, including a new HANDOVER.md. No website code changed in this handover.",
+      "Captured the current layout at four widths and included earlier interaction tests, submission measurements and the cumulative Stage 8B implementation."
     ],
     "results": [
-      "Verified desktop and emulated phone behavior at 1440 and 390px. Input bounds held steady. TypeScript and scoped lint passed."
+      "Local Edge at 390, 1440, 1920 and 2560px showed no horizontal overflow or measured rail join gap. The button met the right form edge in every view.",
+      "The error message moved the button down 62, 4, 5.31 and 0px respectively. The desktop hover lift is a separate 1px motion. Both dropdowns dim during the form lock.",
+      "Earlier checks covered field parity, conditional inputs, keyboard use, error focus, local POST handling and retry. Two dated isolated builds passed with ten warnings each."
     ],
     "decisions": [
-      "Kept one visible summary near Submit Proposal."
+      "Preserve the 45/55 open composition, approved invitation, monochrome form, compact selectors, arrowless shared action and continuous ProgressLine into the footer.",
+      "Use the pre-stage revision for the source comparison. No commit, push or deployment."
     ],
     "limitations": [
-      "No live screen reader, delivery test, build or deployment."
+      "Current evidence is local Edge at DPR 1 with mobile emulation. Physical devices, live screen readers and current cross-browser behaviour remain unverified. Existing footer imagery gaps remain.",
+      "No live Netlify acceptance, notification, inbox, spam or Reply-To check. No simulated delivery or new production build."
     ],
     "questions": [
-      "Is the revised feedback clear on both screen sizes?"
+      "Does the responsive layout work at short and intermediate sizes, including both Other fields?",
+      "Should the button stay vertically fixed when status wraps, and should the locked dropdowns retain normal contrast?",
+      "Which photograph should replace the temporary asset?"
     ],
     "links": [
       {
-        "label": "Visual comparisons",
-        "path": "deliverables/collaborate-quiet/index.html"
+        "label": "Canonical handover and test record",
+        "path": "docs/HANDOVER.md"
       },
       {
-        "label": "Verification",
-        "path": "deliverables/collaborate-quiet/REPORT.md"
+        "label": "Current native screenshot gallery",
+        "path": "deliverables/stage-8b-handover/index.html"
+      },
+      {
+        "label": "Current geometry",
+        "path": "deliverables/stage-8b-handover/checks.json"
+      },
+      {
+        "label": "Status changes and dropdown contrast",
+        "path": "deliverables/collaborate-states/REPORT.md"
+      },
+      {
+        "label": "Submit arrow comparison",
+        "path": "deliverables/collaborate-button/REPORT.md"
+      },
+      {
+        "label": "Stage implementation comparison",
+        "path": "deliverables/stage-8b-handover/implementation.json"
+      },
+      {
+        "label": "Approved copy, options and messages",
+        "path": "docs/CONTENT_GUIDE.md"
+      },
+      {
+        "label": "Design decisions",
+        "path": "docs/STYLE_GUIDE.md"
+      },
+      {
+        "label": "Netlify configuration",
+        "path": "docs/README.md"
+      },
+      {
+        "label": "Open work",
+        "path": "docs/ROADMAP.md"
       }
     ]
   },
@@ -486,6 +525,22 @@
     {
       "date": "2026-12-21",
       "text": "Removed visible messages beneath empty fields. Verified border highlights, linked descriptions, focus and summary."
+    },
+    {
+      "date": "2026-12-22",
+      "text": "Updated the Collaborate headline and portrait caption. Verified existing validation without runtime changes beyond copy."
+    },
+    {
+      "date": "2026-12-22",
+      "text": "Removed the proposal arrow locally and verified desktop and mobile alignment."
+    },
+    {
+      "date": "2026-12-22",
+      "text": "Measured the button movement and dropdown dimming during submission. Website files unchanged."
+    },
+    {
+      "date": "2026-12-22",
+      "text": "Stage 8B handover consolidated. Current native captures, measurements and cumulative implementation included. Responsive review and owner approval remain open. The portrait is temporary and email delivery is unverified."
     }
   ],
   "upload": {
@@ -1263,14 +1318,82 @@
       }
     ],
     "implementationChanges": {
-      "taskId": "2026-12-21-collaborate-quiet",
-      "path": "deliverables/collaborate-quiet/changes.json"
+      "taskId": "2026-12-22-stage-8b-handover",
+      "path": "deliverables/stage-8b-handover/implementation.json"
     }
   },
   "artifactRoots": [
     {
+      "source": ".audit/2026-12-22/stage-8b-handover/review",
+      "target": "deliverables/stage-8b-handover"
+    },
+    {
+      "source": ".audit/2026-12-21/stage-8b2/review",
+      "target": "deliverables/stage-8b-handover/tests/2026-12-21/stage-8b2",
+      "exclude": [
+        "*.png",
+        "index.html",
+        "REPORT.md",
+        "changes.json"
+      ]
+    },
+    {
+      "source": ".audit/2026-12-21/collaborate-neutral/review",
+      "target": "deliverables/stage-8b-handover/tests/2026-12-21/collaborate-neutral",
+      "exclude": [
+        "*.png",
+        "index.html",
+        "REPORT.md",
+        "changes.json"
+      ]
+    },
+    {
+      "source": ".audit/2026-12-21/collaborate-controls/review",
+      "target": "deliverables/stage-8b-handover/tests/2026-12-21/collaborate-controls",
+      "exclude": [
+        "*.png",
+        "index.html",
+        "REPORT.md",
+        "changes.json"
+      ]
+    },
+    {
+      "source": ".audit/2026-12-21/collaborate-validation/review",
+      "target": "deliverables/stage-8b-handover/tests/2026-12-21/collaborate-validation",
+      "exclude": [
+        "*.png",
+        "index.html",
+        "REPORT.md",
+        "changes.json"
+      ]
+    },
+    {
       "source": ".audit/2026-12-21/collaborate-quiet/review",
-      "target": "deliverables/collaborate-quiet"
+      "target": "deliverables/stage-8b-handover/tests/2026-12-21/collaborate-quiet",
+      "exclude": [
+        "*.png",
+        "index.html",
+        "REPORT.md",
+        "changes.json"
+      ]
+    },
+    {
+      "source": ".audit/2026-12-22/collaborate-copy/review",
+      "target": "deliverables/stage-8b-handover/tests/2026-12-22/collaborate-copy",
+      "exclude": [
+        "*.png",
+        "index.html",
+        "REPORT.md",
+        "changes.json"
+      ]
+    },
+    {
+      "source": ".audit/2026-12-22/collaborate-states/review",
+      "target": "deliverables/collaborate-states"
+    },
+    {
+      "source": ".audit/2026-12-22/collaborate-button/review",
+      "target": "deliverables/collaborate-button"
     },
     {
       "source": "public/__forms.html",

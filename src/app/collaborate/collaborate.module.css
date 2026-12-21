@@ -254,6 +254,7 @@
 .actions [role="status"]:empty { display: none; }
 
 .actions button { cursor: pointer; }
+.actions button[type="submit"] > svg { display: none; }
 
 .actions[data-incomplete="true"] button:not(:focus-visible)::before { opacity: .08; }
 

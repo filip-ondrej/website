@@ -1,18 +1,30 @@
 # Filip Ondrej portfolio
 
-## Stage 8B.2 · Collaborate · 21 December 2026
+## Stage 8B.2 · Collaborate · 22 December 2026
 
-Run `npm run dev` and open /collaborate from the navigation or footer. The form shares the navbar action and disclosure animations. Its compact options use sentence case. Incomplete submissions focus the first invalid control and show one summary without a network request. Open either selector with Enter or Space. Use arrows or type to find an option, Enter to accept and Escape to cancel. Local Next and static preview servers do not process Netlify submissions. The production build exports the page and a separate form definition.
+**Open for responsive review and owner approval.** Start with [HANDOVER.md](HANDOVER.md) for the current screenshots, measurements, implementation and known issues. The portrait is temporary. Email delivery remains unverified.
+
+Run `npm run dev` and open `/collaborate` directly or from the shared navigation or footer. The page uses the existing layout, one continuous left ProgressLine and the shared contact footer. [Style decisions](STYLE_GUIDE.md) and [approved copy, fields and options](CONTENT_GUIDE.md) describe the current design.
+
+### Checking the form locally
+
+1. Tab through the controls. Blank required fields show an inset edge after blur or a failed attempt. Click the muted Submit Proposal button to check the single summary, focus on the first invalid control and absence of a POST. Fix each value to clear its highlight. LinkedIn can stay blank.
+2. Select a role to enable the dependent menu. Try both Other options, enter custom values and switch roles. The form clears dependent answers. Check the counters and keyboard controls described in [HANDOVER.md](HANDOVER.md).
+3. The browser sends a valid proposal by AJAX. Local Next and static preview servers do not process Netlify Forms. Keep test data local. A failed request preserves answers and allows retry. The local build writes `out/collaborate.html` and `out/__forms.html`.
 
 ### Netlify Forms
 
-1. Open the Netlify project’s **Forms → Form detection** settings and enable detection before the next authorized deployment. The publish directory is `out/`. After deployment, verify that **collaborate** appears in Forms with honeypot protection enabled. See [Netlify setup](https://docs.netlify.com/manage/forms/setup/) and [spam filters](https://docs.netlify.com/manage/forms/spam-filters/).
-2. In **Forms → Submission notifications**, add an email notification for new submissions. Choose **collaborate**, enter the intended recipient and save. Complete any recipient confirmation. If the team only allows team addresses, choose a verified team member. No recipient is hardcoded in the website. See [Netlify email notifications](https://docs.netlify.com/manage/forms/notifications/).
-3. After release approval, submit a real proposal with a controlled sender address. Check the verified submission, both Other answers, inbox receipt and the Reply-To header. Check Netlify’s spam list if necessary. The sender’s `name="email"` field supplies Reply-To. A successful POST alone cannot confirm inbox delivery.
+**Email notifications require Netlify configuration. Detection, live acceptance, inbox delivery, spam handling and Reply-To have not been verified.**
 
-Keep `public/__forms.html` in sync with `src/app/collaborate/ProposalForm.tsx`. The client posts URL-encoded fields to /__forms.html with `form-name=collaborate` and the hidden `bot-field`. The 20-second timeout, HTTP failures and known static fallback responses preserve entries for manual retry. Check for an existing submission before retrying an ambiguous timeout. Avoid a custom success redirect to a Next page while the fallback check is in place.
+1. Enable form detection for the project before a separately authorized deployment. Netlify publishes `out/`. After that deployment, confirm that **collaborate** appears in Forms and has honeypot protection. See [form detection](https://docs.netlify.com/manage/forms/setup/) and [spam filters](https://docs.netlify.com/manage/forms/spam-filters/).
+2. In **Forms → Submission notifications**, add an email notification for new submissions, choose **collaborate**, enter the intended recipient and save. Complete recipient confirmation if requested. Use a verified team member if the account restricts recipients. The website contains no notification recipient. See [email notifications](https://docs.netlify.com/manage/forms/notifications/).
+3. After release authorization, use a controlled sender to submit a real proposal with both Other fields. Confirm one verified record with the expected values, the success feedback, inbox receipt and the actual Reply-To header. Check the spam list if necessary. The sender's `name="email"` supplies Reply-To. An HTTP success alone cannot establish inbox delivery.
 
-[Visual review](.audit/2026-12-21/collaborate-quiet/review/index.html) · [Verification](.audit/2026-12-21/collaborate-quiet/review/REPORT.md)
+Keep [public/__forms.html](public/__forms.html) and [ProposalForm.tsx](src/app/collaborate/ProposalForm.tsx) synchronized. The hidden static definition declares `data-netlify="true"` and `netlify-honeypot="bot-field"`. The client posts URL-encoded fields to `/__forms.html` with `form-name=collaborate` and a blank `bot-field`. The client rejects non-OK responses, the definition page and Next fallback HTML even on HTTP 200. Avoid a redirect to a Next success page under this check. Check Netlify for duplicates before retrying an ambiguous 20-second timeout.
+
+### Independent review
+
+Update `scripts/review-package.json` and the original evidence. Run `npm run review:export` followed by `npm run review:verify` from the frontend root. Open [the generated handover](REVIEW/LATEST.md) and use `REVIEW/REVIEW_UPLOAD.zip` for independent ChatGPT review. The generated package is separate from the published site.
 
 ## Timeline crossing · 21 December 2026
 

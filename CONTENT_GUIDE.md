@@ -1,10 +1,57 @@
 # Content guide
 
-## Stage 8B.2 · Collaborate · 21 December 2026
+## Stage 8B.2 · Collaborate · 22 December 2026
 
-The provisional heading is “WHAT'S NEXT?” and the copy is “You don't need a finished plan. A project, an idea, an invitation — I'd like to hear it.” The photograph uses the existing homepage asset filip-layer-1.webp. Preserve the role and proposal lists in ProposalForm.tsx. LinkedIn is optional. Each Other selection requires a custom answer of up to 100 characters. The first Other lists all unique proposals. The two long answers allow 500 and 200 characters. Use YOUR ROLE and YOUR PROPOSAL for custom answers. The last placeholder is “How do you see me being involved?” Highlight missing answers on blur or an invalid attempt. Keep the individual explanations accessible to screen readers only. Show “Invalid email” beside Email for a nonempty malformed address. Use “Please complete all required fields” for the summary and clear individual errors on correction. Keep the Netlify names name, email, linkedin, role, custom-role, intent, custom-intent, description and reason. See [notification setup](README.md#netlify-forms).
+### Approved invitation copy
 
-[Visual review](.audit/2026-12-21/collaborate-quiet/review/index.html) · [Verification](.audit/2026-12-21/collaborate-quiet/review/REPORT.md)
+- Headline — **OVER TO YOU.** Include the period in the gold “YOU.” treatment.
+- Caption beneath the photograph — “Don't overthink it, just send it. I've been sleeping too well lately.”
+- The photograph is **temporary**. The current homepage asset is `/images/filip-layer-1.webp`, with alt text “Filip Ondrej”. Replace it with the chosen portrait and review the description and crop. The invitation supersedes “WHAT'S NEXT?” and its provisional caption.
+- Page title — “Collaborate — Filip Ondrej”. Description — “Propose a collaboration with Filip Ondrej.”
+
+### Fields in reading order
+
+| Label | Submitted name | Prompt | Requirement |
+| --- | --- | --- | --- |
+| NAME | `name` | Your name | Required |
+| EMAIL | `email` | you@example.com | Required, browser email validity, Reply-To |
+| LINKEDIN · OPTIONAL | `linkedin` | linkedin.com/in/… | Optional text with URL keyboard hint |
+| WHO ARE YOU? | `role` | Select your role | Required |
+| WHAT DO YOU HAVE IN MIND? | `intent` | Select a role first → Select an option | Required once enabled |
+| YOUR ROLE | `custom-role` | Specify your role | Required for role Other, 100 characters |
+| YOUR PROPOSAL | `custom-intent` | Specify your idea | Required for proposal Other, 100 characters |
+| TELL ME A LITTLE ABOUT IT. | `description` | Describe your idea… | Required, 500 characters |
+| WHY DID YOU THINK OF ME? | `reason` | How do you see me being involved? | Required, 200 characters |
+
+The four limited answers show live current and maximum counts. Whitespace alone cannot satisfy a required field. Keep the final prompt exactly as shown. Only active custom inputs are submitted.
+
+### Dependent options
+
+The selector displays sentence case after the slash. Preserve the original role values below in the POST. Append **Other** to each proposal list. The proposal entries stay in the order shown.
+
+| Submitted role | Available proposals before Other |
+| --- | --- |
+| Engineer / Maker | Propose an idea · Build something together · Get technical help · Paid engineering work · Ask for advice |
+| Founder / Startup | Propose an idea · Explore co-founding · Collaborate on a startup · Paid engineering work · Ask for advice |
+| Community / Organization | Propose an idea · Invite me to join · Invite me to an event · Start a joint initiative |
+| Company / Research team | Propose an idea · Paid engineering work · Collaborate on a project · Ask for advice |
+| Other | All 11 distinct proposals in order of first appearance across the four rows |
+
+Changing role clears the role detail, proposal selection and proposal detail. Reselecting the same role preserves the answers. Changing proposal clears its own detail. Keep the [client options](src/app/collaborate/ProposalForm.tsx) and [static names](public/__forms.html) synchronized.
+
+### Feedback copy
+
+| State | Button | Visible status |
+| --- | --- | --- |
+| Initial or ready | Submit Proposal | None |
+| Invalid attempt | Submit Proposal | Please complete all required fields |
+| Sending | Sending… | Sending your proposal… |
+| Accepted response | Submitted | Thank you. Your proposal was submitted. |
+| Failure | Submit Proposal | Couldn’t confirm submission. Your answers are still here. Please try again. |
+
+After blur or an invalid attempt, associate empty-field instructions with their controls for screen readers. Keep them visually hidden. Only a nonempty malformed email shows “Invalid email” beside its label. Corrected fields clear immediately. LinkedIn stays unmarked when empty.
+
+The success wording describes the implemented response state. **Email delivery remains unverified.** See [Netlify setup](README.md#netlify-forms) and [open review](HANDOVER.md).
 
 ## Homepage regression review · 21 December 2026
 

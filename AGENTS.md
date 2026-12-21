@@ -1,10 +1,13 @@
 # Repository working instructions
 
-## Stage 8B.2 · Collaborate · 21 December 2026
+## Stage 8B.2 · Collaborate · 22 December 2026
 
-Stages 1–8A remain approved. The current /collaborate design supersedes the earlier reserved column and frame. Keep the shared BookAction, disclosure motion, keyboard controls, single content rail and contact footer. Compact option styling and clickable incomplete form validation belong to /collaborate only. Keep the static Netlify definition in public/__forms.html synchronized with ProposalForm.tsx, including both conditional names. See [Netlify setup](README.md#netlify-forms). Live delivery verification awaits an authorized deployment.
+**Stage 8B is open. Responsive review and explicit owner approval are pending.** Stages 1–8A remain approved. This entry and [HANDOVER.md](HANDOVER.md) supersede earlier paused, reserved-column, framed-form and provisional-copy notes. Preserve the current working tree, including the owner's latest copy and the arrowless submit button. The photograph is temporary. Netlify acceptance and email delivery remain unverified.
 
-[Visual review](.audit/2026-12-21/collaborate-quiet/review/index.html) · [Verification](.audit/2026-12-21/collaborate-quiet/review/REPORT.md)
+- Keep /collaborate local to its route. Preserve the navbar, shared BookAction and disclosure motion, one root ProgressLine through the contact footer, and the existing homepage and archive paths. Keep selector styling, arrow suppression and validation specific to this form.
+- Preserve the [approved content and field names](CONTENT_GUIDE.md), [responsive layout and controls](STYLE_GUIDE.md) and [Netlify setup](README.md#netlify-forms). Synchronize the static definition with the client, including conditional answers. Never simulate successful delivery.
+- Review status wrapping and disabled dropdown contrast separately from the intentional 1px button lift. These observations remain open for review. See the [next steps](ROADMAP.md) before changing any shared behaviour.
+- Use the mandatory handover workflow below. Include the current native captures, measurements, dated tests and Stage 8B implementation in the upload. A verified archive does not constitute design approval or evidence of inbox delivery. No commit, push or deployment is authorized by this handover.
 
 ## Timeline crossing · 21 December 2026
 

@@ -1,10 +1,28 @@
 # Visual identity and design decisions
 
-## Stage 8B.2 · Collaborate · 21 December 2026
+## Stage 8B.2 · Collaborate · 22 December 2026
 
-At desktop widths the invitation and form share the available column space 45/55 after the gap. Use the existing Hero gradient on NEXT and crop the transparent homepage portrait around Filip. Keep the provisional invitation beneath the photograph. Below 960px the invitation precedes the form. Pair Name and Email and the dependent selectors when the form has at least 30rem. Use separate hairlines, white focus labels, brighter neutral borders, muted white arrows, neutral counters and validation, stacked answers and the shared BOOK A CALL button with its white hover fill and flicker. Keep desktop submit right-aligned and mobile submit full width. Keep the disclosure opening and reverse fold. Use compact sentence-case options with normal tracking and no indices or digit effects. Mark selection with a left edge, hover with a brighter surface and keyboard focus with an inset outline. A single Other input spans the row. Two share equal columns and stack below 640px. Keep incomplete submit muted and clickable. Highlight empty fields without placing messages beneath them. Set inputs, choices and option text in Rajdhani 400 with labels at 600. Keep the form open without an outer frame.
+**Design under responsive review. Owner approval is pending.** Use the [current views and measurements](HANDOVER.md). The earlier single-frame, table-like rows, gold corners and reserved photo column are superseded.
 
-[Visual review](.audit/2026-12-21/collaborate-quiet/review/index.html) · [Verification](.audit/2026-12-21/collaborate-quiet/review/REPORT.md)
+### Composition and breakpoints
+
+- Keep the existing navbar, a single continuous left ProgressLine and the shared contact footer. The desktop grid gives the invitation 45% and the open form 55% after the gap. No enclosing panel or table. At 1199px and below the gap and side margins shrink. At 959px and below the invitation leads the form in one column, centered with a 30rem maximum invitation width.
+- Apply the Hero gold gradient to **YOU.** including the period. Keep “OVER TO” white. The 700-weight heading scales to its container. The **temporary** homepage portrait uses a square frame capped at 450 responsive units, cover at 95% center, 1.09× scale from bottom center and a lower fade from 86%. Place the approved caption directly below, at most 39ch wide. Recheck cropping with the replacement.
+- Pair Name and Email, then use full-width LinkedIn. Pair the two selectors. These pairs stack below 30rem of **form width**. Label tracking tightens below 36rem. One Other input spans the row. Two share equal columns and stack at viewport widths below 640px. Both resizable answers stay full width, with counters beside their labels.
+
+### Fields and menus
+
+Use Rajdhani Regular (400) for entered text, selected values and options. Labels are uppercase at 600. Use subtle square hairlines, dark surfaces, muted white chevrons, neutral counters including the current count, and readable neutral validation. Focus brightens the border and turns the label white. Preserve the forced-colors outline. Keep filled and selected fields free of persistent gold.
+
+Reuse the navbar disclosure opening and reverse fold, masks and stagger. Rows open over 440ms with 50ms stagger and close over 240ms with 20ms reverse stagger. Keep compact sentence case, normal tracking, fine separators and no indices or digit flicker in the list. At 1440px the rows measure 40px with 8px padding. Preserve coarse-pointer minimum targets. A 2px white left edge marks selection, a lighter surface marks hover and an inset outline shows keyboard position. Match the field's outer edges. Limit the list to available room and 50svh, opening above when less than 360px remains below and more room exists above.
+
+### Feedback and action
+
+An invalid editor gets a bright border and a 3px inset white left edge, without moving the editor. Keep empty-field explanations visually hidden, the summary visible and malformed email feedback beside the label. See [field rules](CONTENT_GUIDE.md).
+
+Reuse BOOK A CALL proportions, type, white fill, letter flicker, transitions, focus outline and 1px hover/focus lift. Hide only the Submit Proposal arrow and its gap. The navbar keeps its arrow. Align the button right, full width below 1000px. The incomplete action stays muted and clickable. Sending and sent lock the controls. Preserve reduced-motion handling.
+
+The flex row currently centers the button against its status message. Wrapping can shift its top edge while the right edge stays fixed. Disabled styling also dims both dropdowns during submission. These are [review findings](HANDOVER.md), separate from the shared hover motion.
 
 ## Timeline crossing · 21 December 2026
 
