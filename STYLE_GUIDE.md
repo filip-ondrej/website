@@ -1,5 +1,17 @@
 # Visual identity and design decisions
 
+## Timeline crossing · 21 December 2026
+
+The timeline uses the ordinary 50px drift allowance. The graph can extend below the fold at the corner. This supersedes the earlier requirement to fit the full chart during the crossing.
+
+[Verification](.audit/2026-12-21/timeline-line/review/REPORT.md) · [Visual comparison](.audit/2026-12-21/timeline-line/review/index.html)
+
+## Homepage regression review · 21 December 2026
+
+Measure responsive rails inside the scrollbar gutter. The Press strip ends at the fifth card and wraps on navigation. Preserve the 1400ms slide. Keep gradient lettering in layout with visibility hidden until its typewriter step. Portal sizing and motion stay unchanged.
+
+[Findings and checks](.audit/2026-12-21/regressions/review/REPORT.md) · [Visual comparisons](.audit/2026-12-21/regressions/review/index.html)
+
 ## Stage 8A.2 / Owner-approved archive integrated at /projects
 
 **20 December 2026.** The centred register and square matrix share tracks. Preserve equal outer spacing around the register, the 1.03x lift and the vertical content rail into the footer. The 3, 5, 6, 8, 9, 10 and 12 column layouts start at container widths of 0, 33, 50, 74, 108, 120 and 135rem. Keep 16:9 flagship and 3:2 smaller frames. Compact cards have two text rows and gallery controls only in the story.

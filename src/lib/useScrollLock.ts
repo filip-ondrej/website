@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 
 /**
  * Shared scroll lock for full-screen overlays (modals, lightboxes).
@@ -18,27 +18,26 @@ import { useEffect } from 'react';
 let lockCount = 0;
 let savedOverflow = '';
 
-function apply() {
-    if (typeof document === 'undefined') return;
-    const root = document.documentElement;
-    if (lockCount > 0) {
-        root.setAttribute('data-scroll-locked', '');
-        document.body.style.overflow = 'hidden';
-    } else {
-        root.removeAttribute('data-scroll-locked');
-        document.body.style.overflow = savedOverflow;
-    }
-}
-
 export function useScrollLock(active: boolean) {
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!active) return;
-        if (lockCount === 0) savedOverflow = document.body.style.overflow;
-        lockCount += 1;
-        apply();
+        const { body, documentElement: root } = document;
+        if (lockCount++ === 0) {
+            savedOverflow = body.style.overflow;
+            const width = body.getBoundingClientRect().width;
+            root.setAttribute('data-scroll-locked', '');
+            body.style.overflow = 'hidden';
+            // Stable gutters and overlay scrollbars normally need no help.
+            // Reserve only space actually released by hiding the scrollbar.
+            const released = body.getBoundingClientRect().width - width;
+            if (released > 0) body.style.setProperty('--lock-gutter', `${released}px`);
+        }
         return () => {
-            lockCount = Math.max(0, lockCount - 1);
-            apply();
+            if (--lockCount === 0) {
+                body.style.removeProperty('--lock-gutter');
+                body.style.overflow = savedOverflow;
+                root.removeAttribute('data-scroll-locked');
+            }
         };
     }, [active]);
 }

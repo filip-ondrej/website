@@ -63,11 +63,11 @@ const styles = `
 .cft-phrase { display:inline-block; max-width:100%; }
 .cft-word { display:inline-block; white-space:nowrap; }
 
-.cft-ch { display:inline-block; opacity:0; }
-.cft-ch--v { opacity:1; }
+.cft-ch { display:inline-block; visibility:hidden; }
+.cft-ch--v { visibility:visible; }
 
 /* Gold run — gradient clips across the WHOLE segment (one smooth sweep over
-   the word), not per character. Chars inside keep the opacity typewriter. */
+   the word). Hidden glyphs must stay out of the parent's text clip. */
 .cft-gold {
   background: linear-gradient(135deg,#FEF3C7 0%,#FDE047 25%,#FFD60A 50%,#F59E0B 75%,#B45309 100%);
   -webkit-background-clip: text;

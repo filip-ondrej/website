@@ -1,5 +1,11 @@
 # Content guide
 
+## Homepage regression review · 21 December 2026
+
+Press displays each video record once. The existing five records share a placeholder Vimeo source. The navigation fix changes no media, titles or story records.
+
+[Findings and checks](.audit/2026-12-21/regressions/review/REPORT.md) · [Visual comparisons](.audit/2026-12-21/regressions/review/index.html)
+
 ## Stage 8A.2 / Owner-approved archive integrated at /projects
 
 **20 December 2026.** The archive keeps all 17 entries, including 13 placeholders. PROJECT_MATRIX_PROJECTS in src/data/projects.ts remains the source. Archive.tsx preserves the approved Thailand and Field Notes gallery selections. Presentation choices use stable project IDs in src/app/projects/presentation.ts. No records or photographs changed.

@@ -264,8 +264,10 @@ html { font-size: 100%; }
 :root {
     /* Viewport coordinates for the three staged rail families. Transfer
        between families only along an existing intentional crossing. */
-    --r-spine-frame-offset: max(0px, calc((100vw - var(--r-composition-max)) / 2));
-    --r-spine-base-rail: min(calc(min(100vw, var(--r-composition-max)) / 14.4), calc(100 * var(--r-unit)));
+    /* The anchor registry supplies the width of the page inside the gutter. */
+    --r-page-width: 100vw;
+    --r-spine-frame-offset: max(0px, calc((var(--r-page-width) - var(--r-composition-max)) / 2));
+    --r-spine-base-rail: min(calc(min(var(--r-page-width), var(--r-composition-max)) / 14.4), calc(100 * var(--r-unit)));
     --r-spine-opening-inset: calc(var(--r-spine-frame-offset) + var(--r-spine-base-rail));
     --r-spine-content-inset: var(--r-spine-opening-inset);
     --r-spine-legacy-inset: clamp(18px, min(calc(100vw / 14.4), calc(6.25 * var(--legacy-rem))), 160px);

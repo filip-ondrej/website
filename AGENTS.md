@@ -1,5 +1,17 @@
 # Repository working instructions
 
+## Timeline crossing · 21 December 2026
+
+Keep Stage 8B paused. The timeline crossing uses the ordinary 50px allowance. Preserve the existing scroll controller and other crossing rules.
+
+[Verification](.audit/2026-12-21/timeline-line/review/REPORT.md) · [Visual comparison](.audit/2026-12-21/timeline-line/review/index.html)
+
+## Homepage regression review · 21 December 2026
+
+Keep Stage 8B paused for owner review. Use the measured page width for named rail coordinates and Press geometry. Reserve only the gutter released by a lock. Both collaboration rings follow the drawn tip. Preserve the existing portal parameters and scroll controller.
+
+[Findings and checks](.audit/2026-12-21/regressions/review/REPORT.md) · [Visual comparisons](.audit/2026-12-21/regressions/review/index.html)
+
 ## Stage 8A.2 / Owner-approved archive integrated at /projects
 
 **20 December 2026.** Use /projects for the approved archive. Keep the existing homepage gallery gateway, showcase navigation, shared story lifecycle and single root ProgressLine. Select the vertical content rail from the mounted archive anchors. The homepage path stays unchanged.

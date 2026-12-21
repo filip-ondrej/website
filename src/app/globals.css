@@ -64,7 +64,7 @@ body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
-    width: 100%;
+    width: calc(100% - var(--lock-gutter, 0px));
     position: relative;
 }
 

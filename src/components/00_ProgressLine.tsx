@@ -105,11 +105,9 @@ const TIP_OUTRO_VH = 0.3;
 // ---- Slow-zone (bubble) geometry ----
 // Each bubble's sweep "budget" — the px of page drift during which the
 // horizontal finishes drawing — is AUTO-COMPUTED per bubble at rebuild time:
-// exactly the drift needed for the content below the run (drop end +
-// BUBBLE_FIT_MARGIN) to clear the fold by the corner moment, at the CURRENT
-// viewport. This is the conservation law made self-tuning: page descent during
-// the sweep == vertical sync error at the corner, so we spend precisely what
-// the section needs and no more, subject to feasible phase lengths.
+// Most crossings allow enough drift to fit the following drop and margin.
+// Long sections can opt out because every extra pixel of tip descent during
+// the sweep is a pixel the visible stroke must recover after the corner.
 // BUBBLE_MIN_BUDGET prefers a natural drift on crossings whose content
 // already fits; short drops can use less to keep both phases valid.
 const BUBBLE_MIN_BUDGET = 50;
@@ -145,8 +143,7 @@ type Bubble = {
     sweepInputLength: number;
     dropLen: number;
     // px of tip descent allocated to drawing the horizontal (phase 1); the
-    // horizontal completes EXACTLY here (the corner). Auto-computed per bubble
-    // so the content below the run clears the fold by the corner moment.
+    // horizontal completes EXACTLY here (the corner).
     budget: number;
     // slope-continuous mapping pieces covering [0, dropLen]
     pieces: SlopePiece[];
@@ -304,7 +301,11 @@ function computeBubbles(anchors: AnchorsMap | undefined, linePathConfig: PathSeg
         const sweepInputLength = horizWidth * Math.max(1, vh / window.innerWidth);
         const fitTarget = horizY + dropLen + BUBBLE_FIT_MARGIN;
         const pFit = Math.max(0, fitTarget - vh);
-        const budgetNeeded = tipAt(pFit, vh, docH) - horizY;
+        // Fitting an entire responsive graph can push the corner offscreen.
+        // Use the ordinary crossing drift there and retain both phase guards.
+        const budgetNeeded = seg.fitDropDuringSweep === false
+            ? BUBBLE_MIN_BUDGET
+            : tipAt(pFit, vh, docH) - horizY;
         // A tall portrait drop cannot lend half its height to a short sweep:
         // that makes s1 clamp to s2, over-integrates the horizontal and finishes
         // it early. Bound drift by both phase lengths (also honor short drops
@@ -697,7 +698,7 @@ export function ProgressLine() {
         if (typeof window === 'undefined') return;
 
         let raf = 0;
-        let lastW = window.innerWidth;
+        let lastW = document.body.getBoundingClientRect().width;
         let lastH = document.documentElement.scrollHeight;
 
         const nudge = () => {
@@ -715,7 +716,7 @@ export function ProgressLine() {
         // loops (re-measuring is read-only; the absolutely-positioned spine SVG doesn't
         // change the root/body box).
         const check = () => {
-            const w = window.innerWidth;
+            const w = document.body.getBoundingClientRect().width;
             const h = document.documentElement.scrollHeight;
             if (Math.abs(w - lastW) < 1 && Math.abs(h - lastH) < 1) return;
             lastW = w;
@@ -1054,6 +1055,7 @@ export function ProgressLine() {
         let lastRafTs = -1;
         let lastPublishedScroll = -1;
         const scrollFrameEvent = new Event('spine-scroll-frame');
+        const tipFrameEvent = new Event('spine-tip-frame');
         const reduceMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
         const raf = (ts: number) => {
@@ -1149,10 +1151,11 @@ export function ProgressLine() {
                 needsRedrawRef.current = false;
                 tipYRef.current = tipNow;
 
-                // Expose tip for other sections (like the tunnel)
+                // A native jump can finish scrolling before the tip catches up.
+                // Portals follow the drawn tip, including those final frames.
                 window.progressTipY = tipNow;
-
                 drawFrame();
+                window.dispatchEvent(tipFrameEvent);
             }
 
             // PromoVideo consumes the final live scroll before this paint.

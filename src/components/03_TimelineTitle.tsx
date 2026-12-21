@@ -42,8 +42,9 @@ const styles = `
 }
 @keyframes ttGoldShimmer { 0%,100%{filter:drop-shadow(0 0 8px rgba(255,214,10,0.4))} 50%{filter:drop-shadow(0 0 12px rgba(255,214,10,0.6))} }
 
-.tt-ch { display:inline-block; opacity:0; }
-.tt-ch--v { opacity:1; }
+/* Hidden glyphs must also stay out of the parent gradient's text clip. */
+.tt-ch { display:inline-block; visibility:hidden; }
+.tt-ch--v { visibility:visible; }
 
 /* Cursor takes ZERO net layout width (margin-right compensates width+gap):
    it overhangs after the last typed char instead of widening the line, so

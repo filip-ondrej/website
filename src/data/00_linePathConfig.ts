@@ -6,6 +6,8 @@ export type PathSegment = {
     type: 'vertical' | 'horizontal';
     sectionNumber: number;
     scrollMultiplier?: number;
+    /** Long sections can continue into view during the descent. */
+    fitDropDuringSweep?: boolean;
 };
 
 export const linePathConfig: PathSegment[] = [
@@ -148,13 +150,11 @@ export const linePathConfig: PathSegment[] = [
         to: 'timeline-right',
         type: 'horizontal',
         sectionNumber: 5,
+        fitDropDuringSweep: false,
         scrollMultiplier: 10, // 10x slower = 10% speed
     },
 
-    // One straight descent to the section bottom (the old 'timeline-below' knee
-    // waypoint was colinear — splitting here made the slow-zone bubble end at
-    // the knee, which capped the sweep budget too low for the graph to clear
-    // the fold by the corner; measured fit needs ~202px, see BUBBLE_HORIZ_BUDGET).
+    // Keep one continuous descent regardless of graph height or year expansion.
     {
         from: 'timeline-right',
         to: 'timeline-bottom',

@@ -235,11 +235,11 @@ export default function PressRecognitionTitle({
         };
 
         handleProximity();
-        window.addEventListener('scroll', handleProximity, { passive: true });
+        window.addEventListener('spine-tip-frame', handleProximity);
         window.addEventListener('anchors-updated', handleProximity);
 
         return () => {
-            window.removeEventListener('scroll', handleProximity);
+            window.removeEventListener('spine-tip-frame', handleProximity);
             window.removeEventListener('anchors-updated', handleProximity);
         };
     }, []);

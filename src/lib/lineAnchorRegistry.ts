@@ -1,7 +1,7 @@
 import { flushSync } from 'react-dom';
 
 type Point = { x: number; y: number };
-type Registration = { measure: () => Point | null };
+type Registration = { measure: (pageWidth: number) => Point | null };
 
 // The latest mounted owner of an ID wins. An older effect's cleanup must never
 // delete a replacement registration (including StrictMode setup/cleanup).
@@ -27,9 +27,16 @@ export function requestAnchorMeasurements() {
         const updates = [...layoutFrames];
         layoutFrames.clear();
         for (const update of updates) update(timestamp);
+        // The SVG spans the body. Share its fractional CSS width with the rail
+        // tokens and every owner before reading any positions in this batch.
+        const pageWidth = document.body.getBoundingClientRect().width;
+        const style = document.documentElement.style;
+        if (style.getPropertyValue('--r-page-width') !== `${pageWidth}px`) {
+            style.setProperty('--r-page-width', `${pageWidth}px`);
+        }
         const next: Record<string, Point> = {};
         for (const [id, owner] of owners) {
-            const point = owner.measure();
+            const point = owner.measure(pageWidth);
             if (point && owners.get(id) === owner) next[id] = point;
         }
         const publish = () => {

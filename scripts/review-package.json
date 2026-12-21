@@ -1,44 +1,35 @@
 {
   "task": {
-    "id": "2026-12-20-archive-production",
-    "date": "2026-12-20",
-    "title": "Stage 8A.2 / Project archive integrated",
-    "summary": "Owner-approved archive integrated at /projects. The previous renderer and both archive preview pages were removed.",
+    "id": "2026-12-21-timeline-line",
+    "date": "2026-12-21",
+    "title": "ProgressLine / Timeline crossing",
+    "summary": "The graph crossing now uses the ordinary 50px allowance. The graph continues into view during the descent. Stage 8B stays paused.",
     "changes": [
-      "Moved the approved matrix and presentation into src/app/projects. Enabled archive path selection and short-page progress in production."
+      "Disabled full-height fitting only for the timeline crossing. Preserved all graph geometry, anchor order, wheel handling, input distances and glides."
     ],
     "results": [
-      "One isolated production build passed with ten existing warnings. The export matched seven approved layouts and both reference screenshots.",
-      "Verified desktop and mobile navigation, six gallery and modal sessions, scroll locking, focus restoration and the straight rail through the footer."
+      "14 measured layouts. All 98 other crossing comparisons matched. Fractional and stepped wheel replays stayed within 50px of the scroll mapping.",
+      "Browser wheel checks passed on desktop and on an expanded phone layout. TypeScript and scoped lint passed."
     ],
     "decisions": [
-      "Retained the native All Projects gateway, homepage showcase navigation and the independent motion and consolidation development tools."
+      "Prioritize keeping the line on screen through the turn over fitting the entire chart by the corner. Keep the related homepage regression review available."
     ],
     "limitations": [
-      "The 390px return to the homepage showcase partly obscures its heading behind the navbar. Nine footer slide assets remain absent. Placeholder content is unchanged.",
-      "Headless Edge on the local export only. No commit, push or deployment."
+      "Headless Edge and Firefox with Edge mobile emulation. No physical input or display testing, production build or deployment."
     ],
     "questions": [],
     "links": [
       {
-        "label": "Integration report",
-        "path": "deliverables/archive-production/REPORT.md"
+        "label": "Timeline comparison",
+        "path": "deliverables/timeline-line/index.html"
       },
       {
-        "label": "Comparison",
-        "path": "deliverables/archive-production/comparison.json"
+        "label": "Root cause and verification",
+        "path": "deliverables/timeline-line/REPORT.md"
       },
       {
-        "label": "Navigation and footer",
-        "path": "deliverables/archive-production/navigation.json"
-      },
-      {
-        "label": "Modal checks",
-        "path": "deliverables/archive-production/stories-edge.json"
-      },
-      {
-        "label": "Production build",
-        "path": "deliverables/archive-production/build.json"
+        "label": "Previous homepage fixes",
+        "path": "deliverables/regressions/REPORT.md"
       }
     ]
   },
@@ -462,14 +453,18 @@
     {
       "date": "2026-12-20",
       "text": "Stage 8A.2 owner-approved and integrated at /projects. Production build and focused export checks completed. No deployment."
+    },
+    {
+      "date": "2026-12-21",
+      "text": "Stage 8B paused. Homepage rail, lock, Press sequence and title fixes verified locally for owner review."
+    },
+    {
+      "date": "2026-12-21",
+      "text": "Timeline crossing follows the ordinary drift allowance. Desktop, mobile and expanded-year checks complete. Stage 8B remains paused."
     }
   ],
   "upload": {
     "targetBytes": 20000000,
-    "implementationChanges": {
-      "taskId": "2026-12-20-archive-production",
-      "path": "deliverables/archive-production/preservation.json"
-    },
     "exclude": [
       {
         "pattern": "deliverables/robotics-refinement/**.webm",
@@ -1245,8 +1240,12 @@
   },
   "artifactRoots": [
     {
-      "source": ".audit/2026-12-20/archive-production/review",
-      "target": "deliverables/archive-production"
+      "source": ".audit/2026-12-21/timeline-line/review",
+      "target": "deliverables/timeline-line"
+    },
+    {
+      "source": ".audit/2026-12-21/regressions/review",
+      "target": "deliverables/regressions"
     },
     {
       "source": "scripts/validate-story-heroes.mjs",

@@ -1,5 +1,17 @@
 # Production roadmap
 
+## Timeline crossing · 21 December 2026
+
+The excessive vertical lag through ProgressTimeline was corrected and checked in desktop and mobile layouts. Stage 8B remains paused.
+
+[Verification](.audit/2026-12-21/timeline-line/review/REPORT.md) · [Visual comparison](.audit/2026-12-21/timeline-line/review/index.html)
+
+## Homepage regression review · 21 December 2026
+
+Stage 8B remains paused. The homepage geometry, lock fallback, Press sequence and gold reveals have focused desktop and mobile evidence for owner review. No deployment.
+
+[Findings and checks](.audit/2026-12-21/regressions/review/REPORT.md) · [Visual comparisons](.audit/2026-12-21/regressions/review/index.html)
+
 ## Stage 8A.2 / Owner-approved archive integrated at /projects
 
 **20 December 2026.** The approved archive is integrated. One isolated production build passed with ten existing warnings. Seven measured layouts matched the preview. Desktop and mobile navigation, six modal sessions and footer continuity were checked. Content population and deployment remain separate. The 390px showcase return can obscure part of the heading.

@@ -1,5 +1,17 @@
 # Filip Ondrej portfolio
 
+## Timeline crossing · 21 December 2026
+
+The ProgressLine stays visible across the graph and continues down the right rail as the chart comes into view.
+
+[Verification](.audit/2026-12-21/timeline-line/review/REPORT.md) · [Visual comparison](.audit/2026-12-21/timeline-line/review/index.html)
+
+## Homepage regression review · 21 December 2026
+
+On the homepage, compare the film exit, both collaboration rings and the Press exit with a classic scrollbar. Opening a project or Press overlay must preserve page position. The last Press card stands alone. Next returns to the first card. Both gold title runs follow the cursor.
+
+[Findings and checks](.audit/2026-12-21/regressions/review/REPORT.md) · [Visual comparisons](.audit/2026-12-21/regressions/review/index.html)
+
 ## Stage 8A.2 / Owner-approved archive integrated at /projects
 
 **20 December 2026.** Run npm run dev and open /projects, or select All Projects on the homepage. The site name returns home and Projects returns to the homepage showcase. The matrix, packing, short titles and archive rail configuration live in src/app/projects.

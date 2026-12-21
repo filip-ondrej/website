@@ -27,7 +27,7 @@ export function LineAnchor({
     const ref = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const updatePosition = () => {
+        const updatePosition = (pageWidth: number) => {
             if (!ref.current) return null;
 
             const rect = ref.current.getBoundingClientRect();
@@ -36,7 +36,7 @@ export function LineAnchor({
             if (rail) {
                 const inset = parseFloat(getComputedStyle(document.documentElement)
                     .getPropertyValue(`--r-spine-${rail}-inset`));
-                const x = position === 'right' ? window.innerWidth - inset : inset;
+                const x = position === 'right' ? pageWidth - inset : inset;
                 return {
                     // Legacy rounds the final coordinate, not the inset: those
                     // differ by 1px on the right when the inset ends in .5.
@@ -52,7 +52,7 @@ export function LineAnchor({
 
             // Scale the edge offset using the MINIMUM of two laws, which cross at
             // the 1440px design reference (both = 1.0):
-            //   • width law (innerWidth/1440): dominates BELOW 1440, so the spine
+            //   • width law (pageWidth/1440): dominates BELOW 1440, so the spine
             //     keeps shrinking on small screens (~half its inset at 500px),
             //     staying just outside the content gutter.
             //   • root-font law (rootFont/16): dominates ABOVE 1440, matching the
@@ -63,7 +63,7 @@ export function LineAnchor({
             const REF_WIDTH = 1440;
             const rootFontPx =
                 parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--legacy-rem')) || 16;
-            const widthScale = window.innerWidth / REF_WIDTH;
+            const widthScale = pageWidth / REF_WIDTH;
             const fontScale = rootFontPx / 16;
             const uiScale = Math.min(1.6, Math.max(0.18, Math.min(widthScale, fontScale)));
             const scaledOffsetX = offsetX * uiScale;
@@ -76,10 +76,10 @@ export function LineAnchor({
                 x = scaledOffsetX;
             } else if (position === 'center') {
                 // Center of viewport + offset
-                x = window.innerWidth / 2 + scaledOffsetX;
+                x = pageWidth / 2 + scaledOffsetX;
             } else if (position === 'right') {
                 // Right edge of viewport - offset
-                x = window.innerWidth - scaledOffsetX;
+                x = pageWidth - scaledOffsetX;
             } else {
                 x = scaledOffsetX;
             }

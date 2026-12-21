@@ -113,10 +113,8 @@ export default function Recognition() {
        carousel state
     --------------------------------- */
     const total = VIDEOS.length;
-    // The middle copy is the resting position; the adjacent copies fill both
-    // ends during a wrap, including the preview after the last video.
-    const [slidePosition, setSlidePosition] = React.useState(total);
-    const currentSlide = ((slidePosition % total) + total) % total;
+    // The strip ends at the final card. Only the controls wrap.
+    const [currentSlide, setCurrentSlide] = React.useState(0);
 
     // Gate the track's slide transition: OFF for the first paint so the carousel is
     // placed instantly at its correct position (no animating-into-place from the
@@ -153,28 +151,8 @@ export default function Recognition() {
         return () => io.disconnect();
     }, []);
 
-    // A preference change can cancel transitionend while a clone is visible.
-    React.useEffect(() => {
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-        const rebase = () => {
-            if (reduced.matches) setSlidePosition(position => total + (position % total));
-        };
-        reduced.addEventListener('change', rebase);
-        return () => reduced.removeEventListener('change', rebase);
-    }, [total]);
-
-    const moveSlide = (direction: number) => {
-        if (!animateTrack) return;
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        setSlidePosition(position => {
-            if (position < total || position >= total * 2) return position;
-            return reducedMotion
-                ? total + ((position - total + direction + total) % total)
-                : position + direction;
-        });
-    };
-    const prev = () => moveSlide(-1);
-    const next = () => moveSlide(1);
+    const prev = () => setCurrentSlide(i => (i + total - 1) % total);
+    const next = () => setCurrentSlide(i => (i + 1) % total);
 
     /* ---------------------------------
        header band geometry
@@ -192,8 +170,8 @@ export default function Recognition() {
     // Keep the continuous strip reaching the viewport edge even after card
     // growth stops on large screens. Extra cards retain the original teaser role.
     const viewportW = Math.max(frameWidth * 2.2, vw - xL);
-    const trackW = cellPitch * total * 3;
-    const trackTranslateX = slidePosition * cellPitch;
+    const trackW = cellPitch * total;
+    const trackTranslateX = currentSlide * cellPitch;
 
     // card measurement ref (for dynamic height)
     const mainCardRef = React.useRef<HTMLElement | null>(null);
@@ -209,7 +187,7 @@ export default function Recognition() {
         const ro = new ResizeObserver(measure);
         ro.observe(el);
         return () => ro.disconnect();
-    }, [slidePosition]);
+    }, [currentSlide]);
 
     React.useLayoutEffect(() => { requestAnchorMeasurements(); }, [layout, measuredCardH]);
 
@@ -519,13 +497,6 @@ export default function Recognition() {
                 >
                     <div
                         className="carouselTrack"
-                        onTransitionEnd={event => {
-                            if (event.target !== event.currentTarget || event.propertyName !== 'transform') return;
-                            if (slidePosition < total || slidePosition >= total * 2) {
-                                setAnimateTrack(false);
-                                setSlidePosition(total + currentSlide);
-                            }
-                        }}
                         style={{
                             width: trackW,
                             height: '100%',
@@ -538,21 +509,17 @@ export default function Recognition() {
                                 : 'none',
                         }}
                     >
-                        {Array.from({ length: total * 3 }, (_, rawIndex) => {
-                            const logicalIndex = rawIndex % total;
-                            const vid = VIDEOS[logicalIndex];
+                        {VIDEOS.map((vid, rawIndex) => {
                             const frameLeft = rawIndex * cellPitch;
-                            const indexLabel = String(logicalIndex + 1).padStart(2, '0');
-                            const isMain = rawIndex === slidePosition;
+                            const indexLabel = String(rawIndex + 1).padStart(2, '0');
+                            const isMain = rawIndex === currentSlide;
 
                             const vimeoId =
                                 getVimeoId(vid.vimeoUrl) ||
                                 getVimeoId(DEFAULT_VIMEO_URL);
 
                             // only current + next are fully visible → clickable
-                            const isClickable =
-                                rawIndex === slidePosition ||
-                                rawIndex === slidePosition + 1;
+                            const isClickable = isMain || rawIndex === currentSlide + 1;
 
                             const handleClick = () => {
                                 if (!isClickable || !vimeoId) return;
@@ -562,7 +529,7 @@ export default function Recognition() {
 
                             return (
                                 <article
-                                    key={vid.id + '-' + rawIndex}
+                                    key={vid.id}
                                     ref={
                                         isMain
                                             ? (mainCardRef as React.RefObject<HTMLElement>)
@@ -695,7 +662,7 @@ export default function Recognition() {
                     .recog-wrap {
                         --rec-compact: clamp(0, calc((1100px - 100vw) / 710px), 1);
                         --rec-columns: calc(2 - .92 * var(--rec-compact));
-                        --rec-frame: min(56rem, calc((100vw - 2 * var(--r-spine-content-inset)) / var(--rec-columns)));
+                        --rec-frame: min(56rem, calc((var(--r-page-width) - 2 * var(--r-spine-content-inset)) / var(--rec-columns)));
                         --rec-nav: clamp(2rem, calc(32 * var(--r-unit)), 3rem);
                         --rec-pad: var(--r-space-3);
                         /* Only the following PCB boundary tightens on compact
