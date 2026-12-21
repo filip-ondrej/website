@@ -1,5 +1,11 @@
 # Production roadmap
 
+## Stage 8B.2 · Collaborate · 21 December 2026
+
+Stages 1–8A remain approved. The portrait layout, compact dropdowns, responsive custom answers and submission validation are ready for review. The local export and failure paths were checked. Before release, confirm the provisional copy and portrait, enable detection, configure email notifications and verify an actual submission and Reply-To after an authorized deployment. See [Netlify setup](README.md#netlify-forms).
+
+[Visual review](.audit/2026-12-21/collaborate-quiet/review/index.html) · [Verification](.audit/2026-12-21/collaborate-quiet/review/REPORT.md)
+
 ## Timeline crossing · 21 December 2026
 
 The excessive vertical lag through ProgressTimeline was corrected and checked in desktop and mobile layouts. Stage 8B remains paused.
@@ -558,7 +564,7 @@ Acceptance: focused desktop/mobile checks confirm keyboard/focus parity, locks, 
 ## Content and release gates
 
 - Resolve CONTENT_GUIDE factual conflicts with owner evidence. Replace matrix/press/Boyser placeholders; correct malformed achievement body metadata through an authorized content pass.
-- Supply 21 missing referenced images, CV and a decision/implementation for `/collaborate`; preserve original inputs. Provide deliberate fallbacks and alt/caption/provenance.
+- Supply 21 missing referenced images and the CV. Preserve original inputs and provide deliberate fallbacks, alt text, captions and provenance. Check Netlify acceptance and email delivery at release.
 - Record current circuit-art acceptance before further art direction; do not restore the rejected card composition.
 - Align Netlify's Node 18 pin with the toolchain (sharp ≥20.9, Puppeteer ≥22.12); review SPA fallback for static routing/status codes. Deployment settings remain unchanged in cleanup.
 - Repair harness assumptions before reuse: graph bands .2/.8 are stale versus runtime .25/.75; matrix `.pm-row` no longer exists. Parameterize URL/browser/output paths; fail missing targets. Preserve historical scripts/results until useful cases are consolidated.

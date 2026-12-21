@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useState, useRef, useCallback, Fragment } f
 import { generateDynamicPath } from '@/lib/00_generateDynamicPath';
 import { linePathConfig as homePath, type PathSegment } from '@/data/00_linePathConfig';
 import { archivePath } from '@/app/projects/linePath';
+import { collaboratePath } from '@/app/collaborate/linePath';
 import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
 import { spineSegmentLength, spineSegmentPath } from '@/lib/spineSegmentGeometry';
 
@@ -126,6 +127,7 @@ type AnchorsMap = Record<string, AnchorPoint>;
 // Select from the same measured snapshot as the SVG. The layout persists
 // across client navigation, so never overwrite the homepage configuration.
 function pathFor(anchors?: AnchorsMap) {
+    if (anchors?.['collaborate-top']) return collaboratePath;
     return anchors?.['archive-top'] ? archivePath : homePath;
 }
 
@@ -208,9 +210,9 @@ function dist(a: AnchorPoint, b: AnchorPoint) {
 // ---- Tip mapping (module scope: the scroll loop AND computeBubbles use it) ----
 function viewportPosAt(pageY: number, vh: number, docH: number): number {
     const maxScrollForVP = docH - vh;
-    // A compact archive can fit in one viewport. Where the two ramps
+    // A compact subpage can fit in one viewport. Where the two ramps
     // would overlap, use the available travel without a jump between them.
-    if (window.lineAnchors?.['archive-top'] &&
+    if ((window.lineAnchors?.['archive-top'] || window.lineAnchors?.['collaborate-top']) &&
         maxScrollForVP <= vh * (TIP_INTRO_VH + TIP_OUTRO_VH)) {
         return maxScrollForVP > 0 ? clamp(pageY / maxScrollForVP, 0, 1) : 1;
     }

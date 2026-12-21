@@ -278,7 +278,7 @@ export default function NavigationGlass({
                         ))}
                     </div>
 
-                    <BookLink href={bookHref} intro={intro} introDelay={140 + NAV_ITEMS.length * 80} />
+                    <BookAction href={bookHref} intro={intro} introDelay={140 + NAV_ITEMS.length * 80} />
                 </div>
 
                 <div className="glass-nav__mobile-actions">
@@ -346,7 +346,7 @@ export default function NavigationGlass({
                     <div className="glass-nav__disclosure-clip">
                     <div className="glass-nav__row-mask glass-nav__book-mask">
                     <div className="glass-nav__row-rise">
-                    <BookLink
+                    <BookAction
                         href={bookHref}
                         className="glass-nav__book--mobile"
                         tabIndex={menuOpen ? 0 : -1}
@@ -675,19 +675,19 @@ export default function NavigationGlass({
                     transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
                 }
 
-                .glass-nav__book:hover,
+                .glass-nav__book:where(:not(:disabled)):hover,
                 .glass-nav__book:focus-visible {
                     color: #050505;
                     border-color: #fff;
                     transform: translateY(-1px);
                 }
 
-                .glass-nav__book:hover::before,
+                .glass-nav__book:where(:not(:disabled)):hover::before,
                 .glass-nav__book:focus-visible::before {
                     transform: translateY(0);
                 }
 
-                .glass-nav__book:hover svg,
+                .glass-nav__book:where(:not(:disabled)):hover svg,
                 .glass-nav__book:focus-visible svg {
                     transform: translate(2px, -2px);
                 }
@@ -728,7 +728,7 @@ export default function NavigationGlass({
                     --menu-hide: calc(var(--menu-fold) + var(--nav-row-count) * var(--menu-reverse) + 20ms);
                     transition: visibility 0s linear var(--menu-hide);
                 }
-                .glass-nav[data-open='true'] .glass-nav__mobile {
+                :is(.glass-nav, .glass-disclosure)[data-open='true'] .glass-nav__mobile {
                     visibility: visible;
                     pointer-events: auto;
                     transition-delay: 0s;
@@ -741,7 +741,7 @@ export default function NavigationGlass({
                     padding: 0 var(--r-spine-content-inset);
                     transition: padding-block var(--menu-hide) var(--nav-ease);
                 }
-                .glass-nav[data-open='true'] .glass-nav__mobile-inner {
+                :is(.glass-nav, .glass-disclosure)[data-open='true'] .glass-nav__mobile-inner {
                     padding-block: var(--r-space-6);
                     transition-duration: var(--menu-unfold);
                 }
@@ -754,7 +754,7 @@ export default function NavigationGlass({
                     transition-delay: var(--row-close);
                 }
                 .glass-nav__disclosure-clip { min-height: 0; overflow: hidden; }
-                .glass-nav[data-open='true'] .glass-nav__disclosure-row {
+                :is(.glass-nav, .glass-disclosure)[data-open='true'] .glass-nav__disclosure-row {
                     grid-template-rows: 1fr;
                     transition-duration: var(--menu-unfold);
                     transition-delay: var(--row-open);
@@ -784,23 +784,17 @@ export default function NavigationGlass({
                     transition: transform var(--menu-fold) var(--nav-ease), opacity var(--menu-fold) var(--nav-ease);
                     transition-delay: var(--row-close);
                 }
-                .glass-nav[data-open='true'] .glass-nav__row-rise {
+                :is(.glass-nav, .glass-disclosure)[data-open='true'] .glass-nav__row-rise {
                     opacity: 1; transform: translateY(0) scale(1);
                     transition-duration: var(--menu-unfold);
                     transition-delay: var(--row-open);
                 }
                 .glass-nav__mobile-links .glass-nav__row-mask { gap: inherit; }
                 .glass-nav__book-mask { margin-top: var(--r-space-6); }
-                .glass-nav__book--mobile {
-                    width: 100%;
-                    min-height: var(--r-control-min);
-                    padding: var(--r-space-3) var(--r-space-4);
-                    gap: var(--r-space-3);
-                    font-size: calc(var(--r-type-label) * 1.09375);
-                }
 
                 .glass-nav a:focus-visible,
-                .glass-nav button:focus-visible {
+                .glass-nav button:focus-visible,
+                .glass-actions button:focus-visible {
                     outline: 1px solid rgba(255, 255, 255, 0.9);
                     outline-offset: 4px;
                 }
@@ -835,14 +829,14 @@ export default function NavigationGlass({
                         font-size: calc(var(--r-type-label) * 0.8);
                     }
 
-                    .glass-nav__desktop .glass-nav__book {
+                    :is(.glass-nav__desktop, .glass-actions) .glass-nav__book {
                         min-height: calc(var(--r-space-8) + var(--r-space-2));
                         padding: var(--r-space-3) var(--r-space-4);
                         gap: calc(var(--r-space-3) * 14 / 15);
                         font-size: calc(var(--r-type-label) * 1.09375);
                     }
 
-                    .glass-nav__desktop .glass-nav__book svg {
+                    :is(.glass-nav__desktop, .glass-actions) .glass-nav__book svg {
                         width: calc(13 * var(--r-unit));
                         height: calc(13 * var(--r-unit));
                     }
@@ -851,7 +845,7 @@ export default function NavigationGlass({
                 /* Content-fit blend ends exactly at the approved desktop sizing.
                    At 1000px the primary labels are 12px with 17.5px equal gaps. */
                 @media (min-width: 1000px) and (max-width: 1400px) {
-                    .glass-nav {
+                    .glass-nav, .glass-actions {
                         --nav-fit: clamp(0, calc((100vw - 1000px) / 400px), 1);
                         --nav-link-type: calc(.75rem + (var(--r-type-label) * 16 / 15 - .75rem) * var(--nav-fit));
                     }
@@ -868,7 +862,7 @@ export default function NavigationGlass({
                     .glass-nav__desktop .glass-nav-link__index {
                         font-size: calc(var(--nav-link-type) * .75);
                     }
-                    .glass-nav__desktop .glass-nav__book {
+                    :is(.glass-nav__desktop, .glass-actions) .glass-nav__book {
                         font-size: calc(var(--nav-link-type) * 1.025390625);
                     }
                 }
@@ -899,7 +893,11 @@ export default function NavigationGlass({
                         gap: 0;
                     }
                     .glass-nav__quick-links .glass-nav-link__index { display: none; }
-                    .glass-nav__toggle {
+                    .glass-nav__book--mobile, .glass-actions .glass-nav__book {
+                        width: 100%;
+                        gap: var(--r-space-3);
+                    }
+                    .glass-nav__toggle, .glass-nav__book--mobile, .glass-actions .glass-nav__book {
                         min-height: var(--r-control-min);
                         padding: var(--r-space-3) var(--r-space-4);
                         font-size: calc(var(--r-type-label) * 1.09375);
@@ -924,18 +922,18 @@ export default function NavigationGlass({
                 }
 
                 @media (min-width: 1000px) {
-                    .glass-nav__mobile {
+                    .glass-nav .glass-nav__mobile {
                         display: none;
                     }
                 }
 
                 @media (min-width: 640px) and (max-width: 999.98px) {
-                    .glass-nav__mobile {
+                    .glass-nav .glass-nav__mobile {
                         left: auto;
                         right: var(--r-spine-content-inset);
                         width: min(calc(var(--r-space-24) * 5), calc(100% - var(--r-spine-content-inset) * 2));
                     }
-                    .glass-nav__mobile-inner { padding-inline: var(--r-space-6); }
+                    .glass-nav .glass-nav__mobile-inner { padding-inline: var(--r-space-6); }
                 }
 
                 @media (prefers-reduced-motion: reduce) {
@@ -988,7 +986,7 @@ function useIntro(intro: IntroPhase, delayMs: number, startFlicker: () => void) 
 /* ---------------- shared wave-flicker machinery ----------------
    Used by the section links AND the BOOK A CALL button. */
 
-function useWaveFlicker(word: string, rewrite = false) {
+export function useWaveFlicker(word: string, rewrite = false) {
     const [current, setCurrent] = useState(word);
     const [flickering, setFlickering] = useState(false);
     const intervalRef = useRef<number | null>(null);
@@ -1092,7 +1090,7 @@ function MenuToggle({ open, buttonRef, onClick }: {
    Rajdhani is proportional, so fixed ch-width slots squeezed wide glyphs (W)
    into their neighbours. The digit overlays centered in the letter's box;
    total width never changes. */
-function WaveLabel({ word, current }: { word: string; current: string }) {
+export function WaveLabel({ word, current }: { word: string; current: string }) {
     return (
         <span className="glass-nav-link__label" aria-hidden="true">
             {word.split('').map((letter, characterIndex) => {
@@ -1228,13 +1226,17 @@ type NavActionProps = {
     onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 } | {
     href?: undefined;
+    submit: true;
+    disabled: boolean;
+} | {
+    href?: undefined;
+    submit?: false;
     expanded: boolean;
     buttonRef: React.RefObject<HTMLButtonElement | null>;
     onClick: () => void;
 });
 
-// One control surface for the booking anchor and disclosure button. Their tag,
-// destination and label differ; border, padding, type and interaction stay shared.
+// Booking, disclosure and submit controls share the same face and interaction states.
 function NavAction(props: NavActionProps) {
     const shared = {
         className: `glass-nav__book ${props.className ?? ''}`.trim(),
@@ -1247,6 +1249,9 @@ function NavAction(props: NavActionProps) {
         onFocus: props.onFlicker,
         onBlur: props.onFlicker,
     };
+    if (props.href === undefined && props.submit) {
+        return <button {...shared} type="submit" disabled={props.disabled}>{props.children}</button>;
+    }
     return props.href !== undefined ? (
         <a {...shared} href={props.href} target="_blank" rel="noopener noreferrer" onClick={props.onClick}>
             {props.children}
@@ -1259,21 +1264,15 @@ function NavAction(props: NavActionProps) {
     );
 }
 
-function BookLink({
-                      href,
-                      className = '',
-                      intro = 'skip',
-                      introDelay = 0,
-                      tabIndex,
-                      onClick,
-                  }: BookLinkProps) {
-    const word = 'BOOK A CALL';
+export function BookAction(props: BookLinkProps | { submit: true; label: string; disabled: boolean }) {
+    const submit = 'submit' in props;
+    const word = submit ? props.label.toUpperCase() : 'BOOK A CALL';
     const { current, flickering, startFlicker } = useWaveFlicker(word);
-    const hidden = useIntro(intro, introDelay, startFlicker);
+    const hidden = useIntro(submit ? 'skip' : props.intro ?? 'skip', submit ? 0 : props.introDelay ?? 0, startFlicker);
 
     return (
-        <NavAction href={href} className={className} label={word} flickering={flickering}
-                   hidden={hidden} tabIndex={tabIndex} onFlicker={startFlicker} onClick={onClick}>
+        <NavAction {...props} label={word} flickering={flickering} hidden={hidden}
+                   onFlicker={submit && props.disabled ? undefined : startFlicker}>
             <WaveLabel word={word} current={current} />
             <svg
                 aria-hidden="true"

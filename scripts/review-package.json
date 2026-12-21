@@ -1,35 +1,32 @@
 {
   "task": {
-    "id": "2026-12-21-timeline-line",
+    "id": "2026-12-21-collaborate-quiet",
     "date": "2026-12-21",
-    "title": "ProgressLine / Timeline crossing",
-    "summary": "The graph crossing now uses the ordinary 50px allowance. The graph continues into view during the descent. Stage 8B stays paused.",
+    "title": "Stage 8B.2 / Empty field feedback",
+    "summary": "Empty fields keep their border highlights without visible text underneath.",
     "changes": [
-      "Disabled full-height fitting only for the timeline crossing. Preserved all graph geometry, anchor order, wheel handling, input distances and glides."
+      "Kept the submission summary, accessible field descriptions and focus on the first invalid control. Invalid email format appears beside the label."
     ],
     "results": [
-      "14 measured layouts. All 98 other crossing comparisons matched. Fractional and stepped wheel replays stayed within 50px of the scroll mapping.",
-      "Browser wheel checks passed on desktop and on an expanded phone layout. TypeScript and scoped lint passed."
+      "Verified desktop and emulated phone behavior at 1440 and 390px. Input bounds held steady. TypeScript and scoped lint passed."
     ],
     "decisions": [
-      "Prioritize keeping the line on screen through the turn over fitting the entire chart by the corner. Keep the related homepage regression review available."
+      "Kept one visible summary near Submit Proposal."
     ],
     "limitations": [
-      "Headless Edge and Firefox with Edge mobile emulation. No physical input or display testing, production build or deployment."
+      "No live screen reader, delivery test, build or deployment."
     ],
-    "questions": [],
+    "questions": [
+      "Is the revised feedback clear on both screen sizes?"
+    ],
     "links": [
       {
-        "label": "Timeline comparison",
-        "path": "deliverables/timeline-line/index.html"
+        "label": "Visual comparisons",
+        "path": "deliverables/collaborate-quiet/index.html"
       },
       {
-        "label": "Root cause and verification",
-        "path": "deliverables/timeline-line/REPORT.md"
-      },
-      {
-        "label": "Previous homepage fixes",
-        "path": "deliverables/regressions/REPORT.md"
+        "label": "Verification",
+        "path": "deliverables/collaborate-quiet/REPORT.md"
       }
     ]
   },
@@ -461,6 +458,34 @@
     {
       "date": "2026-12-21",
       "text": "Timeline crossing follows the ordinary drift allowance. Desktop, mobile and expanded-year checks complete. Stage 8B remains paused."
+    },
+    {
+      "date": "2026-12-21",
+      "text": "Owner approved Stages 1–8A. Stage 8B.1 proposal form and left rail ready for review at /collaborate. Submission and deployment deferred."
+    },
+    {
+      "date": "2026-12-21",
+      "text": "Stage 8B.1 form refinement ready for design review. Compact rows, separate writing areas and contextual validation verified. Shared components unchanged in this revision."
+    },
+    {
+      "date": "2026-12-21",
+      "text": "Stage 8B.2 portrait and proposal form implemented with Netlify Forms. Static export, responsive views and local failure handling verified. Live acceptance pending."
+    },
+    {
+      "date": "2026-12-21",
+      "text": "Stage 8B.2 form colors refined. Local CSS only, with unchanged layout and typography at all four review widths."
+    },
+    {
+      "date": "2026-12-21",
+      "text": "Stage 8B.2 shared navbar action and dropdowns implemented. Six widths and local export checked. Live Netlify acceptance pending."
+    },
+    {
+      "date": "2026-12-21",
+      "text": "Stage 8B.2 local compact options, responsive Other inputs and submission validation verified at seven widths. Navbar unchanged."
+    },
+    {
+      "date": "2026-12-21",
+      "text": "Removed visible messages beneath empty fields. Verified border highlights, linked descriptions, focus and summary."
     }
   ],
   "upload": {
@@ -1236,16 +1261,24 @@
           3840
         ]
       }
-    ]
+    ],
+    "implementationChanges": {
+      "taskId": "2026-12-21-collaborate-quiet",
+      "path": "deliverables/collaborate-quiet/changes.json"
+    }
   },
   "artifactRoots": [
     {
-      "source": ".audit/2026-12-21/timeline-line/review",
-      "target": "deliverables/timeline-line"
+      "source": ".audit/2026-12-21/collaborate-quiet/review",
+      "target": "deliverables/collaborate-quiet"
     },
     {
-      "source": ".audit/2026-12-21/regressions/review",
-      "target": "deliverables/regressions"
+      "source": "public/__forms.html",
+      "target": "deliverables/implementation/public/__forms.html"
+    },
+    {
+      "source": "public/images/filip-layer-1.webp",
+      "target": "deliverables/implementation/public/images/filip-layer-1.webp"
     },
     {
       "source": "scripts/validate-story-heroes.mjs",

@@ -1,5 +1,11 @@
 # Visual identity and design decisions
 
+## Stage 8B.2 · Collaborate · 21 December 2026
+
+At desktop widths the invitation and form share the available column space 45/55 after the gap. Use the existing Hero gradient on NEXT and crop the transparent homepage portrait around Filip. Keep the provisional invitation beneath the photograph. Below 960px the invitation precedes the form. Pair Name and Email and the dependent selectors when the form has at least 30rem. Use separate hairlines, white focus labels, brighter neutral borders, muted white arrows, neutral counters and validation, stacked answers and the shared BOOK A CALL button with its white hover fill and flicker. Keep desktop submit right-aligned and mobile submit full width. Keep the disclosure opening and reverse fold. Use compact sentence-case options with normal tracking and no indices or digit effects. Mark selection with a left edge, hover with a brighter surface and keyboard focus with an inset outline. A single Other input spans the row. Two share equal columns and stack below 640px. Keep incomplete submit muted and clickable. Highlight empty fields without placing messages beneath them. Set inputs, choices and option text in Rajdhani 400 with labels at 600. Keep the form open without an outer frame.
+
+[Visual review](.audit/2026-12-21/collaborate-quiet/review/index.html) · [Verification](.audit/2026-12-21/collaborate-quiet/review/REPORT.md)
+
 ## Timeline crossing · 21 December 2026
 
 The timeline uses the ordinary 50px drift allowance. The graph can extend below the fold at the corner. This supersedes the earlier requirement to fit the full chart during the crossing.

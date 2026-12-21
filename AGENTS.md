@@ -1,5 +1,11 @@
 # Repository working instructions
 
+## Stage 8B.2 · Collaborate · 21 December 2026
+
+Stages 1–8A remain approved. The current /collaborate design supersedes the earlier reserved column and frame. Keep the shared BookAction, disclosure motion, keyboard controls, single content rail and contact footer. Compact option styling and clickable incomplete form validation belong to /collaborate only. Keep the static Netlify definition in public/__forms.html synchronized with ProposalForm.tsx, including both conditional names. See [Netlify setup](README.md#netlify-forms). Live delivery verification awaits an authorized deployment.
+
+[Visual review](.audit/2026-12-21/collaborate-quiet/review/index.html) · [Verification](.audit/2026-12-21/collaborate-quiet/review/REPORT.md)
+
 ## Timeline crossing · 21 December 2026
 
 Keep Stage 8B paused. The timeline crossing uses the ordinary 50px allowance. Preserve the existing scroll controller and other crossing rules.

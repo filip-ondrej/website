@@ -1,5 +1,19 @@
 # Filip Ondrej portfolio
 
+## Stage 8B.2 · Collaborate · 21 December 2026
+
+Run `npm run dev` and open /collaborate from the navigation or footer. The form shares the navbar action and disclosure animations. Its compact options use sentence case. Incomplete submissions focus the first invalid control and show one summary without a network request. Open either selector with Enter or Space. Use arrows or type to find an option, Enter to accept and Escape to cancel. Local Next and static preview servers do not process Netlify submissions. The production build exports the page and a separate form definition.
+
+### Netlify Forms
+
+1. Open the Netlify project’s **Forms → Form detection** settings and enable detection before the next authorized deployment. The publish directory is `out/`. After deployment, verify that **collaborate** appears in Forms with honeypot protection enabled. See [Netlify setup](https://docs.netlify.com/manage/forms/setup/) and [spam filters](https://docs.netlify.com/manage/forms/spam-filters/).
+2. In **Forms → Submission notifications**, add an email notification for new submissions. Choose **collaborate**, enter the intended recipient and save. Complete any recipient confirmation. If the team only allows team addresses, choose a verified team member. No recipient is hardcoded in the website. See [Netlify email notifications](https://docs.netlify.com/manage/forms/notifications/).
+3. After release approval, submit a real proposal with a controlled sender address. Check the verified submission, both Other answers, inbox receipt and the Reply-To header. Check Netlify’s spam list if necessary. The sender’s `name="email"` field supplies Reply-To. A successful POST alone cannot confirm inbox delivery.
+
+Keep `public/__forms.html` in sync with `src/app/collaborate/ProposalForm.tsx`. The client posts URL-encoded fields to /__forms.html with `form-name=collaborate` and the hidden `bot-field`. The 20-second timeout, HTTP failures and known static fallback responses preserve entries for manual retry. Check for an existing submission before retrying an ambiguous timeout. Avoid a custom success redirect to a Next page while the fallback check is in place.
+
+[Visual review](.audit/2026-12-21/collaborate-quiet/review/index.html) · [Verification](.audit/2026-12-21/collaborate-quiet/review/REPORT.md)
+
 ## Timeline crossing · 21 December 2026
 
 The ProgressLine stays visible across the graph and continues down the right rail as the chart comes into view.
@@ -391,7 +405,7 @@ Do not build against the `.next/` used by an active development server. Use an i
 - `/`: Hero → TitleReveal → film → timeline title/graph → project title/cards → collaboration title/rail → press title/carousel → circuit artwork → contact title. Global navigation, loader, ProgressLine and footer live in `src/app/layout.tsx`.
 - `/projects`: matrix and shared project modal, with the global shell/footer.
 - `/test/motion` and `/test/consolidation`: development-only tools. Shared sample assets remain in `public/test-samples/project-modal`.
-- `/collaborate` and `/cv/filip-ondrej-cv.pdf`: linked but currently missing; release blockers.
+- `/collaborate` uses [Netlify Forms](#netlify-forms) for proposals. The linked `/cv/filip-ondrej-cv.pdf` is still missing.
 
 `src/app/` owns pages, `src/components/` live UI, `src/data/` domain records, `public/content/` story Markdown, and `src/lib/` loaders/typewriter/scroll lock/path helper. `next.config.mjs` is the single Next configuration (`output: 'export'`, unoptimized images). `netlify.toml` publishes `out/`; its legacy SPA fallback needs a static-routing review.
 

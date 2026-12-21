@@ -1,5 +1,11 @@
 # Content guide
 
+## Stage 8B.2 · Collaborate · 21 December 2026
+
+The provisional heading is “WHAT'S NEXT?” and the copy is “You don't need a finished plan. A project, an idea, an invitation — I'd like to hear it.” The photograph uses the existing homepage asset filip-layer-1.webp. Preserve the role and proposal lists in ProposalForm.tsx. LinkedIn is optional. Each Other selection requires a custom answer of up to 100 characters. The first Other lists all unique proposals. The two long answers allow 500 and 200 characters. Use YOUR ROLE and YOUR PROPOSAL for custom answers. The last placeholder is “How do you see me being involved?” Highlight missing answers on blur or an invalid attempt. Keep the individual explanations accessible to screen readers only. Show “Invalid email” beside Email for a nonempty malformed address. Use “Please complete all required fields” for the summary and clear individual errors on correction. Keep the Netlify names name, email, linkedin, role, custom-role, intent, custom-intent, description and reason. See [notification setup](README.md#netlify-forms).
+
+[Visual review](.audit/2026-12-21/collaborate-quiet/review/index.html) · [Verification](.audit/2026-12-21/collaborate-quiet/review/REPORT.md)
+
 ## Homepage regression review · 21 December 2026
 
 Press displays each video record once. The existing five records share a placeholder Vimeo source. The navigation fix changes no media, titles or story records.
@@ -143,7 +149,7 @@ Convince EF, YC and Founders Inc. recruiters, founders and collaborators within 
 
 ## Navigation labels and destinations
 
-Stage 7A.2 keeps PROJECTS permanently in the mobile header and adds gold COLLABORATE only when the loaded text fits with comfortable gaps. Desktop and dropdown navigation always use the same complete canonical order and indices: [01] PROJECTS · [02] FILM · [03] JOURNEY · [04] PRESS · [05] COLLABORATE · [06] CONTACT. Header shortcuts do not remove or renumber dropdown entries. COLLABORATE links to /collaborate, which is still missing. Other anchors and the BOOK A CALL destination remain unchanged. This responsive stage does not populate routes or change factual content.
+Stage 7A.2 keeps PROJECTS permanently in the mobile header and adds gold COLLABORATE only when the loaded text fits with comfortable gaps. Desktop and dropdown navigation always use the same complete canonical order and indices: [01] PROJECTS · [02] FILM · [03] JOURNEY · [04] PRESS · [05] COLLABORATE · [06] CONTACT. Header shortcuts do not remove or renumber dropdown entries. COLLABORATE links to /collaborate. Other anchors and the BOOK A CALL destination remain unchanged. This responsive stage does not populate routes or change factual content.
 
 ## Current records and renderers
 
@@ -188,7 +194,7 @@ The bank below is preserved from the owner's original resume/life-story brief. I
 | Achievement body | Saint Gorazd file has YAML-like metadata after the frontmatter closing delimiter; it renders as story text. Correct during content work, not repository cleanup. |
 | Templates | Old achievement template asks for self-quotes/2–3-sentence blocks; follow the current attributed-proof/two-short-sentence voice rules above. Do not invent quotes to fill it. |
 
-Boyser currently opens the live `_template.md` preview; matrix/press contain placeholders. Keep these records/templates during cleanup, but replace or exclude them for launch. Footer gallery currently lacks nine year images; six project and six achievement images are also referenced but absent. CV and `/collaborate` remain missing. The bank's “current status” is historical and needs an owner update; EU citizenship alone is not evidence of US work authorization.
+Boyser currently opens the live `_template.md` preview. The matrix and Press contain placeholders. Keep these records/templates during cleanup, but replace or exclude them for launch. The footer gallery lacks nine year images. Six project and six achievement images are also referenced but absent. The CV is missing. Verify proposal delivery on Netlify before launch. The bank's “current status” is historical and needs an owner update. EU citizenship alone is not evidence of US work authorization.
 
 ## Owner-supplied fact bank
 
