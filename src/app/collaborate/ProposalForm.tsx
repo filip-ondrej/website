@@ -192,10 +192,10 @@ export default function ProposalForm() {
                            }} />
                 </div>
                 {(showRole || showIntent) && (
-                    <div className={`${styles.pair} ${styles.customPair}`}>
-                        {showRole && <Field {...field('custom-role')} label="Your role" limit={100} placeholder="Specify your role"
+                    <div className={styles.pair}>
+                        {showRole && <Field {...field('custom-role')} label="Your role" limit={50} placeholder="Specify your role"
                                             value={customRole} onChange={setCustomRole} />}
-                        {showIntent && <Field {...field('custom-intent')} label="Your proposal" limit={100} placeholder="Specify your idea"
+                        {showIntent && <Field {...field('custom-intent')} label="Your proposal" limit={50} placeholder="Specify your idea"
                                               value={customIntent} onChange={setCustomIntent} />}
                     </div>
                 )}

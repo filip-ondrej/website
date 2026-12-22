@@ -1,11 +1,24 @@
 # Content guide
 
+## Stage 9A.1 · Repository audit · 22 December 2026
+
+The [asset ledger](.audit/2026-12-22/stage-9a1/evidence/assets.json) separates 21 absent image references and one missing CV from four illustrative achievement template paths. Keep original media, both templates, Boyser’s live sample, Rook fixtures, alternate logos and historical mosaics pending owner review. Seven stories passed the limited hero check. The Markdown loaders currently select fields without forwarding chapters. Direct chapter support in the modal types does not guarantee frontmatter support. Preserve the reserved fields for Stage 10. The Netlify definition matches all nine user names and the honeypot. No form submission occurred.
+
+[Audit](.audit/2026-12-22/stage-9a1/evidence/REPORT.md) · [Findings](.audit/2026-12-22/stage-9a1/evidence/FINDINGS.md) · [Protected paths](.audit/2026-12-22/stage-9a1/evidence/PROTECTED.md) · [Batch plan](.audit/2026-12-22/stage-9a1/evidence/PLAN.md)
+
+[Roadmap](ROADMAP.md) · 9A investigation and proposed cleanup batches → 9B engineering audit → 9C visual and UX audit → 9D corrections and consolidation → 9E regression verification → 10 content architecture and authoring workflows.
+
 ## Stage 8B.2 · Collaborate · 22 December 2026
 
 ### Approved invitation copy
 
 - Headline — **OVER TO YOU.** Include the period in the gold “YOU.” treatment.
-- Caption beneath the photograph — “Don't overthink it, just send it. I've been sleeping too well lately.”
+- Caption with a required line break between sentences at every width
+
+  > Don't overthink it, just send it.\
+  > I've been sleeping too well lately.
+
+  Keep the wording and punctuation. Each sentence can wrap naturally on narrow phones. At 1100px and above the caption follows the portrait. In the stacked layout it sits beside the square portrait until the invitation measures less than 26rem. Then place “OVER TO” above “YOU.” and set the caption full width below the title and portrait, aligned left. The second sentence wraps again at 320px. Preserve the two sentences and the gold period at all widths.
 - The photograph is **temporary**. The current homepage asset is `/images/filip-layer-1.webp`, with alt text “Filip Ondrej”. Replace it with the chosen portrait and review the description and crop. The invitation supersedes “WHAT'S NEXT?” and its provisional caption.
 - Page title — “Collaborate — Filip Ondrej”. Description — “Propose a collaboration with Filip Ondrej.”
 
@@ -18,8 +31,8 @@
 | LINKEDIN · OPTIONAL | `linkedin` | linkedin.com/in/… | Optional text with URL keyboard hint |
 | WHO ARE YOU? | `role` | Select your role | Required |
 | WHAT DO YOU HAVE IN MIND? | `intent` | Select a role first → Select an option | Required once enabled |
-| YOUR ROLE | `custom-role` | Specify your role | Required for role Other, 100 characters |
-| YOUR PROPOSAL | `custom-intent` | Specify your idea | Required for proposal Other, 100 characters |
+| YOUR ROLE | `custom-role` | Specify your role | Required for role Other, 50 characters |
+| YOUR PROPOSAL | `custom-intent` | Specify your idea | Required for proposal Other, 50 characters |
 | TELL ME A LITTLE ABOUT IT. | `description` | Describe your idea… | Required, 500 characters |
 | WHY DID YOU THINK OF ME? | `reason` | How do you see me being involved? | Required, 200 characters |
 
@@ -27,7 +40,7 @@ The four limited answers show live current and maximum counts. Whitespace alone 
 
 ### Dependent options
 
-The selector displays sentence case after the slash. Preserve the original role values below in the POST. Append **Other** to each proposal list. The proposal entries stay in the order shown.
+The selector displays sentence case after the slash. The widest visible role and proposal in the current measurements are “Community / organization” and “Build something together”. Both fit at 1100px. Preserve the wording and test future additions at that width. Preserve the original role values below in the POST. Append **Other** to each proposal list. The proposal entries stay in the order shown.
 
 | Submitted role | Available proposals before Other |
 | --- | --- |
@@ -51,7 +64,7 @@ Changing role clears the role detail, proposal selection and proposal detail. Re
 
 After blur or an invalid attempt, associate empty-field instructions with their controls for screen readers. Keep them visually hidden. Only a nonempty malformed email shows “Invalid email” beside its label. Corrected fields clear immediately. LinkedIn stays unmarked when empty.
 
-The success wording describes the implemented response state. **Email delivery remains unverified.** See [Netlify setup](README.md#netlify-forms) and [open review](HANDOVER.md).
+**Filip successfully tested email delivery.** The current visual pass preserves all field names, options, feedback and submission handling. The responsive checks passed. Stage 8B awaits final visual approval and the temporary portrait still needs replacement. See [Netlify setup](README.md#netlify-forms) and [open review](HANDOVER.md).
 
 ## Homepage regression review · 21 December 2026
 

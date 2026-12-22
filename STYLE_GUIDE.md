@@ -1,14 +1,29 @@
 # Visual identity and design decisions
 
+## Stage 9A.1 · Repository audit · 22 December 2026
+
+The approved visual system remains unchanged. The style scan counted 1,288 application rules, 4,495 declarations and 27 keyframe definitions. Review D07–D10 individually. Preserve live selector branches, hover and reduced-motion behavior, generated syntax classes, Tailwind spacing and measured rail tokens. The existing archive and navbar overrides need computed-style comparisons before any simplification. Keep the 1px button lift distinct from status wrapping and locked selector contrast.
+
+[Audit](.audit/2026-12-22/stage-9a1/evidence/REPORT.md) · [Findings](.audit/2026-12-22/stage-9a1/evidence/FINDINGS.md) · [Protected paths](.audit/2026-12-22/stage-9a1/evidence/PROTECTED.md) · [Batch plan](.audit/2026-12-22/stage-9a1/evidence/PLAN.md)
+
+[Roadmap](ROADMAP.md) · 9A investigation and proposed cleanup batches → 9B engineering audit → 9C visual and UX audit → 9D corrections and consolidation → 9E regression verification → 10 content architecture and authoring workflows.
+
 ## Stage 8B.2 · Collaborate · 22 December 2026
 
-**Design under responsive review. Owner approval is pending.** Use the [current views and measurements](HANDOVER.md). The earlier single-frame, table-like rows, gold corners and reserved photo column are superseded.
+**Stage 8B awaits final visual approval.** Use the [current views and measurements](HANDOVER.md). The earlier single-frame, table-like rows, gold corners and reserved photo column are superseded.
 
 ### Composition and breakpoints
 
-- Keep the existing navbar, a single continuous left ProgressLine and the shared contact footer. The desktop grid gives the invitation 45% and the open form 55% after the gap. No enclosing panel or table. At 1199px and below the gap and side margins shrink. At 959px and below the invitation leads the form in one column, centered with a 30rem maximum invitation width.
-- Apply the Hero gold gradient to **YOU.** including the period. Keep “OVER TO” white. The 700-weight heading scales to its container. The **temporary** homepage portrait uses a square frame capped at 450 responsive units, cover at 95% center, 1.09× scale from bottom center and a lower fade from 86%. Place the approved caption directly below, at most 39ch wide. Recheck cropping with the replacement.
-- Pair Name and Email, then use full-width LinkedIn. Pair the two selectors. These pairs stack below 30rem of **form width**. Label tracking tightens below 36rem. One Other input spans the row. Two share equal columns and stack at viewport widths below 640px. Both resizable answers stay full width, with counters beside their labels.
+- Preserve the existing navbar, single continuous left ProgressLine and shared contact footer. Keep the form open without an outer frame.
+- **Desktop, 1360px and up.** Retain 45% invitation and 55% form after the existing gap. At 1360px “Community / organization” leaves about 14px of spare text space after padding, gap and chevron.
+- **Narrow desktop, 1100px to below 1360px.** Start at 40/60 after the gap. Increase the invitation share linearly to 45% as the viewport approaches 1360px. Over this interval multiply the existing space-12 gap and space-8 inset beyond the content rail by a factor growing from one to two. At 1100px this leaves a 42px gap and a 334.52px square portrait in Edge. Keep the existing type tokens and portrait crop. The form retains at least 501px in the measured sweep.
+- **Below 1100px.** Use a single centered grid track up to 42rem wide. The invitation and form share both edges. Inline start grows from 3rem to 4rem with 10cqw. Inline end grows from 1.25rem to 4rem with 15cqw minus 2rem. These insets reserve the left rail without switching at the field breakpoint.
+- **Stacked invitation at least 26rem wide.** Keep the title and caption on the left and a square portrait in the right 40%.
+- **Stacked invitation below 26rem.** Query the parent track to set the invitation grid. Split the space after the space-2 gap into 54% for the two-line heading and 46% for the 5∶6 portrait. Center the 16cqw heading vertically with gold “YOU.” on line two. Use the same small gap above the left-aligned caption, spanning both columns without a character-width cap. Keep the existing caption size and sentence break. The [comparisons](.audit/2026-12-22/stage-8b-mobile/evidence/index.html) show both sides of the container threshold.
+- **Field pairing.** Retain pairs from 640px. Stack all three pairs below 640px. At 639px and 640px the Edge touch profiles measured 511.27px and 512px for the form. See [visual review](HANDOVER.md). Filip confirmed email delivery. Preserve submission behaviour during future visual changes.
+- Apply the Hero gold gradient to **YOU.** including the period. Keep “OVER TO” white. The 700-weight heading scales to its container. On desktop the **temporary** homepage portrait uses a square frame capped at 450 responsive units, cover at 95% center, 1.09× scale from bottom center and a lower fade from 86%. Place the approved caption directly below, at most 39ch wide. Below 1100px use cover without extra scaling. The optional portrait focus variable belongs to the asset. Remove it for a centered replacement or adjust it after checking the new crop.
+- Break the caption between the two sentences. Let each sentence wrap naturally on small screens.
+- Name/Email, the selectors and the two Other inputs use a single viewport rule. A single Other always spans the row. The 36rem container query controls label tracking only. Keep LinkedIn and the resizable answers full width with counters beside the answer labels.
 
 ### Fields and menus
 

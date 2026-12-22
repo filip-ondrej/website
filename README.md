@@ -1,20 +1,34 @@
 # Filip Ondrej portfolio
 
+## Stage 9A.1 · Repository audit · 22 December 2026
+
+Start with [the handover](HANDOVER.md). The audit reached every application source module through production or development entries. Keep all 20 direct dependencies. Project TypeScript passed and repository ESLint reported 16 warnings without errors. The last isolated build predates two source edits. The existing local `out/` contains a retired test page and lacks Collaborate and its form definition, so `npm start` cannot verify the current site from that directory. Use an isolated build for future release checks. Older matrix and /test instructions below are historical.
+
+[Audit](.audit/2026-12-22/stage-9a1/evidence/REPORT.md) · [Findings](.audit/2026-12-22/stage-9a1/evidence/FINDINGS.md) · [Protected paths](.audit/2026-12-22/stage-9a1/evidence/PROTECTED.md) · [Batch plan](.audit/2026-12-22/stage-9a1/evidence/PLAN.md)
+
+[Roadmap](ROADMAP.md) · 9A investigation and proposed cleanup batches → 9B engineering audit → 9C visual and UX audit → 9D corrections and consolidation → 9E regression verification → 10 content architecture and authoring workflows.
+
 ## Stage 8B.2 · Collaborate · 22 December 2026
 
-**Open for responsive review and owner approval.** Start with [HANDOVER.md](HANDOVER.md) for the current screenshots, measurements, implementation and known issues. The portrait is temporary. Email delivery remains unverified.
+**Stage 8B awaits final visual approval.** Start with [HANDOVER.md](HANDOVER.md) for the current screenshots, measurements, implementation and known issues. The portrait is temporary. Filip successfully tested email delivery.
 
 Run `npm run dev` and open `/collaborate` directly or from the shared navigation or footer. The page uses the existing layout, one continuous left ProgressLine and the shared contact footer. [Style decisions](STYLE_GUIDE.md) and [approved copy, fields and options](CONTENT_GUIDE.md) describe the current design.
 
 ### Checking the form locally
 
+Resize from 320px up to 3840px and back with both Other inputs showing. The invitation and form share a row from 1100px. The split goes from 40/60 at 1100px to the original 45/55 at 1360px. The gap grows with it. Below 1100px the invitation and form share a track capped at 42rem. When it measures less than 26rem, check the two-line title and portrait in a 54/46 split above a full-width, left-aligned caption. With a 16px root, compare 511/512px without a scrollbar and 526/527px with a 15px gutter. At and above 26rem the caption stays beside the square portrait. Only below 640px do Name/Email, the selectors and the two Other inputs stack. Each pair should change once each way. A single Other spans the form. The caption starts its second sentence on a new line at every width.
+
+[Current native captures](.audit/2026-12-22/stage-8b-mobile/evidence/index.html) · [Measured transitions](.audit/2026-12-22/stage-8b-mobile/evidence/sweep.json) · [Per-pixel measurements](.audit/2026-12-22/stage-8b-mobile/evidence/sweep.csv)
+
 1. Tab through the controls. Blank required fields show an inset edge after blur or a failed attempt. Click the muted Submit Proposal button to check the single summary, focus on the first invalid control and absence of a POST. Fix each value to clear its highlight. LinkedIn can stay blank.
-2. Select a role to enable the dependent menu. Try both Other options, enter custom values and switch roles. The form clears dependent answers. Check the counters and keyboard controls described in [HANDOVER.md](HANDOVER.md).
+2. Select a role to enable the dependent menu. At 1100px, check “Community / organization” and then choose Engineer / maker to check “Build something together”. Each should fit on one line. Try both Other options, enter custom values and switch roles. The form clears dependent answers. Check the counters and keyboard controls described in [HANDOVER.md](HANDOVER.md).
 3. The browser sends a valid proposal by AJAX. Local Next and static preview servers do not process Netlify Forms. Keep test data local. A failed request preserves answers and allows retry. The local build writes `out/collaborate.html` and `out/__forms.html`.
+
+All 14 wider Edge views matched their baseline PNGs exactly. The mobile checks include 23 Edge comparisons and ten Firefox views. TypeScript and route lint passed. Final visual approval and the permanent portrait are pending.
 
 ### Netlify Forms
 
-**Email notifications require Netlify configuration. Detection, live acceptance, inbox delivery, spam handling and Reply-To have not been verified.**
+**Filip successfully tested email delivery.** Leave the current configuration intact. These setup notes are for a new environment or an authorized configuration change. Local verification intercepted requests without sending mail.
 
 1. Enable form detection for the project before a separately authorized deployment. Netlify publishes `out/`. After that deployment, confirm that **collaborate** appears in Forms and has honeypot protection. See [form detection](https://docs.netlify.com/manage/forms/setup/) and [spam filters](https://docs.netlify.com/manage/forms/spam-filters/).
 2. In **Forms → Submission notifications**, add an email notification for new submissions, choose **collaborate**, enter the intended recipient and save. Complete recipient confirmation if requested. Use a verified team member if the account restricts recipients. The website contains no notification recipient. See [email notifications](https://docs.netlify.com/manage/forms/notifications/).

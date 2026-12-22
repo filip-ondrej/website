@@ -1,17 +1,34 @@
 # Production roadmap
 
+## Stage 9A.1 · Repository audit · 22 December 2026
+
+This sequence supersedes the older stage plans below. Stages 1–8A remain approved. The owner’s outstanding Stage 8B review is preserved separately. No design decision was reopened.
+
+| Stage | Objective and acceptance |
+|---|---|
+| 9A.1 | Investigation complete. Review the 305-file baseline, ten groups of confirmed dead fragments and deferred findings. No cleanup performed |
+| 9A.2 | Controlled cleanup only after external review and explicit owner approval. Verify each named batch independently, retain all live contracts and compare a final isolated build. Hold controller changes separately |
+| 9B | Engineering audit of hosting and install compatibility, stale harnesses, routing, lifecycle, content loaders, build and accessibility behavior. Require reproducible evidence |
+| 9C | Site-wide visual and UX audit across routes, breakpoints, keyboard, touch and motion states. Compare approved references and keep the open Collaborate observations separate |
+| 9D | Correct demonstrated issues and consolidate proven shared behavior with approval. Keep component ownership and domain differences explicit |
+| 9E | Final regression verification of production export, navigation and history, scrolling and rails, forms, media, dialogs, accessibility and responsive states |
+| 10 | Content architecture and authoring workflows, validated manifests, publication gates, factual provenance, template handling and complete media coverage |
+
+Next decision is which [independent batches](.audit/2026-12-22/stage-9a1/evidence/PLAN.md) to authorize. The investigation grants no implementation or release permission.
+
+[Audit](.audit/2026-12-22/stage-9a1/evidence/REPORT.md) · [Findings](.audit/2026-12-22/stage-9a1/evidence/FINDINGS.md) · [Protected paths](.audit/2026-12-22/stage-9a1/evidence/PROTECTED.md) · [Batch plan](.audit/2026-12-22/stage-9a1/evidence/PLAN.md)
+
 ## Stage 8B.2 · Collaborate · 22 December 2026
 
-**Open. Responsive review and owner approval are still required.** Stages 1–8A remain approved. The current Stage 8B.2 direction supersedes the earlier Stage 8B.1 frame and reserved left column. Historical pause notes below describe earlier checkpoints.
+**Open pending final visual approval.** Stages 1–8A remain approved. The current Stage 8B.2 direction supersedes the earlier Stage 8B.1 frame and reserved left column. Historical pause notes below describe earlier checkpoints.
 
-The local route now pairs the approved invitation copy with a temporary portrait and open proposal form. It includes a continuous left rail, the shared footer, keyboard menus, conditional answers, quiet validation and a static Netlify definition. See [current measurements and test coverage](HANDOVER.md). Passing local checks and a verified review package do not close this stage.
+The mobile invitation now uses a 54/46 title and portrait row with the caption underneath below 26rem. The 1100px side-by-side breakpoint is unchanged. The form takes 60% of the space after the gap at 1100px, tapering to 55% at 1360px. The compact invitation and form still align below 1100px. Fluid insets removed the width drop at 640px. All 14 wider Edge screenshots matched the baseline. The mobile checks cover both directions and ten Firefox widths. Filip successfully tested email delivery. The page includes a continuous left rail, the shared footer, keyboard menus, conditional answers, quiet validation and a static Netlify definition. See [current measurements and test coverage](HANDOVER.md). Passing local checks and a verified review package do not close this stage.
 
 ### Remaining work
 
-1. Review the current 390, 1440, 1920 and 2560px views with the owner. Check short and intermediate windows, especially around the 640, 960, 1000 and 1200px transitions and 30rem form width. Review the portrait crop, menus, both Other inputs, focus, wrapping, submit alignment, rail and footer. Physical touch, other browsers and live assistive technology remain unverified.
+1. Review the [fresh screenshot matrix](.audit/2026-12-22/stage-8b-mobile/evidence/index.html) with the owner, at 320, 375, 390, 430, 480 and 540px. Check the caption wrap at 320px and the height change at 511/512px or 526/527px with a scrollbar. The two-way sweep found one transition per pair in each direction. Confirm long selections, both Other inputs, the caption break, portrait crop, keyboard focus, status wrapping, rail and footer. Physical touch, browsers beyond Edge and Firefox and live assistive technology remain unverified.
 2. Decide whether to stabilize the submit row as status text wraps and whether both selectors should retain their normal contrast while locked. The shared 1px hover lift is separate. Review the existing footer image gaps independently.
 3. Replace the **temporary photograph** with the owner's chosen image and check the crop and alt text at each size. Record the owner's responsive and design decision before marking Stage 8B complete.
-4. **Email delivery remains unverified.** Follow [Netlify setup](README.md#netlify-forms) for detection and the notification recipient. After a separately authorized deployment, verify real capture, spam handling, success feedback, inbox receipt and Reply-To. Record the result before claiming delivery works.
 
 No commit, push or deployment is part of this checkpoint.
 

@@ -27,6 +27,8 @@
 }
 
 .portrait {
+    /* Focal point for the temporary wide image. Omit for a centered portrait. */
+    --portrait-focus: 95% center;
     position: relative;
     aspect-ratio: 1;
     max-height: calc(450 * var(--r-unit));
@@ -37,7 +39,7 @@
 
 .portrait img {
     object-fit: cover;
-    object-position: 95% center;
+    object-position: var(--portrait-focus, center);
     transform: scale(1.09);
     transform-origin: bottom center;
 }
@@ -266,30 +268,74 @@
 
 .actions button:disabled { cursor: not-allowed; }
 
-@media (max-width: 1199px) {
-    .layout { gap: var(--r-space-12); margin-inline: calc(var(--r-rail) + var(--r-space-8)); }
+@media (1100px <= width < 1360px) {
+    .layout {
+        /* Grow from 40/60 to 45/55 after subtracting the gap. */
+        --progress: calc((100vw - 1100px) / 260px);
+        --gap: calc(var(--r-space-12) * (1 + var(--progress)));
+        --invitation-width: calc((100% - var(--gap)) * (.4 + .05 * var(--progress)));
+        grid-template-columns: minmax(0, var(--invitation-width)) minmax(0, 1fr);
+        gap: var(--gap);
+        margin-inline: calc(var(--r-rail) + var(--r-space-8) * (1 + var(--progress)));
+    }
 }
 
-@media (max-width: 959px) {
+@media (width < 1100px) {
     .layout {
-        grid-template-columns: minmax(0, 1fr);
-        margin-inline: var(--r-content-inset) var(--r-content-end);
-        padding-block: var(--r-space-12) var(--r-space-16);
+        /* Query the parent to change the invitation's own grid tracks. */
+        container-type: inline-size;
+        grid-template-columns: minmax(0, 42rem);
+        justify-content: center;
+        gap: var(--r-space-8);
+        margin-inline: clamp(3rem, 10cqw, 4rem) clamp(1.25rem, 15cqw - 2rem, 4rem);
+        padding-block: var(--r-space-8) var(--r-space-16);
     }
-    .invitation { max-width: 30rem; width: 100%; justify-self: center; }
-    .invitation h1 { font-size: 18cqw; }
+
+    .invitation {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 40%;
+        gap: var(--r-space-4);
+    }
+
+    .invitation h1 {
+        align-self: end;
+        font-size: 10cqw;
+    }
+
+    .portrait {
+        grid-column: 2;
+        grid-row: 1 / 3;
+        align-self: center;
+        width: 100%;
+        margin: 0;
+    }
+
+    .portrait img { transform: none; }
+    .invitation p {
+        align-self: start;
+        line-height: 1.4;
+        text-wrap: balance;
+    }
+
+    @container (width < 26rem) {
+        .invitation {
+            grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
+            gap: var(--r-space-2);
+        }
+        .invitation h1 { align-self: center; font-size: 16cqw; }
+        .invitation h1 span { display: block; width: fit-content; }
+        .portrait { grid-row: 1; aspect-ratio: 5 / 6; }
+        .invitation p { grid-column: 1 / -1; max-width: none; text-align: left; }
+    }
 }
 
 @container (width < 36rem) {
     .header label { letter-spacing: .075em; }
 }
 
-@container (width < 30rem) {
-    .pair:not(.customPair) { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 639px) {
-    .customPair { grid-template-columns: minmax(0, 1fr); }
+/* The form widens when the invitation moves above it. Pair by viewport throughout. */
+@media (width < 640px) {
+    .pair { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {

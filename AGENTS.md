@@ -1,13 +1,23 @@
 # Repository working instructions
 
+## Stage 9A.1 · Repository audit · 22 December 2026
+
+Stage 9A.1 is investigation only. Preserve the owner’s uncommitted changes, all approved behavior and the Stage 8B review evidence. Stop for external review and explicit owner approval before any 9A.2 batch. The [protection register](.audit/2026-12-22/stage-9a1/evidence/PROTECTED.md) includes the ProgressLine state signal, 51 anchor call sites, story sessions, motion studio inputs under .audit, original media and static form. Keep the three unused Bubble copies out of routine cleanup. No production, dependency or deployment changes were made.
+
+[Audit](.audit/2026-12-22/stage-9a1/evidence/REPORT.md) · [Findings](.audit/2026-12-22/stage-9a1/evidence/FINDINGS.md) · [Protected paths](.audit/2026-12-22/stage-9a1/evidence/PROTECTED.md) · [Batch plan](.audit/2026-12-22/stage-9a1/evidence/PLAN.md)
+
+[Roadmap](ROADMAP.md) · 9A investigation and proposed cleanup batches → 9B engineering audit → 9C visual and UX audit → 9D corrections and consolidation → 9E regression verification → 10 content architecture and authoring workflows.
+
 ## Stage 8B.2 · Collaborate · 22 December 2026
 
-**Stage 8B is open. Responsive review and explicit owner approval are pending.** Stages 1–8A remain approved. This entry and [HANDOVER.md](HANDOVER.md) supersede earlier paused, reserved-column, framed-form and provisional-copy notes. Preserve the current working tree, including the owner's latest copy and the arrowless submit button. The photograph is temporary. Netlify acceptance and email delivery remain unverified.
+**Stage 8B remains open for final visual approval.** Stages 1–8A remain approved. This entry and [HANDOVER.md](HANDOVER.md) supersede earlier paused, reserved-column, framed-form and provisional-copy notes. Preserve the current working tree, including the owner's latest copy and the arrowless submit button. The photograph is temporary. Filip successfully tested email delivery. Preserve the working integration.
 
 - Keep /collaborate local to its route. Preserve the navbar, shared BookAction and disclosure motion, one root ProgressLine through the contact footer, and the existing homepage and archive paths. Keep selector styling, arrow suppression and validation specific to this form.
+- At 1360px and wider keep the 45/55 split. From 1100px to below 1360px interpolate the split from 40/60 toward 45/55, with the column gap and extra inset increasing in step. Use the existing type and spacing tokens. Below 1100px use one fluid content column for the invitation and form. At 26rem of invitation width and above in this stacked layout, keep the caption beside the square portrait. Below 26rem use a 54/46 first row with a two-line title and a 5∶6 portrait. Set the caption full width below them, aligned left. From 640px keep all three pairs together. Below 640px stack them together. Use the same pair class for Name/Email, selectors and conditional answers, with a single Other spanning the row. Preserve the caption break after “just send it.”
+- For future breakpoint changes, sweep 320 → 3840 → 320 in CSS pixels with both Other fields visible. Check each pair changes once each way. Refresh the [native screenshot matrix](.audit/2026-12-22/stage-8b-mobile/evidence/index.html), including both sides of each boundary and full pages.
 - Preserve the [approved content and field names](CONTENT_GUIDE.md), [responsive layout and controls](STYLE_GUIDE.md) and [Netlify setup](README.md#netlify-forms). Synchronize the static definition with the client, including conditional answers. Never simulate successful delivery.
 - Review status wrapping and disabled dropdown contrast separately from the intentional 1px button lift. These observations remain open for review. See the [next steps](ROADMAP.md) before changing any shared behaviour.
-- Use the mandatory handover workflow below. Include the current native captures, measurements, dated tests and Stage 8B implementation in the upload. A verified archive does not constitute design approval or evidence of inbox delivery. No commit, push or deployment is authorized by this handover.
+- Use the mandatory handover workflow below. Include the current native captures, measurements, dated tests and Stage 8B implementation in the upload. The mobile pass compared 23 Edge profiles and checked ten Firefox widths. Preserve the 511/512px touch and 526/527px scrollbar comparisons at the default root size. Review [remaining visual checks](HANDOVER.md) before closing the stage. No commit, push or deployment is authorized by this handover.
 
 ## Timeline crossing · 21 December 2026
 

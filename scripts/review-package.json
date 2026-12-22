@@ -1,71 +1,58 @@
 {
   "task": {
-    "id": "2026-12-22-stage-8b-handover",
+    "id": "2026-12-22-stage-9a1",
     "date": "2026-12-22",
-    "title": "Stage 8B.2 / Collaborate · Independent review",
-    "summary": "Stage 8B remains open for responsive review and owner approval. The invitation copy is approved. The photograph is temporary and email delivery remains unverified.",
+    "title": "Stage 9A.1 / Repository and dead-code audit",
+    "summary": "Investigation complete. The 38 grouped findings include ten confirmed dead groups, all limited to specific fragments. No production, dependency, asset or deployment changes. Stop for external review and owner approval before Stage 9A.2.",
     "changes": [
-      "Synchronized all six canonical documents, including a new HANDOVER.md. No website code changed in this handover.",
-      "Captured the current layout at four widths and included earlier interaction tests, submission measurements and the cumulative Stage 8B implementation."
+      "Recorded the starting tree, source graph, property and CSS analysis, dependency and harness inventory, public assets, reviewed excerpts and protected contracts. Updated all six guides and the Stage 9 to 10 sequence."
     ],
     "results": [
-      "Local Edge at 390, 1440, 1920 and 2560px showed no horizontal overflow or measured rail join gap. The button met the right form edge in every view.",
-      "The error message moved the button down 62, 4, 5.31 and 0px respectively. The desktop hover lift is a separate 1px motion. Both dropdowns dim during the form lock.",
-      "Earlier checks covered field parity, conditional inputs, keyboard use, error focus, local POST handling and retry. Two dated isolated builds passed with ten warnings each."
+      "305 tracked files. All 74 source modules and styles resolve from production or development entries. The favicon is framework-managed. All 20 declared dependencies have a purpose.",
+      "Project TypeScript passed. Extra unused checks found one Hero binding. ESLint reported 16 warnings and no errors. Seven records passed the limited hero gate. Static form names match.",
+      "Four assets lack site references. Keep them pending owner review. The separate content gaps are 21 missing image references and a missing CV."
     ],
     "decisions": [
-      "Preserve the 45/55 open composition, approved invitation, monochrome form, compact selectors, arrowless shared action and continuous ProgressLine into the footer.",
-      "Use the pre-stage revision for the source comparison. No commit, push or deployment."
+      "Review batches A through C first. Hold the controller fields and keep original media, templates, dev tools and historical comparisons. Stage 8B visual approval and the permanent portrait remain open."
     ],
     "limitations": [
-      "Current evidence is local Edge at DPR 1 with mobile emulation. Physical devices, live screen readers and current cross-browser behaviour remain unverified. Existing footer imagery gaps remain.",
-      "No live Netlify acceptance, notification, inbox, spam or Reply-To check. No simulated delivery or new production build."
+      "Static investigation. The last isolated build preceded two current source edits. Local out is stale. No new build, browser pass, email, commit, push or deployment."
     ],
     "questions": [
-      "Does the responsive layout work at short and intermediate sizes, including both Other fields?",
-      "Should the button stay vertically fixed when status wraps, and should the locked dropdowns retain normal contrast?",
-      "Which photograph should replace the temporary asset?"
+      "Which proposed batches, if any, should proceed after external review?"
     ],
     "links": [
       {
-        "label": "Canonical handover and test record",
+        "label": "Audit and baseline",
+        "path": "deliverables/stage-9a1/REPORT.md"
+      },
+      {
+        "label": "Classified findings",
+        "path": "deliverables/stage-9a1/FINDINGS.md"
+      },
+      {
+        "label": "Source excerpts",
+        "path": "deliverables/stage-9a1/EXCERPTS.md"
+      },
+      {
+        "label": "Protected paths",
+        "path": "deliverables/stage-9a1/PROTECTED.md"
+      },
+      {
+        "label": "Controlled cleanup plan",
+        "path": "deliverables/stage-9a1/PLAN.md"
+      },
+      {
+        "label": "End comparison",
+        "path": "deliverables/stage-9a1/comparison.json"
+      },
+      {
+        "label": "Handover",
         "path": "docs/HANDOVER.md"
       },
       {
-        "label": "Current native screenshot gallery",
-        "path": "deliverables/stage-8b-handover/index.html"
-      },
-      {
-        "label": "Current geometry",
-        "path": "deliverables/stage-8b-handover/checks.json"
-      },
-      {
-        "label": "Status changes and dropdown contrast",
-        "path": "deliverables/collaborate-states/REPORT.md"
-      },
-      {
-        "label": "Submit arrow comparison",
-        "path": "deliverables/collaborate-button/REPORT.md"
-      },
-      {
-        "label": "Stage implementation comparison",
-        "path": "deliverables/stage-8b-handover/implementation.json"
-      },
-      {
-        "label": "Approved copy, options and messages",
-        "path": "docs/CONTENT_GUIDE.md"
-      },
-      {
-        "label": "Design decisions",
-        "path": "docs/STYLE_GUIDE.md"
-      },
-      {
-        "label": "Netlify configuration",
-        "path": "docs/README.md"
-      },
-      {
-        "label": "Open work",
-        "path": "docs/ROADMAP.md"
+        "label": "Stage 8B comparison awaiting approval",
+        "path": "deliverables/stage-8b-mobile/index.html"
       }
     ]
   },
@@ -541,6 +528,30 @@
     {
       "date": "2026-12-22",
       "text": "Stage 8B handover consolidated. Current native captures, measurements and cumulative implementation included. Responsive review and owner approval remain open. The portrait is temporary and email delivery is unverified."
+    },
+    {
+      "date": "2026-12-22",
+      "text": "Stage 8B responsive update. One pairing transition per direction across 7,042 widths sampled. The caption breaks between sentences. Owner review remains open."
+    },
+    {
+      "date": "2026-12-22",
+      "text": "Compact invitation and continuous insets verified across 24 Edge profiles and nine Firefox widths. Filip confirmed email delivery. Replacement portrait and final visual approval remain pending."
+    },
+    {
+      "date": "2026-12-22",
+      "text": "The 1100px transition passed two-way layout checks. The split and gap scale up to the existing 1360px desktop. Stage 8B awaits final visual approval."
+    },
+    {
+      "date": "2026-12-22",
+      "text": "The narrow invitation now has a 54/46 title and portrait row with full-width caption. All 14 wider comparisons matched. Final Stage 8B visual approval is pending."
+    },
+    {
+      "date": "2026-12-22",
+      "text": "The two Other fields now stop at 50 characters. Edge checks passed at 390px and 1440px."
+    },
+    {
+      "date": "2026-12-22",
+      "text": "Stage 9A.1 investigated 305 tracked files and classified 38 groups. Ten contain confirmed dead fragments. No cleanup or production edits. External review and owner approval pending."
     }
   ],
   "upload": {
@@ -1316,84 +1327,20 @@
           3840
         ]
       }
-    ],
-    "implementationChanges": {
-      "taskId": "2026-12-22-stage-8b-handover",
-      "path": "deliverables/stage-8b-handover/implementation.json"
-    }
+    ]
   },
   "artifactRoots": [
     {
-      "source": ".audit/2026-12-22/stage-8b-handover/review",
-      "target": "deliverables/stage-8b-handover"
+      "source": ".audit/2026-12-22/stage-9a1/evidence",
+      "target": "deliverables/stage-9a1"
     },
     {
-      "source": ".audit/2026-12-21/stage-8b2/review",
-      "target": "deliverables/stage-8b-handover/tests/2026-12-21/stage-8b2",
-      "exclude": [
-        "*.png",
-        "index.html",
-        "REPORT.md",
-        "changes.json"
-      ]
+      "source": ".audit/2026-12-22/stage-8b-limits/evidence",
+      "target": "deliverables/stage-8b-limits"
     },
     {
-      "source": ".audit/2026-12-21/collaborate-neutral/review",
-      "target": "deliverables/stage-8b-handover/tests/2026-12-21/collaborate-neutral",
-      "exclude": [
-        "*.png",
-        "index.html",
-        "REPORT.md",
-        "changes.json"
-      ]
-    },
-    {
-      "source": ".audit/2026-12-21/collaborate-controls/review",
-      "target": "deliverables/stage-8b-handover/tests/2026-12-21/collaborate-controls",
-      "exclude": [
-        "*.png",
-        "index.html",
-        "REPORT.md",
-        "changes.json"
-      ]
-    },
-    {
-      "source": ".audit/2026-12-21/collaborate-validation/review",
-      "target": "deliverables/stage-8b-handover/tests/2026-12-21/collaborate-validation",
-      "exclude": [
-        "*.png",
-        "index.html",
-        "REPORT.md",
-        "changes.json"
-      ]
-    },
-    {
-      "source": ".audit/2026-12-21/collaborate-quiet/review",
-      "target": "deliverables/stage-8b-handover/tests/2026-12-21/collaborate-quiet",
-      "exclude": [
-        "*.png",
-        "index.html",
-        "REPORT.md",
-        "changes.json"
-      ]
-    },
-    {
-      "source": ".audit/2026-12-22/collaborate-copy/review",
-      "target": "deliverables/stage-8b-handover/tests/2026-12-22/collaborate-copy",
-      "exclude": [
-        "*.png",
-        "index.html",
-        "REPORT.md",
-        "changes.json"
-      ]
-    },
-    {
-      "source": ".audit/2026-12-22/collaborate-states/review",
-      "target": "deliverables/collaborate-states"
-    },
-    {
-      "source": ".audit/2026-12-22/collaborate-button/review",
-      "target": "deliverables/collaborate-button"
+      "source": ".audit/2026-12-22/stage-8b-mobile/evidence",
+      "target": "deliverables/stage-8b-mobile"
     },
     {
       "source": "public/__forms.html",

@@ -19,7 +19,7 @@ export default function CollaboratePage() {
                     <div className={styles.portrait}>
                         <Image src="/images/filip-layer-1.webp" alt="Filip Ondrej" fill priority />
                     </div>
-                    <p>Don&apos;t overthink it, just send it. I&apos;ve been sleeping too well lately.</p>
+                    <p>Don&apos;t overthink it, just send it.<br />I&apos;ve been sleeping too well lately.</p>
                 </div>
                 <div className={styles.proposal}>
                     <ProposalForm />
