@@ -1,3 +1,5 @@
+import {captureDirectory} from './portfolio-paths.mjs';
+const shots = captureDirectory('shots');
 // Hit-area contiguity + exit-flicker + traversal continuity check.
 import puppeteer from 'puppeteer-core';
 
@@ -62,7 +64,7 @@ const midExit = await p.evaluate(() => {
     return el.querySelector('.glass-nav-link__label').textContent;
 });
 console.log('FILM label ~80ms after mouseleave:', JSON.stringify(midExit));
-await p.screenshot({ path: 'scripts/shots/exit-flicker.png', clip: { x: 420, y: 0, width: 1020, height: 60 } });
+await p.screenshot({ path: shots + '/exit-flicker.png', clip: { x: 420, y: 0, width: 1020, height: 60 } });
 
 await b.close().catch(() => {});
 process.exit(0);

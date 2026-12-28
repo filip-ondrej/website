@@ -1,3 +1,5 @@
+import {captureDirectory} from './portfolio-paths.mjs';
+const shots = captureDirectory('shots');
 // Nav polish diagnosis: top state, over-content state, hover recede, link metrics.
 import puppeteer from 'puppeteer-core';
 
@@ -36,7 +38,7 @@ const m = await p.evaluate(() => {
 });
 console.log(JSON.stringify(m, null, 2));
 
-await p.screenshot({ path: 'scripts/shots/nav5-top.png', clip: { x: 0, y: 0, width: 1440, height: 100 } });
+await p.screenshot({ path: shots + '/nav5-top.png', clip: { x: 0, y: 0, width: 1440, height: 100 } });
 
 // Hover a middle link to capture flicker + group recede.
 const box = await p.evaluate(() => {
@@ -45,13 +47,13 @@ const box = await p.evaluate(() => {
 });
 await p.mouse.move(box.x, box.y);
 await new Promise(r => setTimeout(r, 400));
-await p.screenshot({ path: 'scripts/shots/nav5-hover.png', clip: { x: 0, y: 0, width: 1440, height: 100 } });
+await p.screenshot({ path: shots + '/nav5-hover.png', clip: { x: 0, y: 0, width: 1440, height: 100 } });
 await p.mouse.move(10, 500);
 
 // Over content (glass effect), mid-page.
 await p.evaluate(() => window.scrollTo({ top: 2200 }));
 await new Promise(r => setTimeout(r, 1200));
-await p.screenshot({ path: 'scripts/shots/nav5-glass.png', clip: { x: 0, y: 0, width: 1440, height: 100 } });
+await p.screenshot({ path: shots + '/nav5-glass.png', clip: { x: 0, y: 0, width: 1440, height: 100 } });
 
 await b.close().catch(() => {});
 process.exit(0);

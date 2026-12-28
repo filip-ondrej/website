@@ -1,24 +1,40 @@
+import {checkGuides} from './review-links.mjs';
 /** Portable review export. Built-ins only; resolves the project from this file,
  * never process.cwd(). Register directories, not artifact filename/type lists. */
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { createReviewUpload, verifyReviewUpload } from './review-upload.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const output = path.join(root, 'REVIEW');
+import {project as root, review as output, audit, contains as inside, checkPath} from './portfolio-paths.mjs';
+import {assertOwned, newStage, publish} from './review-output.mjs';
 const configFile = path.join(root, 'scripts/review-package.json');
 const config = JSON.parse(fs.readFileSync(configFile, 'utf8'));
 const args = process.argv.slice(2);
 const slash = p => p.replaceAll('\\', '/');
 const hash = data => crypto.createHash('sha256').update(data).digest('hex');
-const inside = (parent, child) => child === parent || child.startsWith(parent + path.sep);
 const relative = (from, to) => slash(path.relative(path.dirname(from), to)) || path.basename(to);
 const read = f => fs.readFileSync(f, 'utf8');
 const rawName = /(?:^|[-_.])(trace|heapsnapshot|heap-snapshot)(?:[-_.]|$)/i;
 const forbiddenDir = new Set(['node_modules', '.next', '.git', 'out', 'build-snapshot', 'source-before', 'cache', 'caches', 'browser-cache']);
 const glob = pattern => new RegExp('^' + pattern.split('**').map(part => part.split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')).join('.*') + '$');
+
+// Logical names keep the same registrations and manifests across storage roots.
+function sourcePath(name) {
+    const isAudit = name.startsWith('audit/');
+    const base = isAudit ? audit : root;
+    const parts = slash(name).split('/');
+    if (parts.some(p => !p || p === '..' || p === '.' || p.includes(':') ||
+        forbiddenDir.has(p) || /^\.env(?:\.|$)|^\.(portfolio-local|audit|claude|idea)$|^REVIEW$/i.test(p))) {
+        throw Error('Unsafe review source: ' + name);
+    }
+    const file = safeTarget(base, isAudit ? name.slice(6) : name);
+    return checkPath(file);
+}
+function sourceName(file) {
+    return inside(audit, file) ? 'audit/' + slash(path.relative(audit, file)) : slash(path.relative(root, file));
+}
 
 // Optional extra task folders are persisted, so later refreshes keep discovering
 // new files of ANY type in them. Remove obsolete roots from the source config.
@@ -26,12 +42,15 @@ for (let i = 0; i < args.length; i++) {
     if (args[i] !== '--artifact') continue;
     const source = args[++i], target = args[++i];
     if (!source || !target?.startsWith('deliverables/')) throw Error('Use --artifact SOURCE deliverables/TARGET');
+    sourcePath(source);
+    safeTarget(path.join(root, 'deliverables'), target.slice(13));
     const entry = { source, target };
     if (!config.artifactRoots.some(e => e.source === source && e.target === target)) config.artifactRoots.push(entry);
     fs.writeFileSync(configFile, JSON.stringify(config, null, 2) + '\n');
 }
 
 function safeTarget(base, name) {
+    if (path.isAbsolute(name) || slash(name).split('/').includes('..')) throw Error('Invalid relative path: ' + name);
     const p = path.resolve(base, name);
     if (!inside(base, p) || p === base) throw Error('Unsafe export target: ' + name);
     return p;
@@ -42,12 +61,13 @@ async function boundaries() {
     const next = (await import(pathToFileURL(path.join(root, 'next.config.mjs')).href)).default;
     const publish = read(path.join(root, 'netlify.toml')).match(/^\s*publish\s*=\s*"([^"]+)"/m)?.[1];
     const checks = {
-        gitIgnored: read(path.join(root, '.gitignore')).split(/\r?\n/).includes('/REVIEW/'),
-        uploadGitIgnored: read(path.join(root, '.gitignore')).split(/\r?\n/).includes('/REVIEW/'),
-        typecheckExcluded: ts.exclude.includes('REVIEW'),
-        lintExcluded: read(path.join(root, 'eslint.config.mjs')).includes('"REVIEW/**"'),
-        tracingExcluded: Object.values(next.outputFileTracingExcludes || {}).flat().includes('./REVIEW/**/*'),
+        gitIgnored: read(path.join(root, '.gitignore')).split(/\r?\n/).includes('/.portfolio-local/'),
+        uploadGitIgnored: read(path.join(root, '.gitignore')).split(/\r?\n/).includes('/.portfolio-local/'),
+        typecheckExcluded: ts.exclude.includes('.portfolio-local'),
+        lintExcluded: read(path.join(root, 'eslint.config.mjs')).includes('".portfolio-local/**"'),
+        tracingExcluded: Object.values(next.outputFileTracingExcludes || {}).flat().includes('./.portfolio-local/**/*'),
         deploymentOutsideReview: !!publish && !inside(path.resolve(root, publish), output) && !inside(output, path.resolve(root, publish)),
+        localOutsidePublic: ['public', 'out'].every(dir => !fs.existsSync(path.join(root,dir,'.portfolio-local'))),
         notPublicAsset: !fs.existsSync(path.join(root, 'public/REVIEW')),
         notExportedAsset: !fs.existsSync(path.join(root, 'out/REVIEW')),
         uploadNotPublished: ['public/REVIEW_UPLOAD.zip', 'out/REVIEW_UPLOAD.zip', 'public/REVIEW/REVIEW_UPLOAD.zip', 'out/REVIEW/REVIEW_UPLOAD.zip'].every(name => !fs.existsSync(path.join(root, name))),
@@ -82,12 +102,13 @@ function references(text, extension) {
 
 function verifyPackage(base) {
     const manifest = JSON.parse(read(path.join(base, 'MANIFEST.json')));
+    if (manifest.task !== config.task.id) throw Error('Stale review task');
     let links = 0;
     for (const entry of manifest.files) {
         const file = safeTarget(base, entry.path);
         if (!fs.existsSync(file) || hash(fs.readFileSync(file)) !== entry.sha256) throw Error('Missing/changed exported file: ' + entry.path);
         if (entry.source) {
-            const source = path.resolve(root, entry.source);
+            const source = sourcePath(entry.source);
             if (!fs.existsSync(source) || hash(fs.readFileSync(source)) !== entry.sourceSha256) throw Error('Stale export; refresh changed source: ' + entry.source);
         }
         const ext = path.extname(file).toLowerCase();
@@ -102,10 +123,12 @@ function verifyPackage(base) {
             links++;
         }
     }
-    return { files: manifest.files.length, bytes: manifest.files.reduce((n, f) => n + f.bytes, 0), localReferencesChecked: links, brokenReferences: 0, hashMismatches: 0, staleSourceCopies: 0 };
+    const guides = checkGuides(manifest.files.map(e => e.path).filter(f => /^docs\/[^/]+\.md$/.test(f)), f => read(safeTarget(base, f)));
+    return { guides, files: manifest.files.length, bytes: manifest.files.reduce((n, f) => n + f.bytes, 0), localReferencesChecked: links, brokenReferences: 0, hashMismatches: 0, staleSourceCopies: 0 };
 }
 
 if (args.includes('--verify')) {
+    assertOwned();
     const summary = verifyPackage(output);
     const exclusions = await boundaries();
     const upload = verifyReviewUpload({ root, review: output, config });
@@ -113,20 +136,17 @@ if (args.includes('--verify')) {
     process.exit(0);
 }
 
-if (fs.existsSync(output) && (fs.lstatSync(output).isSymbolicLink() || fs.realpathSync(output) !== path.resolve(output))) throw Error('REVIEW must be a real directory inside the website root.');
-fs.mkdirSync(output, { recursive: true });
-const stage = safeTarget(output, '.export-' + crypto.randomUUID());
-fs.mkdirSync(stage);
+const stage = newStage();
 const entries = new Map(), directories = new Map(), omitted = [], transformations = [];
 
 function add(source, target, exclude = []) {
-    const absolute = path.resolve(root, source), dest = safeTarget(stage, target);
-    if (inside(output, absolute)) throw Error('Export sources must not come from generated REVIEW.');
+    const absolute = sourcePath(source), dest = safeTarget(stage, target);
+    if (inside(output, absolute) || inside(absolute, output)) throw Error('Export sources must not come from generated REVIEW.');
     const patterns = exclude.map(glob);
     function walk(src, dst, rel = '') {
         const info = fs.lstatSync(src);
         if (info.isSymbolicLink()) throw Error('Register real artifact directories, not symlinks: ' + src);
-        if (patterns.some(p => p.test(slash(rel))) || (info.isDirectory() && forbiddenDir.has(path.basename(src))) || (!info.isDirectory() && rawName.test(path.basename(src)))) { omitted.push(slash(path.relative(root, src))); return; }
+        if (patterns.some(p => p.test(slash(rel))) || (info.isDirectory() && (forbiddenDir.has(path.basename(src)) || /^(?:Default|raw|profile(?:-.*)?|browser-.*|\.portfolio-local|\.claude)$/i.test(path.basename(src)))) || (!info.isDirectory() && rawName.test(path.basename(src)))) { omitted.push(sourceName(src)); return; }
         if (info.isDirectory()) {
             directories.set(src, dst);
             fs.mkdirSync(dst, { recursive: true });
@@ -163,7 +183,12 @@ function portableReference(ref, entry, extension, htmlBase) {
     let target = destinationOf(source, isBase);
     if (!target) {
         const rel = slash(path.relative(root, source));
-        const historical = rel.startsWith('docs/archive/') || rel.startsWith('.audit/');
+        // Registered evidence must close over its local dependencies. A typo
+        // inside a current artifact tree is never an omitted historical link.
+        if (inside(audit, source) && [...directories.keys()].some(dir => inside(dir, source))) {
+            throw Error('Register/include the required artifact: ' + sourceName(entry.source) + ' -> ' + raw);
+        }
+        const historical = inside(audit, source) || rel.startsWith('docs/archive/') || rel.startsWith('.audit/');
         const denied = source === root || !inside(root, source) || historical || rel.split('/').some(s => forbiddenDir.has(s)) || rawName.test(path.basename(source));
         // Close over local dependencies outside the declared folders as well.
         // Only excluded history/diagnostics may be replaced by an export note.
@@ -217,6 +242,11 @@ function portableText(entry, text) {
             return dest ? relative(entry.destination, dest) : '[machine-specific location omitted]';
         });
     } else if (ext === '.html') {
+        // The motion route inlines these templates and substitutes the sample font.
+        if (inside(path.join(root, 'dev/motion'), entry.source)) {
+            text = text.replace('media/fonts.css', '../test-samples/project-modal/assets/fonts.css')
+                .replace('<link rel="icon" href="icon.svg">', '');
+        }
         text = text.replace(/(\b(?:src|href)=["'])([^"']+)(["'])/g, (_m, a, ref, z) => a + portableReference(ref, entry, ext, htmlBase) + z);
     } else if (ext === '.css') {
         text = text.replace(/(url\(\s*["']?)([^\s)'";]+)(["']?\s*\))/g, (_m, a, ref, z) => a + portableReference(ref, entry, ext) + z);
@@ -247,6 +277,7 @@ try {
     // automatically. Add further canonical doc directories here/config as needed.
     for (const file of fs.readdirSync(root).filter(f => /\.md$/i.test(f))) add(file, 'docs/' + file);
     for (const extra of config.documentationRoots || []) add(extra.source, 'docs/' + extra.target);
+    checkGuides([...entries.keys()].map(sourceName), f => read(sourcePath(f)));
     for (const item of config.artifactRoots) add(item.source, item.target, item.exclude);
     for (const entry of entries.values()) {
         fs.mkdirSync(path.dirname(entry.destination), { recursive: true });
@@ -262,10 +293,10 @@ try {
     const sections = [['Changes', task.changes], ['Results', task.results], ['Decisions and implementation boundary', task.decisions], ['Limitations', task.limitations], ['Outstanding questions', task.questions]];
     write('LATEST.md', `# ${task.title}\n\nUpdated ${task.date}. Generated at ${new Date().toISOString()}.\n\n${task.summary}\n\n` + sections.map(([title, xs]) => `## ${title}\n\n${list(xs)}\n`).join('\n') + '\n## Review navigation\n\n' + list(task.links.map(l => `[${l.label}](${l.path})`)) + '\n\n[Progress](CHANGELOG.md) · [Export notes](EXPORT_NOTES.md) · [File manifest](MANIFEST.json).\n');
     write('CHANGELOG.md', '# Project progress\n\n' + config.history.map(h => `- **${h.date}:** ${h.text}`).join('\n') + '\n');
-    write('EXPORT_NOTES.md', '# Portable export notes\n\nCanonical source files remain authoritative in the original repository. These copies are refreshed by the exporter; do not edit REVIEW. Markdown/HTML/CSS links are rebased, local preview URLs removed, and machine-specific provenance paths normalized. Original and exported SHA-256 values are recorded in MANIFEST.json. Numerical results are retained.\n\n## Excluded history\n\nUnrelated archived handoffs, raw diagnostic traces, temporary builds, caches and stale draft/source-before fixtures are excluded. Historical links outside the current registered review scope point here instead of escaping the package. Current proposal/composition comparisons and production-stage evidence are included. Commands describing the original build/test environment are provenance, not instructions to rerun those tests in this portable export.\n\n## Source snapshots\n\nCurrent implementation and configuration are included for engineering review. Installable dependencies are represented by package/lock files; node_modules and production build directories are deliberately absent. Prototype HTML/CSS/JS and image/font assets are included and open from disk.\n\n[Latest handover](LATEST.md).\n');
+    write('EXPORT_NOTES.md', '# Portable export notes\n\nCanonical source files remain authoritative in the original repository. These copies are refreshed by the exporter; do not edit REVIEW. Markdown/HTML/CSS links are rebased, local preview URLs removed, and machine-specific provenance paths normalized. Original and exported SHA-256 values are recorded in MANIFEST.json. Numerical results are retained.\n\n## Excluded history\n\nUnrelated archived handoffs, raw diagnostic traces, temporary builds, caches and stale draft/source-before fixtures are excluded. Historical links outside the current registered review scope point here instead of escaping the package. See the task inventory for the selected evidence. Commands describing the original build/test environment are provenance, not instructions to rerun those tests in this portable export.\n\n## Source snapshots\n\nCurrent implementation and configuration are included for engineering review. Installable dependencies are represented by package/lock files; node_modules and production build directories are deliberately absent. Development fixtures are kept outside production.\n\n[Latest handover](LATEST.md).\n');
     write('deliverables/README.md', '# Current review deliverables\n\n' + list(task.links.filter(link => link.path.startsWith('deliverables/')).map(link => `[${link.label}](${link.path.slice('deliverables/'.length)})`)) + '\n');
     const files = [];
-    function inventory(dir) { for (const name of fs.readdirSync(dir).sort()) { const f = path.join(dir, name); if (fs.statSync(f).isDirectory()) inventory(f); else { const data = fs.readFileSync(f), entry = [...entries.values()].find(e => e.destination === f); files.push({ path: slash(path.relative(stage, f)), bytes: data.length, sha256: hash(data), ...(entry ? { source: slash(path.relative(root, entry.source)), sourceSha256: entry.sourceSha256, transforms: [...new Set(entry.transforms)] } : { generated: true }) }); } } }
+    function inventory(dir) { for (const name of fs.readdirSync(dir).sort()) { const f = path.join(dir, name); if (fs.statSync(f).isDirectory()) inventory(f); else { const data = fs.readFileSync(f), entry = [...entries.values()].find(e => e.destination === f); files.push({ path: slash(path.relative(stage, f)), bytes: data.length, sha256: hash(data), ...(entry ? { source: sourceName(entry.source), sourceSha256: entry.sourceSha256, transforms: [...new Set(entry.transforms)] } : { generated: true }) }); } } }
     inventory(stage);
     // Verification/manifest do not hash themselves; they describe all payloads.
     write('MANIFEST.json', JSON.stringify({ task: task.id, generatedAt: new Date().toISOString(), files, excluded: omitted, portableCopies: transformations }, null, 2) + '\n');
@@ -273,22 +304,11 @@ try {
     write('VERIFICATION.json', '{}\n');
     const verified = verifyPackage(stage);
     for (const link of task.links) if (!fs.existsSync(safeTarget(stage, link.path))) throw Error('Missing task deliverable: ' + link.path);
-    write('VERIFICATION.json', JSON.stringify({ ...verified, productionExclusions: exclusions, task: task.id, productionTestsRepeated: false, note: 'Package hashes and local Markdown/HTML/CSS dependencies checked. MANIFEST and this result do not hash themselves.' }, null, 2) + '\n');
-    // Only delete generated children of the verified, real REVIEW directory.
-    // Stage stays inside REVIEW so no transient source copies enter TS/builds.
-    for (const name of fs.readdirSync(output)) {
-        const target = safeTarget(output, name);
-        if (target === stage) continue;
-        if (fs.lstatSync(target).isSymbolicLink()) fs.unlinkSync(target);
-        else fs.rmSync(target, { recursive: true, force: true });
-    }
-    // Windows editors/indexers can hold directory handles that deny a rename
-    // even outside the sandbox. Copy verified payloads without moving folders.
-    for (const name of fs.readdirSync(stage)) fs.cpSync(path.join(stage, name), safeTarget(output, name), { recursive: true, force: false, errorOnExist: true });
-    fs.rmSync(stage, { recursive: true, force: true });
-    const upload = createReviewUpload({ root, review: output, config });
+    write('VERIFICATION.json', JSON.stringify({ ...verified, productionExclusions: exclusions, task: task.id, productionTestsRepeated: Boolean(task.productionTestsRepeated), note: 'Package hashes and local Markdown/HTML/CSS dependencies checked. MANIFEST and this result do not hash themselves.' }, null, 2) + '\n');
+    const upload = createReviewUpload({ root, review: stage, config });
+    publish(stage);
+    upload.archive = path.join(output, 'REVIEW_UPLOAD.zip');
     console.log(JSON.stringify({ output, ...verified, productionExclusions: exclusions, upload }, null, 2));
-} catch (error) {
-    if (inside(output, stage) && fs.existsSync(stage)) fs.rmSync(stage, { recursive: true, force: true });
-    throw error;
+} finally {
+    if (fs.existsSync(stage)) fs.rmSync(checkPath(stage), {recursive: true});
 }

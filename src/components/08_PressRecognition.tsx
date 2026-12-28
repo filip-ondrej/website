@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { onVimeoApproach, vimeoBackground, watchVimeoDialog } from '@/lib/vimeoPlayer';
 import { LineAnchor } from '@/components/00_LineAnchor';
 import { createLayerExit } from '@/lib/layerExit';
 import { useScrollLock } from '@/lib/useScrollLock';
@@ -72,6 +73,44 @@ const getVimeoId = (url?: string) => {
     return match ? match[1] : '';
 };
 
+// The carousel extends past the section on compact layouts. Test the
+// transformed card against both clips, including the existing 2px outline
+// and 3px offset. Vertical page scrolling must still be able to reach Press.
+function updateCardStops(section: HTMLElement) {
+    const viewport = section.querySelector<HTMLElement>('.carouselViewport')!.getBoundingClientRect();
+    const bounds = section.getBoundingClientRect();
+    const left = Math.max(viewport.left, bounds.left, 0) + 5;
+    const right = Math.min(viewport.right, bounds.right, document.documentElement.clientWidth) - 5;
+    const cards = Array.from(section.querySelectorAll<HTMLElement>('.videoCard'));
+    const stops = cards.filter(card => {
+        if (!card.classList.contains('clickable')) return false;
+        const rect = card.getBoundingClientRect();
+        return rect.left >= left && rect.right <= right;
+    });
+    for (const card of cards) {
+        const index = stops.includes(card) ? 0 : -1;
+        if (card.tabIndex !== index) card.tabIndex = index;
+    }
+    return stops;
+}
+
+// A resize can move Press behind the header or below the fold, even
+// when the horizontal card selection is correct. Leave pointer and
+// ordinary scrolling alone. Only reveal keyboard focus on entry/reflow.
+function revealKeyboardCard(card: HTMLElement) {
+    if (!card.matches('.videoCard:focus-visible') || document.documentElement.hasAttribute('data-scroll-locked')) return;
+    const rect = card.getBoundingClientRect();
+    const top = (document.querySelector('.glass-nav')?.getBoundingClientRect().bottom ?? 0) + 12;
+    const bottom = window.innerHeight - 12;
+    const delta = rect.top < top || rect.height > bottom - top ? rect.top - top : Math.max(0, rect.bottom - bottom);
+    if (delta) window.scrollBy({top: delta < 0 ? Math.floor(delta) : Math.ceil(delta), behavior: 'instant'});
+}
+
+function focusCard(section: HTMLElement, preferred: HTMLElement, stops = updateCardStops(section)) {
+    const target = stops.includes(preferred) ? preferred : stops[0] ?? section.querySelector<HTMLElement>('.navBtn:last-child');
+    target?.focus({preventScroll: true});
+}
+
 export default function Recognition() {
     // CSS resolves canonical rails/rhythm and a carousel-specific frame width.
     // Read the probes, never duplicate the canonical formulas in JavaScript.
@@ -138,17 +177,7 @@ export default function Recognition() {
     React.useEffect(() => {
         const el = sectionElRef.current;
         if (!el) return;
-        const io = new IntersectionObserver(
-            (entries) => {
-                if (entries[0]?.isIntersecting) {
-                    setPlayersReady(true);
-                    io.disconnect();
-                }
-            },
-            { rootMargin: '100% 0px' }
-        );
-        io.observe(el);
-        return () => io.disconnect();
+        return onVimeoApproach(el, () => setPlayersReady(true));
     }, []);
 
     const prev = () => setCurrentSlide(i => (i + total - 1) % total);
@@ -172,6 +201,48 @@ export default function Recognition() {
     const viewportW = Math.max(frameWidth * 2.2, vw - xL);
     const trackW = cellPitch * total;
     const trackTranslateX = currentSlide * cellPitch;
+
+    // Start with no card stops until measured. Follow real slide and hover
+    // transforms only while they run, including reversals and cancellations.
+    React.useLayoutEffect(() => {
+        const section = sectionElRef.current!;
+        const track = section.querySelector<HTMLElement>('.carouselTrack')!;
+        let frame = 0;
+        const follow = () => {
+            const stops = updateCardStops(section);
+            const active = document.activeElement;
+            if (active instanceof HTMLElement && track.contains(active) && active.matches('.videoCard') && !stops.includes(active)) {
+                focusCard(section, active, stops);
+            }
+            frame = track.getAnimations({subtree: true}).some(animation =>
+                animation instanceof CSSTransition && animation.transitionProperty === 'transform'
+            ) ? requestAnimationFrame(follow) : 0;
+        };
+        const start = (event: TransitionEvent) => {
+            if (event.propertyName === 'transform' && !frame) frame = requestAnimationFrame(follow);
+        };
+        track.addEventListener('transitionrun', start);
+        follow();
+        // Upstream sections can finish reflow after the carousel resizes.
+        // Recheck only when the Press boundary or viewport actually moves.
+        let previousY: number | undefined;
+        let previousHeight = 0;
+        const recheck = () => {
+            const y = window.lineAnchors?.['recognition-bottom-left']?.y;
+            if (previousY === y && previousHeight === window.innerHeight) return;
+            previousY = y;
+            previousHeight = window.innerHeight;
+            const focused = document.activeElement;
+            if (focused instanceof HTMLElement && track.contains(focused)) revealKeyboardCard(focused);
+        };
+        recheck();
+        window.addEventListener('anchors-updated', recheck);
+        return () => {
+            window.removeEventListener('anchors-updated', recheck);
+            track.removeEventListener('transitionrun', start);
+            cancelAnimationFrame(frame);
+        };
+    }, [currentSlide, layout]);
 
     // card measurement ref (for dynamic height)
     const mainCardRef = React.useRef<HTMLElement | null>(null);
@@ -204,6 +275,25 @@ export default function Recognition() {
     const backdropRef = React.useRef<HTMLDivElement | null>(null);
     const closeBtnRef = React.useRef<HTMLButtonElement | null>(null);
 
+    const previews = React.useRef<ReturnType<typeof vimeoBackground>[]>([]);
+    React.useEffect(() => {
+        const section = sectionElRef.current;
+        if (!section || !animateTrack || !playersReady) return;
+        const loops = Array.from(section.querySelectorAll<HTMLIFrameElement>('.videoVisual iframe'), vimeoBackground);
+        previews.current = loops;
+        return () => {
+            previews.current = [];
+            loops.forEach(loop => loop.dispose());
+        };
+    }, [animateTrack, playersReady]);
+
+    React.useEffect(() => {
+        if (!isFullscreen) return;
+        const loops = previews.current;
+        loops.forEach(loop => loop.cover());
+        return () => loops.forEach(loop => loop.uncover());
+    }, [isFullscreen, animateTrack, playersReady]);
+
     const exitRef = React.useRef<ReturnType<typeof createLayerExit> | null>(null);
     const closeFullscreen = React.useCallback(() => {
         const exit = exitRef.current;
@@ -222,9 +312,14 @@ export default function Recognition() {
 
     React.useEffect(() => {
         const layer = backdropRef.current;
+        const section = sectionElRef.current;
         const panel = layer?.querySelector<HTMLElement>('.lightbox-container');
-        if (!isFullscreen || !layer || !panel) return;
-        const exit = createLayerExit(layer, panel, 'media', () => setIsFullscreen(false));
+        const frame = fullscreenIframeRef.current;
+        if (!isFullscreen || !layer || !panel || !frame) return;
+        const exit = createLayerExit(layer, panel, 'media', () => {
+            setIsFullscreen(false);
+            setFullscreenVimeoId(null);
+        });
         exitRef.current = exit;
 
         const handleKeydown = (e: KeyboardEvent) => {
@@ -255,49 +350,19 @@ export default function Recognition() {
         const previouslyFocused = document.activeElement as HTMLElement | null;
         closeBtnRef.current?.focus({preventScroll: true});
 
-        // Setup Vimeo listener for video end AND fullscreen changes
-        const setupVimeoListener = () => {
-            if (exitRef.current === exit && !exit.closing && fullscreenIframeRef.current && window.Vimeo) {
-                const player = new window.Vimeo.Player(fullscreenIframeRef.current);
-
-                player.on('ended', exit.close);
-
-                // Listen for when Vimeo's native fullscreen is exited
-                player.on('fullscreenchange', (data: { fullscreen: boolean }) => {
-                    if (exitRef.current === exit && !data.fullscreen) {
-                        // Vimeo fullscreen was exited, recalculate line positions
-                        requestAnimationFrame(() => {
-                            window.dispatchEvent(new Event('scroll'));
-                            window.dispatchEvent(new Event('resize'));
-                        });
-                    }
-                });
-            }
-        };
-
-        let script: HTMLScriptElement | undefined;
-        if (!window.Vimeo) {
-            script = document.createElement('script');
-            script.src = 'https://player.vimeo.com/api/player.js';
-            script.onload = setupVimeoListener;
-            document.body.appendChild(script);
-        } else {
-            setupVimeoListener();
-        }
+        const stop = watchVimeoDialog(frame, exit.close, () => exit.closing || exitRef.current !== exit);
 
         document.addEventListener('keydown', handleKeydown);
 
         return () => {
-            if (script) {
-                script.onload = null;
-                script.remove();
-            }
+            stop();
             exitRef.current = null;
             exit.dispose();
             document.removeEventListener('keydown', handleKeydown);
 
-            // Return focus to whatever opened the modal.
-            previouslyFocused?.focus({preventScroll: true});
+            // A resize or a pointer preview can leave the opener clipped.
+            if (section && previouslyFocused?.matches('.videoCard')) focusCard(section, previouslyFocused);
+            else previouslyFocused?.focus({preventScroll: true});
             // useScrollLock releases the page; overflow:hidden preserves the
             // scroll position natively, so no restore/nudge dance is needed.
         };
@@ -518,7 +583,7 @@ export default function Recognition() {
                                 getVimeoId(vid.vimeoUrl) ||
                                 getVimeoId(DEFAULT_VIMEO_URL);
 
-                            // only current + next are fully visible → clickable
+                            // Preserve the current and next pointer targets, including side previews.
                             const isClickable = isMain || rawIndex === currentSlide + 1;
 
                             const handleClick = () => {
@@ -551,11 +616,12 @@ export default function Recognition() {
                                             setHoveredVideoId(null);
                                         }
                                     }}
+                                    onFocus={e => revealKeyboardCard(e.currentTarget)}
                                     onClick={handleClick}
                                     role={isClickable ? 'button' : undefined}
-                                    tabIndex={isClickable ? 0 : -1}
+                                    tabIndex={-1}
                                     onKeyDown={(e) => {
-                                        if (!isClickable) return;
+                                        if (!isClickable || e.currentTarget.tabIndex !== 0) return;
                                         if (e.key === 'Enter' || e.key === ' ') {
                                             e.preventDefault();
                                             handleClick();
@@ -592,7 +658,9 @@ export default function Recognition() {
                                         {animateTrack && playersReady && vimeoId && (
                                             <iframe
                                                 title={`${vid.title} background`}
-                                                src={`https://player.vimeo.com/video/${vimeoId}?background=1&autoplay=1&loop=1&autopause=0&muted=1`}
+                                                tabIndex={-1}
+                                                aria-hidden="true"
+                                                src={`https://player.vimeo.com/video/${vimeoId}?background=1&autoplay=0&loop=1&autopause=0&muted=1`}
                                                 allow="autoplay; fullscreen; picture-in-picture"
                                                 style={{
                                                     position: 'absolute',
@@ -665,9 +733,8 @@ export default function Recognition() {
                         --rec-frame: min(56rem, calc((var(--r-page-width) - 2 * var(--r-spine-content-inset)) / var(--rec-columns)));
                         --rec-nav: clamp(2rem, calc(32 * var(--r-unit)), 3rem);
                         --rec-pad: var(--r-space-3);
-                        /* Only the following PCB boundary tightens on compact
-                           screens; card geometry and desktop rhythm stay put. */
-                        --rec-trail: calc((200 - 152 * clamp(0, calc((1100px - 100vw) / 332px), 1)) * var(--r-unit));
+                        /* Subtract section padding and the difference between the two transparent board edges. */
+                        --rec-trail: calc(var(--home-pcb) - var(--r-space-16) - min(.65vh, .65vw, 6 * var(--r-unit)));
                         position: relative;
                         background: transparent;
                         color: #fff;
@@ -833,12 +900,6 @@ export default function Recognition() {
                         }
                     }
 
-                    /*.cardCaption,
-                    .cardTitleRow,
-                    .cardFooter {
-                        background: #131315;
-                    }*/
-
                     .cardCaption {
                         position: relative;
                         display: flex;
@@ -989,6 +1050,7 @@ export default function Recognition() {
                             }}
                         >
                             <iframe
+                                key={fullscreenVimeoId}
                                 ref={fullscreenIframeRef}
                                 title="Fullscreen video"
                                 src={`https://player.vimeo.com/video/${fullscreenVimeoId}?autoplay=1`}
@@ -1104,19 +1166,4 @@ export default function Recognition() {
             )}
         </>
     );
-}
-
-/* Vimeo typings — MUST match the identical global augmentation in 02_PromoVideo.tsx
-   (both files declare `Window.Vimeo`; divergent shapes triggered TS2717). Includes
-   pause/play even though this file only uses `on`, so the two declarations merge. */
-declare global {
-    interface Window {
-        Vimeo?: {
-            Player: new (iframe: HTMLIFrameElement) => {
-                on: (event: string, callback: (data: { fullscreen: boolean }) => void) => void;
-                pause: () => void;
-                play: () => void;
-            };
-        };
-    }
 }

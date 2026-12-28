@@ -1,3 +1,4 @@
+import {checkGuides} from './review-links.mjs';
 /** Lightweight upload selection and ZIP writer. Node built-ins only. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,7 +7,6 @@ import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import crypto from 'node:crypto';
 
 const sha = data => crypto.createHash('sha256').update(data).digest('hex');
-const slash = name => name.replaceAll('\\', '/');
 const glob = pattern => new RegExp('^' + pattern.split('**').map(part => part.split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')).join('.*') + '$');
 const image = name => /\.(?:png|jpe?g|webp|avif|gif|svg)$/i.test(name);
 const viewport = name => name.match(/(\d{3,5})x(\d{3,5})/);
@@ -74,7 +74,23 @@ function hasTarget(files, target) {
     return files.has(target) || [...files.keys()].some(name => name.startsWith(target.replace(/\/$/, '') + '/'));
 }
 function checkLinks(files) {
+    checkGuides([...files.keys()].filter(f => /^docs\/[^/]+\.md$/.test(f)), f => files.get(f).toString('utf8'));
     let count = 0;
+    for (const [file, data] of files) {
+        if (!/\.(?:html|css)$/i.test(file)) continue;
+        const text = data.toString('utf8');
+        const html = /\.html$/i.test(file);
+        const base = html && text.match(/<base\s+href=["']([^"']+)["']/i)?.[1];
+        const refs = html ? text.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)
+            : text.matchAll(/(?:url\(\s*["']?|@import\s+["'])([^\s)'";]+)/gi);
+        for (const [, ref] of refs) {
+            if (!local(ref) || ref.includes('${')) continue;
+            const from = base && base !== ref ? resolve(file, base) + '/index.html' : file;
+            const target = resolve(from, ref);
+            if (target.startsWith('../') || !hasTarget(files, target)) throw Error('Broken upload asset: ' + file + ' -> ' + ref);
+            count++;
+        }
+    }
     for (const [file, data] of files) if (file.endsWith('.md')) markdownProse(data.toString('utf8'), prose => {
         for (const match of prose.matchAll(/!?\[[^\]\n]*\]\((<[^>]+>|[^\s)]+)\)/g)) {
             const ref = match[1];
@@ -174,20 +190,17 @@ export function createReviewUpload({ root, review, config }) {
     const manifest = { task: config.task.id, generatedAt: new Date().toISOString(), selection: 'Default include with explicit exclusions; changed implementation only', targetBytes, files: [...files].filter(([name]) => !['MANIFEST.json', 'VERIFICATION.json'].includes(name)).map(([name, data]) => ({ path: name, bytes: data.length, sha256: sha(data), reviewSha256: full.files.find(e => e.path === name)?.sha256 })), excluded, rewrittenLinks: rewrites };
     files.set('MANIFEST.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'));
     const links = checkLinks(files);
-    files.set('VERIFICATION.json', Buffer.from(JSON.stringify({ task: config.task.id, files: files.size, localReferencesChecked: links, brokenReferences: 0, targetBytes, productionTestsRepeated: false, note: 'ZIP CRCs and payload SHA-256 are checked during export/verify; this file and MANIFEST do not hash themselves.' }, null, 2) + '\n'));
+    files.set('VERIFICATION.json', Buffer.from(JSON.stringify({ task: config.task.id, files: files.size, localReferencesChecked: links, brokenReferences: 0, targetBytes, productionTestsRepeated: Boolean(config.task.productionTestsRepeated), note: 'ZIP CRCs and payload SHA-256 are checked during export/verify; this file and MANIFEST do not hash themselves.' }, null, 2) + '\n'));
     const buffer = zip(files), archive = path.join(review, 'REVIEW_UPLOAD.zip');
     const temporary = path.join(review, '.upload-' + crypto.randomUUID() + '.zip');
     try { fs.writeFileSync(temporary, buffer); fs.renameSync(temporary, archive); }
     finally { if (fs.existsSync(temporary)) fs.unlinkSync(temporary); }
     const result = verifyReviewUpload({ root, review, config });
-    // Migrate the former root-level output only after its replacement verifies.
-    const legacyArchive = path.join(root, 'REVIEW_UPLOAD.zip');
-    if (fs.existsSync(legacyArchive)) fs.unlinkSync(legacyArchive);
     if (!result.belowTarget) console.warn('REVIEW_UPLOAD.zip exceeds the practical size target; retained required evidence. Review selection before upload.');
     return result;
 }
 
-export function verifyReviewUpload({ root, review, config }) {
+export function verifyReviewUpload({ review, config }) {
     const archive = path.join(review, 'REVIEW_UPLOAD.zip'), data = fs.readFileSync(archive), files = readZip(data);
     const manifest = JSON.parse(files.get('MANIFEST.json').toString('utf8'));
     if (manifest.task !== config.task.id) throw Error('Stale upload task');

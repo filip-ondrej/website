@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { onVimeoApproach, vimeoBackground, watchVimeoDialog } from '@/lib/vimeoPlayer';
 import { LineAnchor } from '@/components/00_LineAnchor';
 import { useScrollLock } from '@/lib/useScrollLock';
 import { observeAnimationActivity } from '@/lib/observeAnimationActivity';
@@ -34,17 +35,7 @@ export default function ScrollVideo({
     React.useEffect(() => {
         const el = sectionRef.current;
         if (!el) return;
-        const io = new IntersectionObserver(
-            (entries) => {
-                if (entries[0]?.isIntersecting) {
-                    setPlayerReady(true);
-                    io.disconnect();
-                }
-            },
-            { rootMargin: '100% 0px' }
-        );
-        io.observe(el);
-        return () => io.disconnect();
+        return onVimeoApproach(el, () => setPlayerReady(true));
     }, []);
     const fullscreenIframeRef = React.useRef<HTMLIFrameElement>(null);
     const backdropRef = React.useRef<HTMLDivElement>(null);
@@ -138,9 +129,31 @@ export default function ScrollVideo({
         };
     }, []);
 
+    // The background can mount after keyboard activation. Own its SDK
+    // wrapper for exactly the lifetime of that iframe.
+    const background = React.useRef<ReturnType<typeof vimeoBackground> | null>(null);
+    React.useEffect(() => {
+        const frame = backgroundIframeRef.current;
+        if (!frame) return;
+        const control = vimeoBackground(frame);
+        background.current = control;
+        return () => {
+            background.current = null;
+            control.dispose();
+        };
+    }, [playerReady, backgroundVideoId]);
+
+    React.useEffect(() => {
+        const control = background.current;
+        if (!isFullscreen || !control) return;
+        control.cover(true);
+        return () => control.uncover();
+    }, [isFullscreen, playerReady, backgroundVideoId]);
+
     // Handle fullscreen modal and auto-close on video end
     React.useEffect(() => {
-        if (!isFullscreen) return;
+        const frame = fullscreenIframeRef.current;
+        if (!isFullscreen || !frame) return;
 
         const handleKeydown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
@@ -167,59 +180,20 @@ export default function ScrollVideo({
 
         // A11y: remember what was focused, then move focus into the dialog.
         const previouslyFocused = document.activeElement as HTMLElement | null;
-        requestAnimationFrame(() => closeBtnRef.current?.focus());
-
-        // Setup Vimeo listener for video end AND fullscreen changes
-        const setupVimeoListener = () => {
-            // Pause the looping background video while the modal is open (perf).
-            if (backgroundIframeRef.current && window.Vimeo) {
-                try {
-                    new window.Vimeo.Player(backgroundIframeRef.current).pause();
-                } catch {}
-            }
-            if (fullscreenIframeRef.current && window.Vimeo) {
-                const player = new window.Vimeo.Player(fullscreenIframeRef.current);
-
-                player.on('ended', () => {
-                    setIsFullscreen(false);
-                });
-
-                // Listen for when Vimeo's native fullscreen is exited
-                player.on('fullscreenchange', (data: { fullscreen: boolean }) => {
-                    if (!data.fullscreen) {
-                        // Vimeo fullscreen was exited, recalculate line positions
-                        requestAnimationFrame(() => {
-                            window.dispatchEvent(new Event('scroll'));
-                            window.dispatchEvent(new Event('resize'));
-                        });
-                    }
-                });
-            }
-        };
-
-        if (!window.Vimeo) {
-            const script = document.createElement('script');
-            script.src = 'https://player.vimeo.com/api/player.js';
-            script.onload = setupVimeoListener;
-            document.body.appendChild(script);
-        } else {
-            setupVimeoListener();
-        }
+        const closeButton = closeBtnRef.current;
+        const focus = requestAnimationFrame(() => closeButton?.focus());
+        const stop = watchVimeoDialog(frame, () => setIsFullscreen(false));
 
         document.addEventListener('keydown', handleKeydown);
 
         return () => {
             document.removeEventListener('keydown', handleKeydown);
 
-            // Resume the background video and return focus to the trigger.
-            if (backgroundIframeRef.current && window.Vimeo) {
-                try {
-                    new window.Vimeo.Player(backgroundIframeRef.current).play();
-                } catch {}
-            }
-            previouslyFocused?.focus();
+            cancelAnimationFrame(focus);
+            stop();
+            previouslyFocused?.focus({preventScroll: true});
         };
-    }, [isFullscreen]);
+    }, [isFullscreen, fullscreenVideoId]);
 
     const handleBackdropClick = (e: React.MouseEvent) => {
         if (e.target === backdropRef.current) {
@@ -291,9 +265,10 @@ export default function ScrollVideo({
                         {/* Background looping video (mounted on approach, see playerReady) */}
                         {playerReady && (
                         <iframe
+                            key={backgroundVideoId}
                             ref={backgroundIframeRef}
                             title="Background video"
-                            src={`https://player.vimeo.com/video/${backgroundVideoId}?background=1&autoplay=1&loop=1&autopause=0&muted=1`}
+                            src={`https://player.vimeo.com/video/${backgroundVideoId}?background=1&autoplay=0&loop=1&autopause=0&muted=1`}
                             allow="autoplay; fullscreen; picture-in-picture"
                             style={{
                                 position: 'absolute',
@@ -400,6 +375,7 @@ export default function ScrollVideo({
                             }}
                         >
                             <iframe
+                                key={fullscreenVideoId}
                                 ref={fullscreenIframeRef}
                                 title="Fullscreen video"
                                 src={`https://player.vimeo.com/video/${fullscreenVideoId}?autoplay=1`}
@@ -506,20 +482,6 @@ export default function ScrollVideo({
                     pointer-events: auto;
                 }
 
-                /* Force hide Vimeo UI elements */
-                :global(.vp-sidedock),
-                :global(.vp-overlay),
-                :global(.vp-controls-wrapper),
-                :global(.vp-badge),
-                :global(.vp-logo),
-                :global(.vp-title),
-                :global(.vp-byline),
-                :global(.vp-portrait) {
-                    display: none !important;
-                    opacity: 0 !important;
-                    visibility: hidden !important;
-                }
-
                 /* Close button is now screen-corner anchored at all sizes; only its
                    footprint shrinks a touch on small screens. */
                 @media (max-width: 768px) {
@@ -540,17 +502,4 @@ export default function ScrollVideo({
             `}</style>
         </>
     );
-}
-
-// TypeScript declaration for Vimeo Player API
-declare global {
-    interface Window {
-        Vimeo?: {
-            Player: new (iframe: HTMLIFrameElement) => {
-                on: (event: string, callback: (data: { fullscreen: boolean }) => void) => void;
-                pause: () => void;
-                play: () => void;
-            };
-        };
-    }
 }

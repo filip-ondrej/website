@@ -13,6 +13,7 @@ import * as React from 'react';
 export function useScrollProgress(
     ref: React.RefObject<HTMLElement | null>,
     frozen = false,
+    onPageEnd?: () => void,
 ) {
     const [progress, setProgress] = React.useState(0);
     const [isPaused, setIsPaused] = React.useState(false);
@@ -29,6 +30,11 @@ export function useScrollProgress(
         const tick = () => {
             const rect = el.getBoundingClientRect();
             const vh = window.innerHeight || 1;
+            // Use the controller's innerHeight, which can differ from clientHeight
+            // on mobile. Allow one CSS pixel for fractional scroll positions.
+            if (onPageEnd && rect.top < vh && window.scrollY + vh >= document.documentElement.scrollHeight - 1) {
+                onPageEnd();
+            }
             const start = vh - 150;
             const end = vh * 0.4;
             const p = 1 - Math.max(0, Math.min(1, (rect.top - end) / (start - end)));
@@ -65,7 +71,7 @@ export function useScrollProgress(
             window.removeEventListener('resize', onScroll);
             window.clearInterval(intervalId);
         };
-    }, [ref, frozen]);
+    }, [ref, frozen, onPageEnd]);
 
     return { progress, isPaused };
 }

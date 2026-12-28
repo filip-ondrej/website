@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useState, type FormEvent, type WheelEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type FormEvent, type WheelEvent } from 'react';
 import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
 import { BookAction } from '@/components/01_NavigationBar';
 import ProposalChoice from './ProposalChoice';
@@ -14,6 +14,17 @@ const options: Record<string, string[]> = {
 };
 const allOptions = [...new Set(Object.values(options).flat())];
 const other = 'Other';
+const failure = 'Couldn’t confirm submission. Your answers are still here. Please try again.';
+
+function viewportTop() {
+    return Math.max(window.visualViewport?.offsetTop ?? 0,
+        document.querySelector('.glass-nav')?.getBoundingClientRect().bottom ?? 0);
+}
+
+function viewportBottom() {
+    const view = window.visualViewport;
+    return view ? view.offsetTop + view.height : window.innerHeight;
+}
 
 // Let a long answer scroll natively until its edge, then yield to ProgressLine.
 function scrollAnswer(event: WheelEvent<HTMLTextAreaElement>) {
@@ -101,6 +112,8 @@ export default function ProposalForm() {
     const [description, setDescription] = useState('');
     const [reason, setReason] = useState('');
     const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+    const pending = useRef<{ form: HTMLFormElement; origin: Element | null; scrollY?: number } | null>(null);
+    const actions = useRef<HTMLDivElement>(null);
     const locked = status === 'sending' || status === 'sent';
     const intents = role === other ? allOptions : options[role] ?? [];
     const [attempted, setAttempted] = useState(false);
@@ -127,9 +140,44 @@ export default function ProposalForm() {
 
     useLayoutEffect(requestAnchorMeasurements, [showRole, showIntent, status, attempted, firstInvalid]);
 
+    useLayoutEffect(() => {
+        if (!pending.current) return;
+        if (status === 'sending') {
+            // Some browsers defer blurring a newly disabled input. Release
+            // only that input so an immediate Tab can leave the busy form.
+            const { origin } = pending.current;
+            if (origin instanceof HTMLInputElement && document.activeElement === origin) origin.blur();
+
+            // Reveal the entire bottom row once, allowing room for the focus
+            // ring and for a two-line desktop error above the button.
+            const row = actions.current!.getBoundingClientRect();
+            const overflow = row.bottom - viewportBottom();
+            const underHeader = viewportTop() + 16 - row.top;
+            if (overflow > -4 || underHeader > 0) {
+                window.scrollBy({
+                    top: overflow > -4 ? Math.ceil(overflow + 8) : -Math.ceil(underHeader),
+                    behavior: 'instant',
+                });
+                // Retry here instead of refocusing a field left behind by Enter.
+                pending.current.origin = null;
+            }
+            pending.current.scrollY = window.scrollY;
+            return;
+        }
+        const { form, origin, scrollY } = pending.current;
+        pending.current = null;
+        // The animated submit face is keyed by status. After an error the
+        // replacement is enabled now. Respect focus moved during the request.
+        if (status !== 'error' || document.activeElement !== document.body || window.scrollY !== scrollY) return;
+        const retry = origin instanceof HTMLElement && form.contains(origin)
+            ? origin // Enter in an input can submit without focusing the button.
+            : form.querySelector<HTMLButtonElement>('button[type="submit"]');
+        retry?.focus({ preventScroll: true });
+    }, [status]);
+
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (locked) return;
+        if (locked || pending.current) return;
         if (firstInvalid) {
             setAttempted(true);
             document.getElementById(firstInvalid)?.focus();
@@ -137,6 +185,9 @@ export default function ProposalForm() {
         }
 
         const form = event.currentTarget;
+        // Claim the attempt synchronously, including two submits before React
+        // commits the disabled fieldset. Release only after the result commits.
+        pending.current = { form, origin: document.activeElement };
         const body = new URLSearchParams();
         new FormData(form).forEach((value, key) => body.append(key, String(value)));
         setStatus('sending');
@@ -204,12 +255,13 @@ export default function ProposalForm() {
                 <Field {...field('reason')} label="Why did you think of me?" limit={200} rows={2}
                        placeholder="How do you see me being involved?" value={reason} onChange={setReason} />
             </fieldset>
-            <div className={`glass-actions ${styles.actions}`} data-incomplete={Boolean(firstInvalid)}>
+            <div ref={actions} className={`glass-actions ${styles.actions}`} data-incomplete={Boolean(firstInvalid)}
+                 data-reserve={failure} data-failed={status === 'error'}>
                 <span role="status">
                     {attempted && firstInvalid && 'Please complete all required fields'}
                     {status === 'sending' && 'Sending your proposal…'}
                     {status === 'sent' && 'Thank you. Your proposal was submitted.'}
-                    {status === 'error' && 'Couldn’t confirm submission. Your answers are still here. Please try again.'}
+                    {status === 'error' && failure}
                 </span>
                 <BookAction submit disabled={locked} key={status}
                             label={status === 'sending' ? 'Sending…' : status === 'sent' ? 'Submitted' : 'Submit Proposal'} />

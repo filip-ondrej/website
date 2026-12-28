@@ -6,7 +6,7 @@ import CollaborationModal, { type CollaborationData } from '@/components/Collabo
 import { PROJECTS } from '@/data/projects';
 import { loadAchievement } from '@/lib/loadAchievement';
 import { loadCollaboration } from '@/lib/loadCollaboration';
-import { project as prototype } from '../../../../public/test-samples/project-modal/content.js';
+import { project as prototype } from '../../../../dev/test-samples/project-modal/content.js';
 import type { StoryChapter } from '@/components/story-modal/types';
 const rook = JSON.parse(JSON.stringify(prototype).replaceAll('assets/rook/', '/test-samples/project-modal/assets/rook/'));
 export default function Preview() {

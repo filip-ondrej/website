@@ -1,13 +1,14 @@
 'use client';
 
 import React from 'react';
-import { layoutTimelineCaptions, wrapCaption, inflate, CaptionRoute } from '@/lib/timelineCaptionLayout';
+import { compactCaptionSizes, layoutTimelineCaptions, wrapCaption, inflate, CaptionRoute } from '@/lib/timelineCaptionLayout';
 import { flushSync } from 'react-dom';
 import clsx from 'clsx';
 import { motion, AnimatePresence, useReducedMotion, useMotionValue, useTransform, animate } from 'framer-motion';
 import { filipRealEvents, chapterLines, impactConfig } from '@/data/graphData';
 import AchievementModal, { AchievementData } from './AchievementModal';
 import { loadAchievement } from '@/lib/loadAchievement';
+import { observeDecorativeLoop } from '@/lib/observeAnimationActivity';
 import { LineAnchor } from '@/components/00_LineAnchor';
 import { requestAnchorMeasurements, requestAnchorLayoutFrame } from '@/lib/lineAnchorRegistry';
 
@@ -34,6 +35,10 @@ const LAYOUT_CONFIG = {
     REVEAL_BIAS: 0.10,
     EPS: 0.002,
 } as const;
+
+// Extra space is local to this selection. An impossible input must settle
+// even when no combination of intact captions and leaders fits.
+const MAX_CAPTION_RETRIES = 2;
 
 const ANIMATION_CONFIG = {
     DURATION: 460,
@@ -370,8 +375,6 @@ const styles = `
 
 .tl-dot,
 .tl-dot-glow,
-.tl-dot-border,
-.tl-dot-core,
 .tl-dot-exceptional,
 .tl-dot-label,
 .tl-dot-label-exceptional {
@@ -379,15 +382,6 @@ const styles = `
         r 360ms cubic-bezier(0.16, 1, 0.3, 1),
         opacity 0.5s cubic-bezier(0.23, 1, 0.32, 1),
         filter 420ms cubic-bezier(0.22,1,0.36,1);
-}
-
-.tl-dot-hidden {
-    opacity: 0;
-    pointer-events: none;
-}
-
-.tl-dot-visible {
-    opacity: 1;
 }
 
 .tl-year-typo,
@@ -532,14 +526,7 @@ const styles = `
     .tl-info-face,
     .tl-teaser-pulse,
     .tl-year-lock-hint,
-    .tl-label-entrance,
     .tl-path { transition: none !important; animation: none !important; }
-}
-
-/* Calm, sophisticated fade-in for captions (no movement/scale "pop"). */
-@keyframes labelSlideIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
 }
 
 /* Generic fade-in to whatever the element's own opacity is (used 'backwards' so it
@@ -608,18 +595,19 @@ const GRAPH_GRADIENTS = (
 // across the caption with a CONTINUOUS velocity — the line and box are the same motion,
 // not two animations with different speeds.
 type CaptionPlacement = {
-    key: string; evIdx: number; category: string; isExceptional: boolean; color: string;
-    dotX: number; dotY: number; boxX: number; boxY: number; boxW: number; boxH: number;
-    baseFontSize: number; leaderD: string; leaderLen: number; goUp: boolean;
+    key: string; evIdx: number; isExceptional: boolean; color: string;
+    boxX: number; boxY: number; boxW: number; boxH: number;
+    baseFontSize: number; leaderD: string; leaderLen: number;
     lines: string[]; entry: 'left' | 'right' | 'top' | 'bottom'; connX: number; connY: number; route?: CaptionRoute;
 };
 
 const REVEAL_EASE = [0.16, 1, 0.3, 1] as const;   // shared by line + wipe so they're one motion
 
 const CaptionItem = React.memo(function CaptionItem({
-                                                        p, isHov, someHov, prefersReduced,
+                                                        p, isHov, someHov, prefersReduced, onActivate,
                                                     }: {
     p: CaptionPlacement;
+    onActivate?: (index: number) => void;
     isHov: boolean;
     someHov: boolean;
     prefersReduced: boolean | null;
@@ -753,7 +741,14 @@ const CaptionItem = React.memo(function CaptionItem({
                         height={horizontal ? FH : 0}
                     />
                 </clipPath>
-                <g clipPath={`url(#${clipId})`}>
+                {/* Only the revealed face catches presses. Passive captions also
+                    shield the year below. The dot remains the sole Tab stop. */}
+                <g clipPath={`url(#${clipId})`}
+                   style={{ pointerEvents: 'visiblePainted', cursor: onActivate ? 'pointer' : 'default' }}
+                   onClick={e => {
+                       e.stopPropagation();
+                       onActivate?.(p.evIdx);
+                   }}>
                     {isHov && (
                         <rect
                             x={p.boxX - p.boxW / 2 - 3}
@@ -800,6 +795,7 @@ const CaptionItem = React.memo(function CaptionItem({
                         y={p.boxY - (p.lines.length - 1) * p.baseFontSize * 0.65 + p.baseFontSize * 0.35}
                         textAnchor="middle"
                         className={isExc ? 'tl-dot-label-exceptional' : 'tl-dot-label'}
+                        textDecoration={onActivate ? 'underline' : undefined}
                         style={{ fontSize: `${p.baseFontSize}px`, fontWeight: isHov ? 700 : 600 }}
                     >
                         {p.lines.map((line, i) => <tspan key={i} x={p.boxX} dy={i ? p.baseFontSize * 1.3 : 0}>{line}</tspan>)}
@@ -828,7 +824,7 @@ const DotItem = React.memo(function DotItem({
     ev: ProgressEvent; evIdx: number; x: number; y: number; baseSize: number;
     isHovered: boolean; isVisible: boolean; inFocusedYear: boolean;
     isExceptional: boolean; isNone: boolean; dotColor: string; legendColor: string; hitR: number;
-    onEnter: (evIdx: number) => void; onLeave: () => void; onActivate: (ev: ProgressEvent) => void;
+    onEnter: (evIdx: number) => void; onLeave: () => void; onActivate: (index: number) => void;
 }) {
     const hoveredSize = baseSize * 1.5;
     const dotOpacity = isVisible ? 1 : 0;
@@ -878,9 +874,9 @@ const DotItem = React.memo(function DotItem({
                 />
             )}
             <circle
-                cx={x} cy={y} r={hitR} fill="transparent"
+                aria-hidden="true" cx={x} cy={y} r={hitR} fill="transparent"
                 style={{ pointerEvents: isVisible ? 'auto' : 'none', cursor: ev.article ? 'pointer' : 'default' }}
-                onClick={(e) => { if (!inFocusedYear) return; e.stopPropagation(); onActivate(ev); }}
+                onClick={(e) => { if (!inFocusedYear) return; e.stopPropagation(); if (ev.article) onActivate(evIdx); }}
                 onMouseEnter={() => { if (!inFocusedYear) return; onEnter(evIdx); }}
                 onMouseLeave={() => { if (!inFocusedYear) return; onLeave(); }}
             />
@@ -949,7 +945,9 @@ export default function ProgressTimeline({
     // Hovered event is tracked by its unique index in the `events` array (NOT year+month —
     // several events can share the same month, so a year.month key cross-triggered siblings,
     // which is what made the caption/line highlight look random).
-    const [hoveredEventIdx, setHoveredEventIdx] = React.useState<number | null>(null);
+    const [keyEventIdx, setKeyEventIdx] = React.useState<number | null>(null);
+    const [pointerEventIdx, setHoveredEventIdx] = React.useState<number | null>(null);
+    const hoveredEventIdx = keyEventIdx ?? pointerEventIdx;
     const hoverDelayRef = React.useRef<number | null>(null);
 
     const [animatedWidths, setAnimatedWidths] = React.useState<number[]>(
@@ -971,7 +969,8 @@ export default function ProgressTimeline({
     const [showAllEvents, setShowAllEvents] = React.useState(true);
 
     // Track when the year-expansion animation completes (gates the dot labels).
-    const [captionSpace, setCaptionSpace] = React.useState(0);
+    const [sizing, setSizing] = React.useState({ key: '', space: 0, retries: 0 });
+    const { space: captionSpace, retries } = sizing;
     const captionSizeCache = React.useRef(new Map<string, number>());
     const [captionReadyKey, setCaptionReadyKey] = React.useState('');
 
@@ -1104,7 +1103,7 @@ export default function ProgressTimeline({
                 changed = true;
             }
 
-            if (changed && (now - lastCommit) >= frameBudget) {
+            if (t < 1 && changed && (now - lastCommit) >= frameBudget) {
                 lastCommit = now;
                 const commit = () => {
                     setAnimatedWidths(Array.from(widthsRef.current));
@@ -1212,15 +1211,24 @@ export default function ProgressTimeline({
         }
     }, [yearBounds, isVertical, timeBottom]);
 
-    // Stable handlers for DotItem so the memoized dots don't see new function refs each render.
-    const handleDotActivate = React.useCallback(async (ev: ProgressEvent) => {
-        if (ev.article) {
-            const data = await loadAchievement(ev.article);
-            setModalData(data);
-            setIsModalOpen(true);
-        }
-        setActiveYear(null);
-    }, []);
+    const measureSvgRef = React.useRef<SVGSVGElement | null>(null);
+    const storyOpener = React.useRef<SVGCircleElement | null>(null);
+    // A desktop preview can be open by hover alone. Pin that same year
+    // before focus so every path returns to the same mounted event.
+    const handleDotActivate = React.useCallback(async (index: number) => {
+        const ev = events[index];
+        if (!ev?.article) return;
+        const year = yearIndex(ev.year);
+        if (activeYear !== year) flushSync(() => setActiveYear(year));
+        const opener = measureSvgRef.current?.querySelector<SVGCircleElement>(`[data-story-key="${index}"]`);
+        if (!opener) return;
+        storyOpener.current = opener;
+        opener.focus({ preventScroll: true });
+        const data = await loadAchievement(ev.article);
+        if (document.activeElement !== opener) return;
+        setModalData(data);
+        setIsModalOpen(true);
+    }, [activeYear, events]);
     const handleDotEnter = React.useCallback((evIdx: number) => {
         if (hoverDelayRef.current) clearTimeout(hoverDelayRef.current);
         hoverDelayRef.current = window.setTimeout(() => setHoveredEventIdx(evIdx), 150);
@@ -1376,7 +1384,7 @@ export default function ProgressTimeline({
     const toggleControl = (
         <div className="tl-toggle-wrapper">
             <button
-                className="tl-toggle-container"
+                className="tl-toggle-container" disabled={!hasLoaded}
                 onClick={handleToggle}
                 aria-pressed={!showAllEvents}
                 aria-label={showAllEvents ? "Show key milestones only" : "Show all events"}
@@ -1404,27 +1412,25 @@ export default function ProgressTimeline({
 
     const interactionHint = showHint && (
         <div className="tl-hint">
-            {isVertical ? 'Tap a year to expand · tap again to collapse.' : '💡 Hover years to expand • Click to lock'}
+            {isVertical ? 'Tap a year to expand or collapse it.' : 'Hover to preview a year. Click to lock or unlock it.'}
+            {' '}Select an underlined caption or its dot to open the story.
         </div>
     );
 
     const infoButton = (
         <button
-            className="tl-info-btn"
+            className="tl-info-btn" disabled={!hasLoaded}
             onClick={toggleHint}
             aria-label="Show interaction help"
             aria-expanded={showHint}
             type="button"
         >
-            <span className="tl-info-face" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none">
+            <span ref={observeDecorativeLoop} className="tl-info-face" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none">
                 <circle cx="10" cy="5.5" r="1" fill="currentColor"/>
                 <path d="M10 9V15" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
             </svg></span>
         </button>
     );
-
-    // SVG ref for measuring text
-    const measureSvgRef = React.useRef<SVGSVGElement | null>(null);
 
     // Measure caption glyphs without inserting SVG nodes or forcing layout per
     // substring. Font notifications invalidate advances; semantic geometry keys
@@ -1470,7 +1476,9 @@ export default function ProgressTimeline({
 
     // Routing is screen-space and orientation-aware. Hover is deliberately absent
     // from the inputs: the solver reserves the full hover envelope up front.
-    const dimensionsSettled = animatedWidths.every((width, i) => Math.abs(width - targetWidths[i]) < .01) && Math.abs(animatedGap - targetGap) < .01;
+    // The final animation commit copies the exact targets. A tolerance here
+    // could route twice and measure labels from a different frame on replay.
+    const dimensionsSettled = animatedWidths.every((width, i) => width === targetWidths[i]) && animatedGap === targetGap;
     const captionSizingKey = React.useMemo(() => JSON.stringify([focusedYear, metrics.width, metrics.height, metrics.yearHeight, metrics.eventSpace,
         isVertical, uiScale, expandedFactor, baseYearWidth, showAllEvents, events,
         visibleEvents.filter(ev => yearIndex(ev.year) === focusedYear).map(ev => [ev.category, ...ev.category.split(/\s+/)].map(text => getTextDimensions(text, 13 * uiScale)))]),
@@ -1515,13 +1523,15 @@ export default function ProgressTimeline({
         effectiveBaseYearWidth, expandedFactor, targetGap]);
     React.useLayoutEffect(() => {
         let alive = true;
-        requestAnchorLayoutFrame(() => { if (alive) flushSync(() => setCaptionSpace(captionSizeCache.current.get(captionSizingKey) ?? originSpacing)); });
+        requestAnchorLayoutFrame(() => { if (alive) flushSync(() => setSizing({
+            key: captionSizingKey, space: captionSizeCache.current.get(captionSizingKey) ?? originSpacing, retries: 0,
+        })); });
         return () => { alive = false; };
     }, [captionSizingKey, originSpacing]);
     React.useLayoutEffect(() => {
-        if (focusedYear >= 0 && dimensionsSettled) setCaptionReadyKey(captionGeometryKey);
-    }, [focusedYear, dimensionsSettled, captionGeometryKey]);
-    const lit = focusedYear >= 0 && dimensionsSettled && captionReadyKey === captionGeometryKey;
+        if (focusedYear >= 0 && dimensionsSettled && sizing.key === captionSizingKey) setCaptionReadyKey(captionGeometryKey);
+    }, [focusedYear, dimensionsSettled, captionGeometryKey, sizing.key, captionSizingKey]);
+    const lit = focusedYear >= 0 && sizing.key === captionSizingKey && dimensionsSettled && captionReadyKey === captionGeometryKey;
     const prefersReduced = useReducedMotion();
     const captionLayout = React.useMemo(() => {
         const empty = { placements: [] as CaptionPlacement[], complete: true, diagnostics: { phase: 0, searchNodes: 0, candidates: [] as number[], cacheHit: false, computeMs: 0 } };
@@ -1544,7 +1554,12 @@ export default function ProgressTimeline({
                     return { lines, width: Math.max(...lines.map(line => getTextDimensions(line, baseFontSize).width)) + 24 * uiScale,
                         height: baseFontSize * (1 + (lines.length - 1) * 1.3) + 10 * uiScale };
                 }).filter((size, i, all) => all.findIndex(s => s.width === size.width && s.height === size.height) === i);
-                return { ev, id, point: project(ev), ...sizes[0], variants: sizes.slice(1) };
+                // Only offer compact line breaks in narrow vertical plots.
+                // The solver tries the original intact-word options first.
+                const compact = isVertical && FIXED_TOTAL_WIDTH < 320
+                    ? compactCaptionSizes(ev.category, uiScale, text => getTextDimensions(text, baseFontSize).width)
+                    : undefined;
+                return { ev, id, point: project(ev), ...sizes[0], variants: sizes.slice(1), compact };
             });
         // All scaffold text is an obstacle, including chapter captions and the
         // selected year's months. SVG getBBox uses the same user-space as routing.
@@ -1562,10 +1577,10 @@ export default function ProgressTimeline({
             dots: events.map((ev, id) => ({ id, point: project(ev), radius: (ev.dotSize ?? impactConfig.defaultDotSize) * uiScale * 1.6 + 3 })), obstacles });
         const placement = (r: CaptionRoute): CaptionPlacement => {
             const m = meta.find(m => m.id === r.id)!;
-            return { key: 'cap-' + m.id, evIdx: m.id, category: m.ev.category, isExceptional: m.ev.impactType === 'Exceptional',
-                color: impactConfig.legendColors[m.ev.impactType], dotX: m.point.x, dotY: m.point.y,
+            return { key: 'cap-' + m.id, evIdx: m.id, isExceptional: m.ev.impactType === 'Exceptional',
+                color: impactConfig.legendColors[m.ev.impactType],
                 boxX: r.center.x, boxY: r.center.y, boxW: r.width, boxH: r.height, baseFontSize, lines: r.lines ?? m.lines,
-                leaderD: r.d, leaderLen: r.length, goUp: r.entry === 'bottom',
+                leaderD: r.d, leaderLen: r.length,
                 entry: r.entry, connX: r.end.x, connY: r.end.y, route: r };
         };
         const result = { placements: solved.placed.map(placement), complete: solved.complete, diagnostics: solved.diagnostics };
@@ -1584,13 +1599,17 @@ export default function ProgressTimeline({
     // Only after searching the current year region with joint placement/routing
     // may additional normal-flow space be requested. Never publish a partial layout.
     React.useLayoutEffect(() => {
-        if (!lit || captionLayout.complete) return;
+        if (!lit || captionLayout.complete || retries >= MAX_CAPTION_RETRIES) return;
         let alive = true;
         requestAnchorLayoutFrame(() => { if (alive) flushSync(() => {
-            setCaptionSpace(n => n + Math.max(240, visibleEvents.filter(ev => yearIndex(ev.year) === focusedYear && ev.category).length * 32));
+            // Use a fixed number of event slots per retry, independent of
+            // the previous failed height. Ignore superseded selection work.
+            setSizing(current => current !== sizing ? current : {
+                ...current, space: current.space + 5.5 * metrics.eventSpace, retries: retries + 1,
+            });
         }); });
         return () => { alive = false; };
-    }, [lit, captionLayout.complete, visibleEvents, focusedYear]);
+    }, [lit, captionLayout.complete, retries, sizing, metrics.eventSpace]);
 
     // Bright copies of the focused year's dots — they stay lit on top while the base
     // chart dims. Tracks positions live (cheap) so they're correct during the expand too.
@@ -1621,14 +1640,151 @@ export default function ProgressTimeline({
             });
     }, [focusedYear, visibleEvents, showAllEvents, xAtYear, animatedWidths, yOf, uiScale, TOTAL_YEARS, eventIndexMap]);
 
+    // Keep the same keyed labels and story openers through orientation changes.
+    // The pointer hit regions stay in the chart below this keyboard layer.
+    const focusYear = (year: number) => {
+        measureSvgRef.current?.querySelector<SVGTextElement>(`[data-year-key="${year}"]`)?.focus();
+    };
+    const toggleYear = (year: number) => {
+        handleMouseLeave();
+        setHoverYear(-1);
+        setActiveYear(previous => previous === year ? null : year);
+        onInteraction();
+    };
+    const graphKeys = (e: React.KeyboardEvent<SVGGElement>) => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        const target = e.target as SVGElement;
+        const year = Number(target.dataset.yearKey ?? target.dataset.storyYear);
+        if (!Number.isInteger(year)) return;
+        let next = year;
+        switch (e.key) {
+            case 'ArrowUp':
+            case 'ArrowRight': next++; break;
+            case 'ArrowDown':
+            case 'ArrowLeft': next--; break;
+            case 'Home': next = 0; break;
+            case 'End': next = TOTAL_YEARS - 1; break;
+            case 'Escape':
+                handleMouseLeave();
+                setHoverYear(-1);
+                setActiveYear(null);
+                break;
+            case 'Enter':
+            case ' ':
+                e.preventDefault();
+                if (!e.repeat) {
+                    if (target.dataset.storyYear !== undefined) {
+                        void handleDotActivate(Number(target.dataset.storyKey));
+                    } else toggleYear(year);
+                }
+                return;
+            default: return;
+        }
+        e.preventDefault();
+        focusYear(Math.max(0, Math.min(next, TOTAL_YEARS - 1)));
+    };
+
+    // Native focus scrolling can stop under the fixed header. Recheck after
+    // expansion or a breakpoint change, without running a second scroll loop.
+    const revealKey = React.useCallback(() => {
+        const el = document.activeElement;
+        // Transferring focus to or from a story must not recenter the
+        // page when its caption is visible but its dot is behind the header.
+        if (el === storyOpener.current) return;
+        if (!(el instanceof SVGElement) || !measureSvgRef.current?.contains(el) || !el.matches(':focus-visible')) return;
+        const bounds = el.getBoundingClientRect();
+        const edge = document.querySelector('.glass-nav')?.getBoundingClientRect().bottom ?? 0;
+        if (bounds.top < edge + 12 || bounds.bottom > window.innerHeight - 12) {
+            el.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});
+        }
+    }, []);
+    React.useLayoutEffect(() => {
+        // Vertical reflow can move a focused dot across the viewport edge
+        // before the year settles, including while a story is closing.
+        revealKey();
+    }, [dimensionsSettled, isVertical, height, FIXED_TOTAL_WIDTH, keyEventIdx, revealKey]);
+
+    const yearControls = (
+        <g key="timeline-years" onKeyDown={graphKeys} onFocus={revealKey}>
+            {yearBounds.map(({left, right}, year) => {
+                const cx = (left + right) / 2;
+                const expanded = focusedYear === year;
+                const selected = activeYear === year;
+                const dim = focusedYear >= 0 && !expanded;
+                const colWidth = FIXED_TOTAL_WIDTH / TOTAL_YEARS;
+                const baseFontSize = colWidth < 36 ? 11 : colWidth < 46 ? 12 : 14;
+                const fullLabel = 2016 + year;
+                const abbreviate = !isVertical && !expanded && colWidth < 46;
+                const stories = (eventsByYear.get(year) ?? []).filter(ev => ev.article && visibleEvents.includes(ev));
+                return (
+                    <g key={year}>
+                        <text
+                            className={isVertical ? 'tl-v-year' : 'tl-year-typo'}
+                            x={isVertical ? 0 : cx}
+                            y={isVertical ? timeBottom - cx : yBottom + 36}
+                            textAnchor={isVertical ? undefined : 'middle'}
+                            dominantBaseline={isVertical ? 'central' : undefined}
+                            fill={isVertical ? (selected ? '#FFD60A' : '#fff') : undefined}
+                            style={isVertical ? undefined : {
+                                fill: expanded ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.78)',
+                                opacity: dim ? 0.45 : 1,
+                                fontWeight: 700,
+                                fontSize: (expanded ? 16 : baseFontSize) * uiScale,
+                                letterSpacing: expanded ? '0.2em' : '0.16em',
+                            }}
+                            data-year-key={year} role={hasLoaded ? "button" : undefined} tabIndex={hasLoaded ? 0 : undefined}
+                            aria-label={`Year ${fullLabel}${stories.length ? ', ' + stories.length + (stories.length === 1 ? ' story' : ' stories') : ''}`}
+                            aria-expanded={hasLoaded ? expanded : undefined} aria-pressed={hasLoaded ? selected : undefined}
+                            aria-describedby={hasLoaded ? uid + '-keys' : undefined}
+                            onClick={e => {
+                                // Assistive activation has no pointer coordinates.
+                                if (e.detail === 0) { e.stopPropagation(); toggleYear(year); }
+                            }}
+                        >{abbreviate ? `'${String(fullLabel).slice(2)}` : fullLabel}</text>
+                        {!isVertical && selected && (
+                            <text x={cx} y={yBottom + 50} textAnchor="middle" className="tl-year-lock-hint"
+                                aria-hidden="true" style={{
+                                    fill: 'rgba(255, 255, 255, 0.9)', fontSize: `${10 * uiScale}px`,
+                                    fontFamily: 'Rajdhani, monospace', letterSpacing: '0.08em', textTransform: 'uppercase',
+                                }}>[ Click to unlock ]</text>
+                        )}
+                        {selected && stories.map(ev => {
+                            const index = eventIndexMap.get(ev)!;
+                            const point = isVertical ? projectVertical(ev) : {
+                                x: left + ((ev.month - 1) / 12) * (right - left), y: yOf(ev.level),
+                            };
+                            return <circle key={index} data-story-year={year} data-story-key={index}
+                                cx={point.x} cy={point.y} r={isVertical ? 14 : Math.max(12, 12 * uiScale)}
+                                fill="none" pointerEvents="none" role="button" tabIndex={0}
+                                aria-label={`Open ${ev.category} story, ${ev.year}`} aria-haspopup="dialog"
+                                onFocus={() => setKeyEventIdx(index)}
+                                onBlur={() => {
+                                    setKeyEventIdx(null);
+                                    if (!isModalOpen) storyOpener.current = null;
+                                }}
+                                onClick={e => {
+                                    e.stopPropagation();
+                                    void handleDotActivate(index);
+                                }}/>;
+                        })}
+                    </g>
+                );
+            })}
+        </g>
+    );
+
     return (
         <>
             <style>{styles}</style>
             <div
                 className={clsx('tl-wrap', className)}
                 ref={containerRef}
-                aria-label="Progress timeline"
+                role="group" aria-label="Progress timeline"
             >
+                <span id={uid + '-keys'} hidden>
+                    Arrows move between years. Enter or Space selects or releases a year.
+                    Tab reaches stories in the selected year. Escape collapses it.
+                </span>
                 {/* Animated LineAnchor path overlay (high z-index so it sits above the chart).
                     The line arrives from TimelineTitle on the LEFT, crosses L→R above the
                     chart, and descends the RIGHT side (knee + exit) toward ProjectTitle.
@@ -1680,6 +1836,8 @@ export default function ProgressTimeline({
                         ref={plotRef}
                         data-caption-complete={lit && captionLayout.complete}
                         data-caption-space={captionSpace}
+                        data-caption-retries={retries}
+                        data-caption-exhausted={lit && !captionLayout.complete && retries >= MAX_CAPTION_RETRIES}
                         data-caption-search={JSON.stringify(captionLayout.diagnostics)}
                         style={isVertical || captionSpace > 0 ? { height } : heightProp === undefined ? undefined : { height: heightProp }}
                     >
@@ -1701,13 +1859,7 @@ export default function ProgressTimeline({
                                     {focusedYear === year && <rect x={68} y={top} width={FIXED_TOTAL_WIDTH - 68} height={span} fill="#ffffff07"/>}
                                     <line className="tl-v-year-line" x1={68} x2={FIXED_TOTAL_WIDTH - 8} y1={bottom} y2={bottom}/>
                                     <rect className="tl-v-year-hit" data-year={2016 + year} x={0} y={top} width={FIXED_TOTAL_WIDTH} height={span}
-                                        fill="transparent" role="button" tabIndex={0} aria-label={`${activeYear === year ? 'Collapse' : 'Expand'} ${2016 + year}`}
-                                        aria-pressed={activeYear === year}
-                                        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') {
-                                            e.preventDefault(); setHoverYear(-1); setActiveYear(prev => prev === year ? null : year); onInteraction();
-                                        } }}/>
-                                    <text className="tl-v-year" x={0} y={(top + bottom) / 2} dominantBaseline="central"
-                                        fill={activeYear === year ? '#FFD60A' : '#fff'}>{2016 + year}</text>
+                                        fill="transparent" aria-hidden="true"/>
                                     {focusedYear === year && Array.from({ length: 12 }, (_, month) => {
                                         const y = bottom - month / 12 * span;
                                         return <g key={month} pointerEvents="none">
@@ -1740,12 +1892,14 @@ export default function ProgressTimeline({
                             <AnimatePresence>{focusedYear >= 0 && <motion.g key={`vertical-${focusedYear}`}
                                 exit={{ opacity: 0, transition: { duration: 0 } }} style={{ pointerEvents: 'none' }}>
                                 {lit && captionPlacements.map(p => <CaptionItem key={p.key} p={p}
+                                    onActivate={events[p.evIdx].article ? handleDotActivate : undefined}
                                     isHov={hoveredEventIdx === p.evIdx} someHov={hoveredEventIdx !== null} prefersReduced={prefersReduced}/>)}
                                 {visibleEvents.filter(ev => yearIndex(ev.year) === focusedYear).map(ev => {
                                     const p = projectVertical(ev), i = eventIndexMap.get(ev)!;
                                     return <circle key={i} cx={p.x} cy={p.y} r={(ev.dotSize ?? impactConfig.defaultDotSize) * uiScale * (hoveredEventIdx === i ? 1.6 : 1)} fill={impactConfig.colors[ev.impactType]}/>;
                                 })}
                             </motion.g>}</AnimatePresence>
+                            {yearControls}
                         </svg>
  : <svg
                             className="tl-svg"
@@ -1965,6 +2119,7 @@ export default function ProgressTimeline({
                                             cx={x}
                                             cy={y}
                                             r={20 * uiScale}
+                                            ref={observeDecorativeLoop}
                                             className="tl-teaser-pulse"
                                             fill="none"
                                             stroke="rgba(255,215,0,0.6)"
@@ -1974,68 +2129,6 @@ export default function ProgressTimeline({
                                 })()}
 
                             </g>{/* ── end dimmable base ── */}
-
-                            {/* Year labels - 2016 to 2026 only (no 2027) */}
-                            {Array.from({ length: TOTAL_YEARS }).map((_, y) => {
-                                const left = xAtYear[y];
-                                const right = y < TOTAL_YEARS - 1 ? xAtYear[y + 1] : xAtYear[y] + animatedWidths[y];
-                                const cx = left + (right - left) / 2;
-                                const isFocus = focusedYear === y;
-                                const isLocked = activeYear === y;
-                                const dim = focusedYear >= 0 && !isFocus;
-
-                                // Anti-collision: the SVG renders ~1:1 with screen px horizontally
-                                // (viewBox width == FIXED_TOTAL_WIDTH == container width) so a 14px,
-                                // 4-char "2016" label is a fixed ~38px wide and collides once each
-                                // year column gets narrow. Below ~42px/column abbreviate to '16 and
-                                // shrink the font. At 1440 each column is ~115px, so the full 4-digit
-                                // label at 14/16px is unchanged (no-op).
-                                const colWidth = FIXED_TOTAL_WIDTH / TOTAL_YEARS;
-                                const abbreviate = !isFocus && colWidth < 46;
-                                const fullLabel = 2016 + y;
-                                const yearLabel = abbreviate
-                                    ? `'${String(fullLabel).slice(2)}`
-                                    : fullLabel;
-                                const baseFontSize = colWidth < 36 ? 11 : colWidth < 46 ? 12 : 14;
-
-                                return (
-                                    <g key={`ycap-${y}`}>
-                                        <text
-                                            x={cx}
-                                            y={yBottom + 36}
-                                            textAnchor="middle"
-                                            className="tl-year-typo"
-                                            style={{
-                                                fill: isFocus ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.78)',
-                                                opacity: dim ? 0.45 : 1,
-                                                fontWeight: 700,
-                                                fontSize: (isFocus ? 16 : baseFontSize) * uiScale,
-                                                letterSpacing: isFocus ? '0.2em' : '0.16em',
-                                            }}
-                                        >
-                                            {yearLabel}
-                                        </text>
-                                        {isLocked && (
-                                            <text
-                                                x={cx}
-                                                y={yBottom + 50}
-                                                textAnchor="middle"
-                                                className="tl-year-lock-hint"
-                                                style={{
-                                                    fill: 'rgba(255, 255, 255, 0.9)',
-                                                    fontSize: `${10 * uiScale}px`,
-                                                    fontFamily: 'Rajdhani, monospace',
-                                                    letterSpacing: '0.08em',
-                                                    textTransform: 'uppercase',
-                                                    opacity: dim ? 0.38 : 1,
-                                                }}
-                                            >
-                                                [ Click to unlock ]
-                                            </text>
-                                        )}
-                                    </g>
-                                );
-                            })}
 
                             {/* ── Bright "lit journey" overlay (above the dimmed base) ───────────
                                 One presence group per focused year. On enter, each caption draws its
@@ -2069,6 +2162,7 @@ export default function ProgressTimeline({
                                                     <CaptionItem
                                                         key={p.key}
                                                         p={p}
+                                                        onActivate={events[p.evIdx].article ? handleDotActivate : undefined}
                                                         isHov={hoveredEventIdx === p.evIdx}
                                                         someHov={hoveredEventIdx != null}
                                                         prefersReduced={prefersReduced}
@@ -2100,6 +2194,7 @@ export default function ProgressTimeline({
                                     </motion.g>
                                 )}
                             </AnimatePresence>
+                            {yearControls}
                         </svg>}
                     </div>
 

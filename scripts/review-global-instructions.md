@@ -4,7 +4,7 @@ For every future Codex task/session, regardless of task scope or current working
 
 `C:/Users/ondre/Desktop/PROJECTS/PersonalBrand/filipondrej-site/frontend/AGENTS.md`
 
-Prepare the centralized package at `frontend/REVIEW/` at task completion. Update the original export inputs and run:
+Prepare the centralized package at `frontend/.portfolio-local/REVIEW/` at task completion. When PORTFOLIO_LOCAL_DIR is set, use its REVIEW subdirectory. Keep evidence in the sibling audit directory, and never export backups. Read the active guides under frontend/docs along with root AGENTS.md and README.md. Update the original export inputs and run these commands.
 
 ```powershell
 node C:/Users/ondre/Desktop/PROJECTS/PersonalBrand/filipondrej-site/frontend/scripts/export-review.mjs

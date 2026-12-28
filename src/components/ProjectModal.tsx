@@ -55,7 +55,7 @@ function LegacyBody({ data }: {
                         <p className="overview-text">{overviewText}</p>
 
                         {data.metrics && data.metrics.length > 0 && (<div className="metrics-grid">
-                                {data.metrics.map((m, i) => (<div key={i} className="metric-badge">{m}</div>))}
+                                {data.metrics.map((m, i) => (<div key={i} className="metric-badge" data-value={m}>{m}</div>))}
                             </div>)}
 
                         {data.tags && data.tags.length > 0 && (<div className="overview-tags">

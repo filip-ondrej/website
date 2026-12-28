@@ -166,3 +166,47 @@ body {
     .title-xxl-uc { font-size: clamp(40px, min(6.5vh, 5.5vw), 84px); }
     .subtitle-sm  { font-size: clamp(var(--font-sm), 1.8vw, var(--font-base)); }
 }
+
+/* Only the parser guard (before hydration) uses CSS to stop page scroll.
+   The mounted loader and overlays share the measured scroll lock. */
+body:has(> #site-content[data-startup="pending"]) { overflow: hidden; }
+[data-startup-cover]:has(+ #site-content[inert]) { display: flex !important; }
+#site-content[data-startup] > .reading-links { display: none; }
+
+/* The static export lacks the client-only styles and reveal observers. */
+#site-content:not([data-startup]) {
+    overflow-wrap: anywhere;
+    font-size: 1rem;
+    & :is(.glass-nav, #film, .hero-art, .hero-fade, .hero-bottom-blend,
+        .contact-footer .gallery, .contact-footer .arrow, form[name="collaborate"],
+        .proj-card .visual-container, .p-title span + span) { display: none; }
+    & :is(.reading-links, .contact-footer, .hero-copy, .proj-card) { padding: 1rem; }
+    & :is(.reading-links, .contact-footer) a { text-decoration: underline; }
+    & .contact-footer .link { display: flex; flex-wrap: wrap; gap: .5rem; }
+    & :has(> .proj-card) { display: block; }
+    & .proj-card { display: block; height: auto; }
+    & :is(.proj-card .caption, .proj-card .tags, .cardCaption, .contact-footer .bar-inner) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+    & :is(.p-title, .cardTitle) { font-weight: 700; }
+    & :is(.archive-mosaic, .archive-corner, .tape, .brand-card, .brands-row[aria-hidden],
+        .recog-layout-probe, .recog-wrap .gridSvg, .headerBand, .videoVisual) { display: none; }
+    & .brands-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+    & .brand { position: relative; width: 8rem; height: 5rem; }
+    & .brand-placeholder { position: absolute; inset: 0; background: center / contain no-repeat var(--brand-art); }
+    & :is(.carouselViewport, .carouselTrack, .videoCard) {
+        width: auto !important;
+        height: auto !important;
+        transform: none !important;
+    }
+    & .videoCard { padding: 1rem; }
+    & .hero-copy { position: static; }
+    & :is(.proj-card, .trp-line, .pt-word, .ct-word, .prt-word, .tt-ch, .cft-ch) {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+    }
+    & .trp-line::before, & .trp-line::after { display: none; }
+}

@@ -1,3 +1,5 @@
+import {captureDirectory} from './portfolio-paths.mjs';
+const shots = captureDirectory('shots');
 // Flicker wave sequence: mid-wave readability + accent digits + settle.
 // Page is at scroll 0, so document-space clips == viewport clips here.
 import puppeteer from 'puppeteer-core';
@@ -34,7 +36,7 @@ let bx = await linkBox('PROJECTS');
 await p.mouse.move(bx.x, bx.y);
 await new Promise(r => setTimeout(r, 60));
 console.log('PROJECTS @~60ms:', JSON.stringify(await labelText('PROJECTS')));
-await p.screenshot({ path: 'scripts/shots/flick-projects-early.png', clip: CLIP });
+await p.screenshot({ path: shots + '/flick-projects-early.png', clip: CLIP });
 console.log('PROJECTS @shot1:', JSON.stringify(await labelText('PROJECTS')));
 await new Promise(r => setTimeout(r, 150));
 console.log('PROJECTS @~mid:', JSON.stringify(await labelText('PROJECTS')));
@@ -48,11 +50,11 @@ bx = await linkBox('COLLABORATE');
 await p.mouse.move(bx.x, bx.y);
 await new Promise(r => setTimeout(r, 100));
 console.log('COLLAB @~100ms:', JSON.stringify(await labelText('COLLABORATE')));
-await p.screenshot({ path: 'scripts/shots/flick-collab-mid.png', clip: CLIP });
+await p.screenshot({ path: shots + '/flick-collab-mid.png', clip: CLIP });
 console.log('COLLAB @shot:', JSON.stringify(await labelText('COLLABORATE')));
 await new Promise(r => setTimeout(r, 600));
 console.log('COLLAB settled:', JSON.stringify(await labelText('COLLABORATE')));
-await p.screenshot({ path: 'scripts/shots/flick-collab-settled.png', clip: CLIP });
+await p.screenshot({ path: shots + '/flick-collab-settled.png', clip: CLIP });
 await p.mouse.move(700, 500);
 await new Promise(r => setTimeout(r, 300));
 
@@ -63,14 +65,14 @@ const bb = await p.evaluate(() => {
 });
 await p.mouse.move(bb.x, bb.y);
 await new Promise(r => setTimeout(r, 100));
-await p.screenshot({ path: 'scripts/shots/flick-book-mid.png', clip: CLIP });
+await p.screenshot({ path: shots + '/flick-book-mid.png', clip: CLIP });
 await new Promise(r => setTimeout(r, 600));
-await p.screenshot({ path: 'scripts/shots/flick-book-settled.png', clip: CLIP });
+await p.screenshot({ path: shots + '/flick-book-settled.png', clip: CLIP });
 
 // 4) Resting bar for the evaluation.
 await p.mouse.move(10, 500);
 await new Promise(r => setTimeout(r, 400));
-await p.screenshot({ path: 'scripts/shots/flick-bar-rest.png', clip: { x: 0, y: 0, width: 1440, height: 60 } });
+await p.screenshot({ path: shots + '/flick-bar-rest.png', clip: { x: 0, y: 0, width: 1440, height: 60 } });
 
 await b.close().catch(() => {});
 process.exit(0);

@@ -16,9 +16,6 @@ type Props = {
     staggerMs?: number;
     threshold?: number;
     rootMargin?: string;
-    /* Requested viewport lead, bounded by the canonical opening rhythm.
-       Portrait uses the content spacing role rather than this landscape lead. */
-    leadInVH?: number;
 };
 
 export default function TitleRevealPro({
@@ -33,7 +30,6 @@ export default function TitleRevealPro({
                                            staggerMs = 160,
                                            threshold = 0.5,
                                            rootMargin = '0px 0px -2% 0px',
-                                           leadInVH = 40,
                                        }: Props) {
     const wrapRef = React.useRef<HTMLDivElement | null>(null);
     const hasRevealedRef = React.useRef(false);
@@ -78,7 +74,6 @@ export default function TitleRevealPro({
         >
             <div className="r-frame"><div className="trp-layout opening-layout r-layout" style={{
                 '--trp-font-factor': fontScale / 1.15,
-                '--trp-requested-lead': `${leadInVH}svh`,
             } as React.CSSProperties}>
             {/* ===== Anchors overlay (fills section) ===== */}
             <div className="pointer-events-none absolute inset-0 z-[10]">

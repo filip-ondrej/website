@@ -1,5 +1,5 @@
 // lib/loadCollaboration.ts
-import matter from 'gray-matter';
+import { fetchStoryMarkdown } from './storyMarkdown';
 import type { CollaborationData } from '@/components/CollaborationModal';
 
 /**
@@ -9,17 +9,7 @@ import type { CollaborationData } from '@/components/CollaborationModal';
  */
 export async function loadCollaboration(slug: string): Promise<CollaborationData> {
     try {
-        // Fetch the markdown file from /content/collaborations/ (in public folder)
-        const response = await fetch(`/content/collaborations/${slug}.md`);
-
-        if (!response.ok) {
-            throw new Error(`Failed to load collaboration: ${slug}`);
-        }
-
-        const markdown = await response.text();
-
-        // Parse frontmatter and content using gray-matter
-        const { data, content } = matter(markdown);
+        const { data, content } = await fetchStoryMarkdown('collaborations', slug);
 
         // Return structured data
         return {

@@ -73,10 +73,33 @@ const timelineImages = [
     { year: '2025', age: 'AGE 21', caption: 'GRADUATION & FRANCE', src: '/timeline/2025.webp' },
 ];
 
-export default function ContactFooter() {
+export default function ContactFooter({ availablePhotos }: { availablePhotos: string[] }) {
+    const [photos, setPhotos] = React.useState<Record<string, 'ready' | 'failed'>>({});
     const [manual, setManual] = React.useState(false);
     const [currentIndex, setCurrentIndex] = React.useState(0);
     const rootRef = React.useRef<HTMLElement | null>(null);
+
+    // Next Image reassigns src when its error callback changes. Keep the
+    // handler stable across hovers, timer ticks and other slide updates.
+    const onPhotoError = React.useCallback(({ currentTarget }: React.SyntheticEvent<HTMLImageElement>) => {
+        const src = new URL(currentTarget.src).pathname;
+        if (currentTarget.isConnected) setPhotos(prev => ({ ...prev, [src]: 'failed' }));
+    }, []);
+
+    function selectYear(index: number) {
+        setManual(true);
+        setCurrentIndex(index);
+        // A deliberate reselection can retry a transient failure. The
+        // automatic loop should never keep retrying a broken response.
+        const src = timelineImages[index].src;
+        if (photos[src] === 'failed') {
+            setPhotos(previous => {
+                const next = { ...previous };
+                delete next[src];
+                return next;
+            });
+        }
+    }
 
     // Slideshow hygiene: the 4s auto-advance runs ONLY while the footer is
     // actually on screen (no interval churn while reading the rest of the
@@ -150,17 +173,32 @@ export default function ContactFooter() {
                             onMouseEnter={() => setGalleryHovered(true)}
                             onMouseLeave={() => setGalleryHovered(false)}
                         >
-                            {timelineImages.map((img, i) => (
-                                <div key={img.year} className={`slide ${i === currentIndex ? 'active' : ''}`}>
-                                    <Image
-                                        src={img.src}
-                                        alt={`Robotics ${img.year}`}
-                                        fill
-                                        style={{ objectFit: 'cover' }}
-                                        priority={i === 0}
-                                    />
-                                </div>
-                            ))}
+                            {timelineImages.map((img, i) => {
+                                const selected = i === currentIndex;
+                                const status = photos[img.src];
+                                // Keep decoded slides for the outgoing fade and revisits.
+                                // Pending images lose their slot when selection changes.
+                                const request = selected && inView && !status && availablePhotos.includes(img.src);
+                                return (
+                                    <div key={img.year} className={`slide ${selected ? 'active' : ''}`} data-ready={status === 'ready'}>
+                                        {(request || status === 'ready') && (
+                                            <Image
+                                                src={img.src}
+                                                alt={`Robotics ${img.year}`}
+                                                fill
+                                                style={{ objectFit: 'cover' }}
+                                                loading="eager"
+                                                onLoad={({ currentTarget }) => {
+                                                    if (!currentTarget.isConnected) return;
+                                                    const valid = currentTarget.naturalWidth && currentTarget.naturalHeight;
+                                                    setPhotos(prev => ({ ...prev, [img.src]: valid ? 'ready' : 'failed' }));
+                                                }}
+                                                onError={onPhotoError}
+                                            />
+                                        )}
+                                    </div>
+                                );
+                            })}
 
                             {/* Info overlay - all on left */}
                             <div className="info">
@@ -176,7 +214,8 @@ export default function ContactFooter() {
                                 <button
                                     key={img.year}
                                     className={`dot ${i === currentIndex ? 'active' : ''}`}
-                                    onClick={() => { setManual(true); setCurrentIndex(i); }}
+                                    aria-pressed={i === currentIndex}
+                                    onClick={() => selectYear(i)}
                                 >
                                     <span className="label">{img.year}</span>
                                 </button>
@@ -333,7 +372,7 @@ export default function ContactFooter() {
                     transition: opacity 0.8s ease;
                 }
 
-                .slide.active {
+                .slide.active[data-ready="true"] {
                     opacity: 1;
                 }
 
@@ -347,6 +386,20 @@ export default function ContactFooter() {
                     gap: clamp(4px, .65cqi, 8px);
                     max-width: 85%;
                 }
+
+                /* Feather only the area behind the copy, including during fades. */
+                .info::before {
+                    content: '';
+                    position: absolute;
+                    z-index: -1;
+                    pointer-events: none;
+                    inset: -40% -60% -48px -56px;
+                    background: linear-gradient(to top, rgba(0, 0, 0, .62) 0 80%, transparent);
+                    mask-image: linear-gradient(to right, #000 0 76%, transparent);
+                }
+
+                .slide.active[data-ready="true"] ~ .info .age { color: rgba(255, 255, 255, .75); }
+                .slide.active[data-ready="true"] ~ .info .caption { color: rgba(255, 255, 255, .85); }
 
                 .age {
                     font-size: clamp(10px, 1.4cqi, 16px);
@@ -404,12 +457,12 @@ export default function ContactFooter() {
                 }
 
                 .dot .label {
-                    font-size: var(--cf-year-size);
+                    font-size: max(11px, var(--cf-year-size));
                     font-weight: 600;
                     letter-spacing: .1em;
                     padding-left: .1em;
                     transform: translateY(-1px);
-                    color: rgba(255, 255, 255, .4);
+                    color: rgba(255, 255, 255, .62);
                     transition: color .3s ease, font-size .3s ease;
                     /* Fixed active-size line box keeps selection from moving the cage. */
                     line-height: calc(var(--cf-year-size) * 16 / 14);
@@ -422,6 +475,11 @@ export default function ContactFooter() {
 
                 .dot:hover .label {
                     color: rgba(255, 255, 255, 0.7);
+                }
+
+                /* Allow 32px per year plus the two outside rules. */
+                @container (width < 322px) {
+                    .timeline { grid-template-columns: repeat(5, minmax(0, 1fr)); }
                 }
 
                 /* RIGHT: Contact */
@@ -448,7 +506,7 @@ export default function ContactFooter() {
                     text-decoration: none;
                     border-top: 1px solid rgba(255, 255, 255, .08);
                     background: transparent;
-                    transition: all .3s cubic-bezier(.16, 1, .3, 1);
+                    transition: background-color .3s cubic-bezier(.16, 1, .3, 1), padding-inline .3s cubic-bezier(.16, 1, .3, 1);
                 }
 
                 .link:first-child {
@@ -497,12 +555,13 @@ export default function ContactFooter() {
                 .link .value {
                     font-size: var(--cf-value-size);
                     font-weight: 600;
-                    margin-left: clamp(7.2px, 3.6cqi, 36px);
+                    /* Spend the extra indent as the panel narrows from 320 to 304px. */
+                    margin-left: clamp(0px, 75cqi - 228px, min(3.6cqi, 36px));
                     /* Retain the existing row geometry when compact type is capped. */
                     line-height: calc(clamp(15px, 3.8cqi, 38px) * 1.2);
                     letter-spacing: -.01em;
                     color: rgba(255, 255, 255, .85);
-                    transition: all .3s ease;
+                    transition: color .3s ease, text-shadow .3s ease, filter .3s ease;
                     grid-column: 2;
                     min-width: 0;
                     white-space: nowrap;
@@ -600,14 +659,22 @@ export default function ContactFooter() {
                     flex: 1;
                 }
 
-                /* At 680px of usable width, both panels still fit complete
-                   destinations, labels and icons. Below that, rows stay horizontal. */
+                /* Keep the two panels together down to a 680px frame. */
                 @container footer-composition (width < 680px) {
                     .content { grid-template-columns: minmax(0, 1fr); }
                     .link { flex: 0 0 auto; --cf-value-size: clamp(15px, 2.7cqi, 18px); }
                     .link:first-child { border-top: 1px solid rgba(255, 255, 255, .08); }
                     .link .arrow { opacity: 1; transform: none; }
                     .arrow :global(svg) { transform: scale(1.15); }
+                }
+
+                @container (width < 304px) {
+                    .link {
+                        grid-template-columns: minmax(0, 1fr) 14px;
+                        row-gap: 3px;
+                    }
+                    .link .value { grid-column: 1; }
+                    .link .arrow { grid-column: 2; grid-row: 1 / 3; }
                 }
 
                 @container footer-composition (width < 800px) {

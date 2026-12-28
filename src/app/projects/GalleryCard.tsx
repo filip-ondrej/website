@@ -1,5 +1,5 @@
-import Image from 'next/image';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { previewSources } from './previewSources';
 import { HOMEPAGE_PROJECT_COPY, type ProjectMatrixItem } from '@/data/projects';
 import type { ArchivePresentation } from './presentation';
 
@@ -14,9 +14,44 @@ type Props = {
 export default function GalleryCard({ project, position, display, open }: Props) {
     const [index, setIndex] = useState(0);
     const { images, title, size, year, tags } = project;
+    const openerId = `archive-${project.id}`;
     const previews = size === 1 ? images.slice(0, 1) : images;
     const copy = HOMEPAGE_PROJECT_COPY[project.id];
     const label = size === 3 ? copy?.title ?? title : title;
+
+    // Keep visited slides mounted for the existing crossfade. A pending
+    // selection is separate from the photo the user can currently open.
+    const [mounted, setMounted] = useState([0]);
+    const requested = useRef(0);
+    const slides = useRef<(HTMLImageElement | null)[]>([]);
+
+    function prepare(i: number) {
+        setMounted(previous => previous.includes(i) ? previous : [...previous, i]);
+    }
+
+    function select(i: number) {
+        requested.current = i;
+        // A server-rendered image can finish before React sees its load event.
+        const slide = slides.current[i];
+        if (slide?.naturalWidth) void reveal(slide, i);
+        else prepare(i);
+    }
+
+    function adjacent(step: number) {
+        return (requested.current + step + previews.length) % previews.length;
+    }
+
+    async function reveal(image: HTMLImageElement, i: number) {
+        if (requested.current !== i) return;
+        try {
+            await image.decode();
+        } catch {
+            // A resize can supersede this candidate. Its replacement has
+            // its own load event. Never fade out a good slide on failure.
+            return;
+        }
+        if (slides.current[i] === image && requested.current === i) setIndex(i);
+    }
 
     return (
         <article className="proj-card" data-size={size} aria-label={title}>
@@ -28,23 +63,39 @@ export default function GalleryCard({ project, position, display, open }: Props)
                 </>}
             </div>
             <h3 className="p-title">
-                <span>{label}</span>
-                <span>{display?.shortTitle ?? label}</span>
+                <label htmlFor={openerId}>
+                    <span>{label}</span>
+                    <span>{display?.shortTitle ?? label}</span>
+                </label>
             </h3>
             <div className="visual-container">
-                <button type="button" className="image-clickable-area"
-                        onClick={() => open({ project, index })} aria-label={`Open ${title} details`}>
-                    {previews.map((src, i) => (
-                        <Image key={src} src={src} alt="" fill unoptimized loading="lazy"
-                               style={{ objectPosition: display?.focalPoints?.[i] ?? '50% 50%' }}
-                               className={index === i ? 'active' : ''} />
+                <button type="button" id={openerId} className="image-clickable-area"
+                        onClick={(event) => {
+                            event.currentTarget.focus({ preventScroll: true });
+                            open({ project, index });
+                        }} aria-label={`Open ${title} details`}>
+                    {previews.map((src, i) => mounted.includes(i) && (
+                        // Static export uses an explicit width set instead of the Next image service.
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img key={src} alt="" loading={i === 0 ? 'lazy' : 'eager'} decoding="async"
+                             {...previewSources(src, size)}
+                             ref={image => { slides.current[i] = image; }}
+                             onLoad={event => void reveal(event.currentTarget, i)}
+                             onError={({ currentTarget }) => {
+                                 // The original src remains a fallback for a missing variant.
+                                 if (currentTarget.srcset) currentTarget.removeAttribute('srcset');
+                             }}
+                             style={{ objectPosition: display?.focalPoints?.[i] ?? '50% 50%' }}
+                             className={index === i ? 'active' : ''} />
                     ))}
                 </button>
                 {previews.length > 1 && <>
                     {(['prev', 'next'] as const).map(direction => (
                         <button key={direction} type="button" className={`nav-arrow nav-${direction}`}
                                 aria-label={direction === 'prev' ? 'Previous image' : 'Next image'}
-                                onClick={() => setIndex(i => (i + (direction === 'prev' ? -1 : 1) + previews.length) % previews.length)}>
+                                onPointerEnter={() => prepare(adjacent(direction === 'prev' ? -1 : 1))}
+                                onFocus={() => prepare(adjacent(direction === 'prev' ? -1 : 1))}
+                                onClick={() => select(adjacent(direction === 'prev' ? -1 : 1))}>
                             <svg width="20" height="160" viewBox="0 0 20 160" fill="none" preserveAspectRatio="none">
                                 <path d={direction === 'prev' ? 'M15 16L5 80L15 144' : 'M5 16L15 80L5 144'}
                                       stroke="currentColor" strokeLinecap="square" strokeLinejoin="miter"
@@ -55,7 +106,8 @@ export default function GalleryCard({ project, position, display, open }: Props)
                     <div className="image-dots">
                         {previews.map((src, i) => (
                             <button key={src} type="button" className={`dot-indicator${index === i ? ' active' : ''}`}
-                                    onClick={() => setIndex(i)} aria-pressed={index === i}
+                                    onPointerEnter={() => prepare(i)} onFocus={() => prepare(i)}
+                                    onClick={() => select(i)} aria-pressed={index === i}
                                     aria-label={`View image ${i + 1} of ${previews.length}`}>
                                 <span className="dot-inner" />
                             </button>
@@ -128,7 +180,10 @@ export default function GalleryCard({ project, position, display, open }: Props)
 .image-clickable-area { border: 0; background: transparent; padding: 0; }
 .image-clickable-area:focus-visible { outline: 2px solid #ffffffd9; outline-offset: -2px; }
 .caption { height: var(--meta); padding-block: 0; }
+.p-title label { min-width: 0; }
+.p-title label::after { content: ""; position: absolute; inset: 0; cursor: pointer; }
 .p-title {
+    position: relative;
     height: var(--heading);
     padding-block: 0;
     display: flex;

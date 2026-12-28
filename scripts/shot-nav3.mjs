@@ -1,10 +1,11 @@
+import {captureDirectory} from './portfolio-paths.mjs';
 // Verify glass-nav fixes: no glyph overlap, PROJECTS label, spread layout.
 import puppeteer from 'puppeteer-core';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const URL = process.argv[2] || 'http://localhost:3000';
-const OUT = 'scripts/shots';
+const OUT = captureDirectory('shots');
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 mkdirSync(OUT, { recursive: true });
 

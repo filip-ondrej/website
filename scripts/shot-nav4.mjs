@@ -1,3 +1,5 @@
+import {captureDirectory} from './portfolio-paths.mjs';
+const shots = captureDirectory('shots');
 // Check bar height, BOOK A CALL flicker, glass over content.
 import puppeteer from 'puppeteer-core';
 
@@ -24,10 +26,10 @@ await new Promise(r => setTimeout(r, 250));
 const label = await p.evaluate(() =>
     document.querySelector('.glass-nav__desktop .glass-nav__book .glass-nav-link__label').textContent);
 console.log('BOOK label mid-wave:', JSON.stringify(label));
-await p.screenshot({ path: 'scripts/shots/nav4-book-wave.png', clip: { x: 0, y: 0, width: 1440, height: 120 } });
+await p.screenshot({ path: shots + '/nav4-book-wave.png', clip: { x: 0, y: 0, width: 1440, height: 120 } });
 
 await p.evaluate(() => window.scrollTo({ top: 600 }));
 await new Promise(r => setTimeout(r, 800));
-await p.screenshot({ path: 'scripts/shots/nav4-glass.png', clip: { x: 0, y: 0, width: 1440, height: 120 } });
+await p.screenshot({ path: shots + '/nav4-glass.png', clip: { x: 0, y: 0, width: 1440, height: 120 } });
 await b.close().catch(() => {});
 process.exit(0);

@@ -1,149 +1,173 @@
 'use client';
 
-import { useState, useEffect, ReactNode } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, ReactNode } from 'react';
+import Link from 'next/link';
+import { acquireScrollLock } from '@/lib/useScrollLock';
 
-// Critical above-the-fold assets to preload. MUST match the Hero layers in
-// 01_Hero.tsx — progress is driven by how many of these have actually arrived,
-// so the bar's speed reflects the real download (fast on good wifi, slower on
-// bad) instead of a fixed timer.
-const CRITICAL_IMAGES = [
-    '/images/filip-layer-1.webp',
-    '/images/filip-layer-2.webp',
-    '/images/filip-layer-3.webp',
-    '/images/filip-layer-4.webp',
-];
-
-// Timing marks (ms since navigation start) — visible in the console as
-// "[loader]" and on window.__loaderPerf for tooling (scripts/measure-load.mjs).
-// Time BEFORE 'mounted' = HTML + JS download/parse + React hydration; the
-// loader can only ever be as fast as that lets it.
-const loaderPerf: Record<string, number> = {};
-function mark(name: string) {
-    if (loaderPerf[name] !== undefined) return;
-    loaderPerf[name] = Math.round(performance.now());
-    if (typeof window !== 'undefined') {
-        (window as unknown as { __loaderPerf: typeof loaderPerf }).__loaderPerf = loaderPerf;
-    }
-}
+// Only a running parser script can opt the static page into loading. Arm the
+// escape before blocking anything, independently of React and its bundles.
+const bootstrap = `(() => {
+    const site = document.currentScript.parentElement;
+    if (!('inert' in site)) return;
+    site.startupTimer = setTimeout(() => {
+        site.inert = false;
+        delete site.dataset.startup;
+    }, 8000);
+    site.dataset.startup = 'pending';
+    site.inert = true;
+})();`;
 
 export default function LoadingScreen({ children }: { children: ReactNode }) {
+    const siteRef = useRef<HTMLDivElement & {startupTimer?: number}>(null);
     const [loading, setLoading] = useState(true);
     const [progress, setProgress] = useState(0);
     const [coverVisible, setCoverVisible] = useState(true);
 
-    // The existing reveal is still 600ms, with no extra loading/scroll lock.
-    // Fade a viewport-sized background cover instead of an opacity group for
-    // the whole document. Over the same body background, page * alpha is
-    // visually equivalent to an opaque page + cover * (1 - alpha), without
-    // rebuilding a document-sized compositing surface during the first scroll.
-    useEffect(() => {
-        if (loading) return;
-        const timer = window.setTimeout(() => setCoverVisible(false), 600);
-        return () => window.clearTimeout(timer);
-    }, [loading]);
-
-    // Lock scroll while the loader overlay is up (the page is mounted behind it).
-    useEffect(() => {
-        document.body.style.overflow = loading ? 'hidden' : '';
-        return () => {
-            document.body.style.overflow = '';
-        };
-    }, [loading]);
-
-    useEffect(() => {
+    useLayoutEffect(() => {
+        if (!loading) return;
+        const site = siteRef.current!;
+        const marks: Record<string, number> = {};
+        (window as Window & {__loaderPerf?: typeof marks}).__loaderPerf = marks;
+        const mark = (name: string) => { marks[name] ??= Math.round(performance.now()); };
         mark('mounted');
+        window.clearTimeout(site.startupTimer);
+        const guarded = !!site.dataset.startup;
+        site.dataset.startup = 'live'; // withdraw the parser's CSS lock before measuring
+        if (!guarded) {
+            // Already reading (blocked bootstrap, expired deadline or client mount).
+            mark('skipped');
+            mark('reveal');
+            setCoverVisible(false);
+            setLoading(false);
+            return;
+        }
+
+        site.inert = true;
+        const release = acquireScrollLock();
+        let finished = false;
         let raf = 0;
-        let revealed = false;
-        let loaded = 0;            // how many critical images have arrived
+        let hold = 0;
+        let settled = 0;
+        let failed = false;
         let fontsReady = false;
-        const total = CRITICAL_IMAGES.length;
-        const targetRef = { current: 0 };
+        let target = 0;
+        let displayed = 0;
+        // Observe this document's actual priority images. The archive needs
+        // only fonts. The portrait and all four Hero slots own their URLs.
+        const images = site.querySelectorAll<HTMLImageElement>('img[data-startup-image]');
+        const total = images.length;
 
-        // Real target: bar position follows the fraction of critical images that
-        // have downloaded (granular, real-speed). It's held at 95% until the hero
-        // is truly ready (all critical images + fonts), then completes to 100.
-        // Deliberately NOT gated on window `load`: that waits for every eager
-        // resource on the whole page (below-fold images, any iframes), which held
-        // the bar at 95% for seconds. The loader only needs to guarantee what it
-        // reveals INTO — the hero — and the preloads below use the exact same
-        // URLs the hero renders, so the bytes are in cache at reveal.
-        const recompute = () => {
-            const imagesPct = (loaded / total) * 100;
-            const fullyReady = loaded === total && fontsReady;
-            if (fullyReady) mark('assets-ready');
-            targetRef.current = fullyReady ? 100 : Math.min(imagesPct, 95);
-        };
+        function reveal() {
+            if (finished) return;
+            finished = true;
+            mark('reveal');
+            setLoading(false);
+            console.info('[loader] ms since navigation:', JSON.stringify(marks));
+        }
 
-        // Preload the critical images = the granular progress signal.
-        CRITICAL_IMAGES.forEach(src => {
-            const img = new Image();
-            const onDone = () => { loaded += 1; mark(`img${loaded}`); recompute(); };
-            img.onload = onDone;
-            img.onerror = onDone; // count failures as done so we never stall
-            img.src = src;
+        // Keep the original asset deadline and sweep. Also bound a stalled rAF
+        // or interrupted React update without touching another owner's lock.
+        const deadline = window.setTimeout(() => {
+            if (!finished && target < 100) {
+                mark('timeout');
+                target = 100;
+            }
+        }, 8000);
+        const escape = window.setTimeout(() => {
+            mark('interrupted');
+            site.inert = false;
+            release();
+            reveal();
+        }, 9000);
+
+        function recompute() {
+            if (settled === total && fontsReady) {
+                mark('assets-settled');
+                if (!failed) mark('assets-ready');
+                target = 100;
+            } else {
+                target = total ? Math.min((settled / total) * 100, 95) : 0;
+            }
+        }
+
+        const listeners = new AbortController();
+        images.forEach((img, index) => {
+            let counted = false;
+            const done = () => {
+                if (counted) return;
+                counted = true;
+                if (finished || marks.timeout !== undefined) return;
+                if (!img.naturalWidth || !img.naturalHeight) {
+                    failed = true;
+                    mark('img-failed-' + (index + 1));
+                }
+                mark('img' + ++settled);
+                recompute();
+            };
+            // Preloads can settle before hydration, including failures.
+            if (img.complete) done();
+            else {
+                img.addEventListener('load', done, { signal: listeners.signal });
+                img.addEventListener('error', done, { signal: listeners.signal });
+            }
         });
 
-        const fonts = document.fonts;
-        if (fonts && fonts.ready) {
-            fonts.ready.then(() => { fontsReady = true; mark('fonts'); recompute(); })
-                       .catch(() => { fontsReady = true; mark('fonts'); recompute(); });
-        } else {
+        function fontsDone(ok: boolean) {
+            if (finished || marks.timeout !== undefined) return;
             fontsReady = true;
+            failed ||= !ok;
+            mark(ok ? 'fonts' : 'fonts-failed');
+            recompute();
         }
-        const maxTimer = window.setTimeout(() => {
-            loaded = total; fontsReady = true; recompute();
-        }, 8000);
+        if (document.fonts?.ready) {
+            document.fonts.ready.then(fonts => fontsDone(!Array.from(fonts).some(face => face.status === 'error')),
+                () => fontsDone(false));
+        } else fontsDone(true);
 
-        recompute();
-
-        // Ease the displayed number toward the real target. A small floor keeps
-        // it visibly sweeping even when assets are already cached/instant.
-        // (0.35/2.5/120ms: measured — the old pacing added ~500ms of artificial
-        // wait after assets were ready; this keeps a visible sweep at ~250ms.
-        // The bar should reflect load time, not add to it.)
-        const tick = () => {
-            setProgress(prev => {
-                const target = targetRef.current;
-                let next = prev + Math.max((target - prev) * 0.35, target > prev ? 2.5 : 0);
-                if (next > target) next = target;
-                if (!revealed && target >= 100 && next >= 99.5) {
-                    revealed = true;
-                    next = 100;
-                    window.setTimeout(() => {
-                        setLoading(false);
-                        mark('reveal');
-                        console.info('[loader] ms since navigation:', JSON.stringify(loaderPerf));
-                    }, 120);
-                }
-                return next;
-            });
-            if (!revealed) raf = requestAnimationFrame(tick);
-        };
+        function tick() {
+            displayed = Math.min(target, displayed + Math.max((target - displayed) * 0.35, target > displayed ? 2.5 : 0));
+            if (target >= 100 && displayed >= 99.5) {
+                setProgress(100);
+                mark('hold');
+                hold = window.setTimeout(reveal, 120);
+            } else {
+                setProgress(displayed);
+                raf = requestAnimationFrame(tick);
+            }
+        }
         raf = requestAnimationFrame(tick);
-
         return () => {
-            window.clearTimeout(maxTimer);
+            finished = true;
             cancelAnimationFrame(raf);
+            window.clearTimeout(hold);
+            window.clearTimeout(deadline);
+            window.clearTimeout(escape);
+            listeners.abort();
+            site.inert = false;
+            release();
         };
-    }, []);
+    }, [loading]);
+
+    // Release at reveal. Only the viewport cover remains for the fade.
+    useEffect(() => {
+        if (loading || !coverVisible) return;
+        const timer = window.setTimeout(() => setCoverVisible(false), 600);
+        return () => window.clearTimeout(timer);
+    }, [loading, coverVisible]);
 
     return (
         <>
-            {/* The page mounts immediately and downloads its assets BEHIND the
-                overlay, so the reveal is into an already-loaded, smooth page. */}
-            <div>
-                {children}
-            </div>
-
+            {/* Stream the cover before the large page can paint during parsing. */}
             {coverVisible && (
                 /* Critical layout is INLINE so it's centered on the first paint
                    (no top-left flash before styled-jsx applies). */
                 <div
+                    data-startup-cover=""
                     aria-hidden={!loading}
                     style={{
                         position: 'fixed',
                         inset: 0,
-                        display: 'flex',
+                        display: loading ? 'none' : 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -225,6 +249,17 @@ export default function LoadingScreen({ children }: { children: ReactNode }) {
                     `}</style>
                 </div>
             )}
+
+            {/* The page mounts immediately and downloads its assets BEHIND the
+                overlay, so the reveal is into an already-loaded, smooth page. */}
+            <div id="site-content" ref={siteRef} suppressHydrationWarning>
+                <script dangerouslySetInnerHTML={{__html: bootstrap}} />
+                <nav className="reading-links" aria-label="Static navigation">
+                    <Link prefetch={false} href="/">Home</Link> · <Link prefetch={false} href="/projects">Projects</Link> · <Link prefetch={false} href="/collaborate">Collaborate</Link>
+                    <p>Reading view. Stories and the form require JavaScript. Contact details are below.</p>
+                </nav>
+                {children}
+            </div>
         </>
     );
 }

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Motion studio · Filip Ondrej</title><link rel="stylesheet" href="media/fonts.css"><link rel="stylesheet" href="studio.css"></head>
+<link rel="icon" href="icon.svg"><body>
+<header><div class="brand"><svg aria-hidden="true" width="31" height="28" viewBox="0 0 31 28"><path d="M1 22L10 6M10 22L19 6M19 22L28 6" fill="none" stroke="currentColor" stroke-width="4"/></svg>Motion studio <small>07C.2</small></div>
+<div class="tools"><button id="reset">Reset all</button><button id="copy">Copy configuration</button></div></header>
+<nav aria-label="Comparison scenes"></nav>
+<main><section class="view">
+<div class="inspect"><div><small id="number"></small><h1></h1></div><div class="actions"><button id="replay">Restart scene</button><button id="action"></button></div></div>
+<p id="guide"></p>
+<div id="space"><div id="mount"><iframe title="Live component comparison" id="stage"></iframe></div></div>
+<div class="foot"><span id="size"></span><span id="note"></span></div>
+</section>
+<aside aria-label="Motion parameters">
+<div class="fixed"><div class="row"><small>Site preset</small><span id="status" role="status"></span></div><div id="presets"><button id="original">Original</button><button id="proposal">Proposed</button><button id="preferred">Preferred</button><button id="custom" disabled>My mix</button></div><small id="reduced" hidden>Reduced motion is active</small></div>
+<div class="settings"><div id="params"></div>
+<div id="chart"><div class="row"><small>Curve comparison</small><span id="which"></span></div>
+<svg viewBox="0 0 296 102" role="img" aria-label="Selected curve compared to original and proposed values">
+<path stroke="#35363a" fill="none" d="M4 5H292M4 51H292M4 97H292M76 5V97M148 5V97M220 5V97M4 97L292 5"/>
+<path id="curve1"/><path id="curve2"/><path id="curve3"/></svg>
+<div id="key"></div></div>
+<p class="hint">Preferred holds your saved choices across all eight scenes. My mix recalls temporary edits. Reset all returns to Original and keeps Preferred available.</p>
+</div></aside></main>
+<dialog><form method="dialog"><h2>Selected motion</h2><p id="feedback"></p><textarea aria-label="Motion JSON" readonly></textarea><button>Done</button></form></dialog>
+<script src="studio.js"></script></body></html>

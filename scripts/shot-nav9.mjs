@@ -1,3 +1,5 @@
+import {captureDirectory} from './portfolio-paths.mjs';
+const shots = captureDirectory('shots');
 // Viewport-true screenshot of the nav over content (captureBeyondViewport off).
 import puppeteer from 'puppeteer-core';
 
@@ -15,7 +17,7 @@ await p.evaluate(() => window.scrollTo({ top: 2200 }));
 await new Promise(r => setTimeout(r, 1500));
 
 await p.screenshot({
-    path: 'scripts/shots/nav9-glass.png',
+    path: shots + '/nav9-glass.png',
     captureBeyondViewport: false,
 });
 await b.close().catch(() => {});

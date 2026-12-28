@@ -17,7 +17,7 @@ export default function CollaboratePage() {
                 <div className={styles.invitation}>
                     <h1 id="proposal-title">OVER TO <span>YOU.</span></h1>
                     <div className={styles.portrait}>
-                        <Image src="/images/filip-layer-1.webp" alt="Filip Ondrej" fill priority />
+                        <Image data-startup-image="" src="/images/filip-layer-1.webp" alt="Filip Ondrej" fill priority />
                     </div>
                     <p>Don&apos;t overthink it, just send it.<br />I&apos;ve been sleeping too well lately.</p>
                 </div>

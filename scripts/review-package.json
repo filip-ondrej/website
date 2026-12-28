@@ -1,58 +1,51 @@
 {
   "task": {
-    "id": "2026-12-22-stage-9a1",
-    "date": "2026-12-22",
-    "title": "Stage 9A.1 / Repository and dead-code audit",
-    "summary": "Investigation complete. The 38 grouped findings include ten confirmed dead groups, all limited to specific fragments. No production, dependency, asset or deployment changes. Stop for external review and owner approval before Stage 9A.2.",
+    "id": "2026-12-28-contact-title",
+    "date": "2026-12-28",
+    "title": "Contact title · Complete reveal at the page limit",
+    "productionTestsRepeated": true,
+    "summary": "Stage 9F is approved and closed. Contact now types the full closing invitation even when the page ends before the usual completion threshold. Stop before Stage 10.",
     "changes": [
-      "Recorded the starting tree, source graph, property and CSS analysis, dependency and harness inventory, public assets, reviewed excerpts and protected contracts. Updated all six guides and the Stage 9 to 10 sequence."
+      "Added a Contact-only page-end callback to the shared title scroll sample. Preserved the original 80% completion rule, reverse typing and reduced motion.",
+      "Added focused regression checks and updated all six guides. Footer, spacing, scroll controller and other sections remain unchanged."
     ],
     "results": [
-      "305 tracked files. All 74 source modules and styles resolve from production or development entries. The favicon is framework-managed. All 20 declared dependencies have a purpose.",
-      "Project TypeScript passed. Extra unused checks found one Hero binding. ESLint reported 16 warnings and no errors. Seven records passed the limited hero gate. Static form names match.",
-      "Four assets lack site references. Keep them pending owner review. The separate content gaps are 21 missing image references and a missing CV."
+      "Reproduced 12 of 17 glyphs at 768 × 1024. All 22 final profiles reached 17/17 in normal and reduced motion. All measured layout bounds matched.",
+      "Isolated production build and export verification passed. TypeScript and scoped lint passed. Reverse input, End, direct Contact entry, orientation and motion preference changes passed."
     ],
     "decisions": [
-      "Review batches A through C first. Hold the controller fields and keep original media, templates, dev tools and historical comparisons. Stage 8B visual approval and the permanent portrait remain open."
+      "Retain the Stage 9F storage exception for future independent backup. E02 stays open, B06 and D06 held, V10 closed. Stop before Stage 10."
     ],
     "limitations": [
-      "Static investigation. The last isolated build preceded two current source edits. Local out is stale. No new build, browser pass, email, commit, push or deployment."
+      "Local Edge and emulated touch. No physical-device or cross-browser certification. The eight existing build warnings and earlier publication findings remain."
     ],
     "questions": [
-      "Which proposed batches, if any, should proceed after external review?"
+      "Does the closing sequence feel right on the target tablet when approaching the footer and reversing before completion?"
     ],
     "links": [
       {
-        "label": "Audit and baseline",
-        "path": "deliverables/stage-9a1/REPORT.md"
+        "label": "Native comparisons and responsive table",
+        "path": "deliverables/contact-title/index.html"
       },
       {
-        "label": "Classified findings",
-        "path": "deliverables/stage-9a1/FINDINGS.md"
+        "label": "Cause, correction and verification",
+        "path": "deliverables/contact-title/REPORT.md"
       },
       {
-        "label": "Source excerpts",
-        "path": "deliverables/stage-9a1/EXCERPTS.md"
+        "label": "Measurements and production records",
+        "path": "deliverables/contact-title/checks.json"
       },
       {
-        "label": "Protected paths",
-        "path": "deliverables/stage-9a1/PROTECTED.md"
+        "label": "Focused source diff",
+        "path": "deliverables/contact-title/contact.patch"
       },
       {
-        "label": "Controlled cleanup plan",
-        "path": "deliverables/stage-9a1/PLAN.md"
+        "label": "Preservation inventory",
+        "path": "deliverables/contact-title/changes.json"
       },
       {
-        "label": "End comparison",
-        "path": "deliverables/stage-9a1/comparison.json"
-      },
-      {
-        "label": "Handover",
+        "label": "Canonical handover",
         "path": "docs/HANDOVER.md"
-      },
-      {
-        "label": "Stage 8B comparison awaiting approval",
-        "path": "deliverables/stage-8b-mobile/index.html"
       }
     ]
   },
@@ -552,11 +545,383 @@
     {
       "date": "2026-12-22",
       "text": "Stage 9A.1 investigated 305 tracked files and classified 38 groups. Ten contain confirmed dead fragments. No cleanup or production edits. External review and owner approval pending."
+    },
+    {
+      "date": "2026-12-22",
+      "text": "Stage 9A.2 completed batches A through H with D06 held. Five warnings resolved. Focused Edge checks and one isolated production build passed. Stop for approval before 9B."
+    },
+    {
+      "date": "2026-12-22",
+      "text": "Stage 9B.1 investigated deployment, runtime, accessibility, verification and audit storage. Live missing-resource handling, startup lock ownership and keyboard access need review. No corrections or archival performed."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Checked local API configuration without changing credentials or website code. The engineering review remains pending."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Stage 9B.1 approved. Stage 9B.2 implemented static routing, Markdown validation, Node 24 alignment, export provenance and T01–T04 reliability checks. Local verification complete with existing media gaps flagged. External review pending."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Stage 9B.2 approved locally. Stage 9B.3 reproduced and corrected premature interaction and lock conflicts and added a reading path for failed startup. Stop for external review."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Stage 9B.3 approved locally. Stage 9B.4 added timeline and collaboration keyboard controls with component focus treatments and a single footer landmark. Local verification complete. External review pending."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Stage 9B.4 approved locally. Stage 9B.5 bounded caption planning and retries, restored 311px routes and verified every year under both filters. External review pending."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Stage 9B.5 approved locally. Stage 9B.6 addressed B07 with shared SDK loading and independent player cleanup. Local verification passed. Live playback is restricted and external review is pending."
+    },
+    {
+      "date": "2026-12-25",
+      "text": "Stage 9B.6 approved locally. Stage 9B.7 addressed B10 with keyboard focus recovery and duplicate prevention. Intercepted local checks passed. External review is pending."
+    },
+    {
+      "date": "2026-12-25",
+      "text": "Stage 9B.7 approved locally. Stage 9B.8 addressed archive media P01. Local cold transfer dropped 92–93% overall with two or three more image requests. External review pending."
+    },
+    {
+      "date": "2026-12-25",
+      "text": "Stage 9B.8 approved locally. Stage 9B.9 addressed P02 with per-route startup resources and byte-identical artwork reuse. Local verification passed. External review pending."
+    },
+    {
+      "date": "2026-12-25",
+      "text": "Stage 9B.9 approved locally. Stage 9B.10 deferred collaboration logo requests and reduced cold rail transfer by 36.4% with exact local pixel matches. External review pending. Footer media remains separate."
+    },
+    {
+      "date": "2026-12-25",
+      "text": "Stage 9B.10 approved locally. Stage 9B.11 removed premature footer loads and failed requests for absent years. All ten references remain in publication checks. External review pending."
+    },
+    {
+      "date": "2026-12-25",
+      "text": "Stage 9B.11 approved locally. Stage 9B.12 paused offscreen and covered video previews and honored reduced motion. Controlled playback passed. Live Vimeo embeds returned HTTP 401. External review pending."
+    },
+    {
+      "date": "2026-12-25",
+      "text": "Stage 9B.12 approved locally. Stage 9B.13 corrected the early homepage flash and measured offscreen rendering work. Final register ready for external review before Stage 9C. Publication findings remain open."
+    },
+    {
+      "date": "2026-12-26",
+      "text": "Stage 9B.13 approved and Stage 9B closed locally. Stage 9C.1 assessed site-wide design and responsiveness. Ten findings await external review before any corrections."
+    },
+    {
+      "date": "2026-12-26",
+      "text": "9C.1 approved with V01–V09 accepted for targeted correction and V10 closed. Stage 9C.2 adds six journey assessments and extends V02. External review precedes 9D."
+    },
+    {
+      "date": "2026-12-26",
+      "text": "9C.2 approved. J01 and J02 implemented for 9D.1 external review. Remaining approved visual and journey corrections stay in future batches."
+    },
+    {
+      "date": "2026-12-26",
+      "text": "Stage 9D.1 approved. Stage 9D.2 separates story controls, restores project metrics and connects project titles to preview buttons. Awaiting external review."
+    },
+    {
+      "date": "2026-12-26",
+      "text": "9D.2 approved. Stage 9D.3 adjusts timeline controls and connects achievement captions to the existing story and focus lifecycle. External review pending. Final chapter indication requires verification and resolution in 9E."
+    },
+    {
+      "date": "2026-12-26",
+      "text": "9D.3 approved. Stage 9D.4 keeps submission feedback and retry visible, including Enter from a higher field. Local intercepted responses only. Awaiting external review."
+    },
+    {
+      "date": "2026-12-26",
+      "text": "9D.4 refinement keeps feedback and Submit in their original bottom order. A valid submission can reveal that group once. Local intercepted checks only. Stop for external review."
+    },
+    {
+      "date": "2026-12-26",
+      "text": "9D.4 approved. Stage 9D.5 limits Press keyboard stops to fully exposed actions while retaining pointer previews. External review pending."
+    },
+    {
+      "date": "2026-12-26",
+      "text": "9D.5 approved. Stage 9D.6 improves footer contact fit, year selection and caption contrast on all three routes. External review pending."
+    },
+    {
+      "date": "2026-12-26",
+      "text": "9D.6 approved. Stage 9D.7 corrects the collaboration heading and ultrawide artwork. Awaiting external review before 9E."
+    },
+    {
+      "date": "2026-12-26",
+      "text": "Stage 9D.7 approved. Stage 9E local regression and chapter correction await review before Stage 10."
+    },
+    {
+      "date": "2026-12-28",
+      "text": "Vertical spacing measured on all three public pages. Compact approach to the collaboration heading flagged for review. No implementation. Stage 9E remains pending."
+    },
+    {
+      "date": "2026-12-28",
+      "text": "Stage 9E local engineering acceptance and vertical spacing assessment approved. Shorter homepage collaboration lead implemented for review."
+    },
+    {
+      "date": "2026-12-28",
+      "text": "Personal portfolio impression added for discussion. The implementation review remains open."
+    },
+    {
+      "date": "2026-12-28",
+      "text": "Confirmed the running local homepage serves the new collaboration spacing. No additional site edits."
+    },
+    {
+      "date": "2026-12-28",
+      "text": "Previous collaboration lead approved as the baseline. Shared homepage spacing implemented and locally verified. External approval pending before Stage 9F."
+    },
+    {
+      "date": "2026-12-28",
+      "text": "Homepage clearances measured and corrected against ProgressLine crossings. External approval pending before Stage 9F."
+    },
+    {
+      "date": "2026-12-28",
+      "text": "Outer navbar shadow isolated and removed. Both glass highlights retained. External review pending alongside crossing spacing."
+    },
+    {
+      "date": "2026-12-28",
+      "text": "Book a Call arrow removed and label centered in both navigation layouts."
+    },
+    {
+      "date": "2026-12-28",
+      "text": "Reduced the desktop Book a Call width across the responsive scale. Menu width preserved."
+    },
+    {
+      "date": "2026-12-28",
+      "text": "Checked the six implementation files and 180 indexed comparison images for external review. Stage 9F awaits approval. No runtime changes."
+    },
+    {
+      "date": "2026-12-28",
+      "text": "External approval received for Stage 9E, homepage spacing, navbar shadow removal and booking refinements. Stage 9F.1 repository assessment complete. Stop before Stage 9F.2. Contact reveal and final production verification pending."
+    },
+    {
+      "date": "2026-12-28",
+      "text": "Stage 9F.1 approved. Stage 9F.2 ready for external review with 52 blocked profiles retained. Pinned build verified. Contact and publication issues remain open."
+    },
+    {
+      "date": "2026-12-28",
+      "text": "Stage 9F.2 engineering approved. Post-restart retry returned Win32 access denied for all 52 Edge profiles. Both inventories reconciled. No data moved or removed."
+    },
+    {
+      "date": "2026-12-28",
+      "text": "Stage 9F approved and closed with the external-backup exception retained. Contact completion corrected at the page limit. Normal and reduced motion passed across 22 profiles. Stage 10 remains unstarted."
     }
   ],
   "upload": {
     "targetBytes": 20000000,
     "exclude": [
+      {
+        "pattern": "deliverables/home-rhythm/*.webp",
+        "reason": "Previous captures remain in full REVIEW. The new paired plates include that baseline, each crossing, visible edges and individual clearances."
+      },
+      {
+        "pattern": "deliverables/home-rhythm/index.html",
+        "reason": "Previous captures remain in full REVIEW. The new paired plates include that baseline, each crossing, visible edges and individual clearances."
+      },
+      {
+        "pattern": "deliverables/spacing/*.webp",
+        "reason": "Earlier comparisons remain in full REVIEW. The current upload has matched before and after images for all seven homepage gaps."
+      },
+      {
+        "pattern": "deliverables/spacing/index.html",
+        "reason": "Earlier comparisons remain in full REVIEW. The current upload has matched before and after images for all seven homepage gaps."
+      },
+      {
+        "pattern": "deliverables/collaboration-lead/*.webp",
+        "reason": "Earlier comparisons remain in full REVIEW. The current upload has matched before and after images for all seven homepage gaps."
+      },
+      {
+        "pattern": "deliverables/collaboration-lead/index.html",
+        "reason": "Earlier comparisons remain in full REVIEW. The current upload has matched before and after images for all seven homepage gaps."
+      },
+      {
+        "pattern": "deliverables/stage-9c2/**.webp",
+        "reason": "Historical 9C.2 screenshots and viewer are retained in full REVIEW. This upload prioritizes the current annotated measurements."
+      },
+      {
+        "pattern": "deliverables/stage-9c2/**.html",
+        "reason": "Historical 9C.2 screenshots and viewer are retained in full REVIEW. This upload prioritizes the current annotated measurements."
+      },
+      {
+        "pattern": "deliverables/stage-9d7/*.webp",
+        "reason": "The approved heading and artwork screenshots remain in full REVIEW. The upload includes the current integrated verification."
+      },
+      {
+        "pattern": "deliverables/stage-9d7/index.html",
+        "reason": "The approved heading and artwork screenshots remain in full REVIEW. The upload includes the current integrated verification."
+      },
+      {
+        "pattern": "deliverables/stage-9d6/*.webp",
+        "reason": "Approved footer comparisons remain in full REVIEW. The upload includes the new heading and hero evidence and separate 9E header checks."
+      },
+      {
+        "pattern": "deliverables/stage-9d6/index.html",
+        "reason": "Approved footer comparisons remain in full REVIEW. The upload includes the new heading and hero evidence and separate 9E header checks."
+      },
+      {
+        "pattern": "deliverables/stage-9d5/*.webp",
+        "reason": "Approved Press comparisons remain in full REVIEW. The upload includes the new footer evidence and separate 9E header checks."
+      },
+      {
+        "pattern": "deliverables/stage-9d5/index.html",
+        "reason": "Approved Press comparisons remain in full REVIEW. The upload includes the new footer evidence and separate 9E header checks."
+      },
+      {
+        "pattern": "deliverables/stage-9d4/*.webp",
+        "reason": "Approved submission comparisons remain in full REVIEW. The upload includes the new Press evidence and separate 9E header checks."
+      },
+      {
+        "pattern": "deliverables/stage-9d4/index.html",
+        "reason": "Approved submission comparisons remain in full REVIEW. The upload includes the new Press evidence and separate 9E header checks."
+      },
+      {
+        "pattern": "deliverables/stage-9d3/*.webp",
+        "reason": "Approved timeline comparisons remain in full REVIEW. This upload prioritizes the submission feedback evidence and the separate 9E chapter indicator check."
+      },
+      {
+        "pattern": "deliverables/stage-9d3/index.html",
+        "reason": "Approved timeline comparisons remain in full REVIEW. This upload prioritizes the submission feedback evidence and the separate 9E chapter indicator check."
+      },
+      {
+        "pattern": "deliverables/stage-9d2/*Cards*.webp",
+        "reason": "The full approved 9D.2 gallery remains in REVIEW. The header captures and measurements are retained for the outstanding 9E chapter indicator check."
+      },
+      {
+        "pattern": "deliverables/stage-9d2/*Metrics*.webp",
+        "reason": "The full approved 9D.2 gallery remains in REVIEW. The header captures and measurements are retained for the outstanding 9E chapter indicator check."
+      },
+      {
+        "pattern": "deliverables/stage-9d2/controls*.webp",
+        "reason": "The full approved 9D.2 gallery remains in REVIEW. The header captures and measurements are retained for the outstanding 9E chapter indicator check."
+      },
+      {
+        "pattern": "deliverables/stage-9d2/shared*.webp",
+        "reason": "The full approved 9D.2 gallery remains in REVIEW. The header captures and measurements are retained for the outstanding 9E chapter indicator check."
+      },
+      {
+        "pattern": "deliverables/stage-9d2/index.html",
+        "reason": "The full approved 9D.2 gallery remains in REVIEW. The header captures and measurements are retained for the outstanding 9E chapter indicator check."
+      },
+      {
+        "pattern": "deliverables/stage-9d1/**.webp",
+        "reason": "Approved navigation gallery remains in full REVIEW. The 9D.2 gallery includes fresh comparisons against the approved 9D.1 export."
+      },
+      {
+        "pattern": "deliverables/stage-9d1/index.html",
+        "reason": "Approved navigation gallery remains in full REVIEW. The 9D.2 gallery includes fresh comparisons against the approved 9D.1 export."
+      },
+      {
+        "pattern": "deliverables/stage-9c1/**.webp",
+        "reason": "The original 9C.1 gallery remains in full REVIEW. All 40 finding comparisons and current journeys are under stage-9c2."
+      },
+      {
+        "pattern": "deliverables/stage-9c1/index.html",
+        "reason": "The original 9C.1 gallery remains in full REVIEW. All 40 finding comparisons and current journeys are under stage-9c2."
+      },
+      {
+        "pattern": "deliverables/stage-8b-mobile/**.png",
+        "reason": "Historical gallery retained in full REVIEW. Current visual captures and comparison pairs are in the 9C.1 index."
+      },
+      {
+        "pattern": "deliverables/stage-8b-mobile/index.html",
+        "reason": "Historical gallery retained in full REVIEW. Current visual captures and comparison pairs are in the 9C.1 index."
+      },
+      {
+        "pattern": "deliverables/stage-8b-limits/**.png",
+        "reason": "Historical gallery retained in full REVIEW. Current visual captures and comparison pairs are in the 9C.1 index."
+      },
+      {
+        "pattern": "deliverables/stage-8b-limits/index.html",
+        "reason": "Historical gallery retained in full REVIEW. Current visual captures and comparison pairs are in the 9C.1 index."
+      },
+      {
+        "pattern": "deliverables/stage-9b13/**.png",
+        "reason": "Historical gallery retained in full REVIEW. Current visual captures and comparison pairs are in the 9C.1 index."
+      },
+      {
+        "pattern": "deliverables/stage-9b13/index.html",
+        "reason": "Historical gallery retained in full REVIEW. Current visual captures and comparison pairs are in the 9C.1 index."
+      },
+      {
+        "pattern": "deliverables/stage-9b11/**.png",
+        "reason": "Approved footer gallery retained in full REVIEW. The current video activity comparison includes every measured state."
+      },
+      {
+        "pattern": "deliverables/stage-9b11/index.html",
+        "reason": "Approved footer gallery retained in full REVIEW. The current video activity comparison includes every measured state."
+      },
+      {
+        "pattern": "deliverables/stage-9b10/**.png",
+        "reason": "Approved logo gallery available in full REVIEW. The current footer comparisons are included."
+      },
+      {
+        "pattern": "deliverables/stage-9b10/index.html",
+        "reason": "Approved logo gallery available in full REVIEW. The current footer comparisons are included."
+      },
+      {
+        "pattern": "deliverables/stage-9b9/**.png",
+        "reason": "Approved startup gallery available in full REVIEW. Current logo comparisons and measurements are included."
+      },
+      {
+        "pattern": "deliverables/stage-9b9/index.html",
+        "reason": "Approved startup gallery available in full REVIEW. Current logo comparisons and measurements are included."
+      },
+      {
+        "pattern": "deliverables/stage-9b8/**.png",
+        "reason": "Approved archive gallery retained in full REVIEW. The current startup measurements and reading views are included here."
+      },
+      {
+        "pattern": "deliverables/stage-9b8/index.html",
+        "reason": "Approved archive gallery retained in full REVIEW. The current startup measurements and reading views are included here."
+      },
+      {
+        "pattern": "deliverables/stage-9b7/**.png",
+        "reason": "Previous gallery retained in full REVIEW. Current startup measurements and captures take priority."
+      },
+      {
+        "pattern": "deliverables/stage-9b7/index.html",
+        "reason": "Previous gallery retained in full REVIEW. Current startup measurements and captures take priority."
+      },
+      {
+        "pattern": "deliverables/stage-9a2/**.png",
+        "reason": "Previous gallery retained in full REVIEW. Current startup measurements and captures take priority."
+      },
+      {
+        "pattern": "deliverables/stage-9a2/index.html",
+        "reason": "Previous gallery retained in full REVIEW. Current startup measurements and captures take priority."
+      },
+      {
+        "pattern": "deliverables/stage-9b5/index.html",
+        "reason": "The approved timeline gallery remains in full REVIEW. The upload retains the routing report and measurements. Current video checks include numeric comparisons."
+      },
+      {
+        "pattern": "deliverables/stage-9b5/**.png",
+        "reason": "The approved timeline gallery remains in full REVIEW. The upload retains the routing report and measurements. Current video checks include numeric comparisons."
+      },
+      {
+        "pattern": "deliverables/stage-9b4/index.html",
+        "reason": "The approved keyboard gallery remains in full REVIEW. The upload retains its report and narrow results, plus current keyboard checks and route comparisons."
+      },
+      {
+        "pattern": "deliverables/stage-9b4/**.png",
+        "reason": "The approved keyboard gallery remains in full REVIEW. The upload retains its report and narrow results, plus current keyboard checks and route comparisons."
+      },
+      {
+        "pattern": "deliverables/stage-9b3/index.html",
+        "reason": "Approved startup gallery and its images remain in full REVIEW. The current stage includes fresh delayed startup and nested lock checks."
+      },
+      {
+        "pattern": "deliverables/stage-9b3/**.png",
+        "reason": "Approved startup gallery and its images remain in full REVIEW. The current stage includes fresh delayed startup and nested lock checks."
+      },
+      {
+        "pattern": "deliverables/stage-9b2/index.html",
+        "reason": "The prior stage gallery depends on its excluded screenshot set. Full REVIEW retains both. The Stage 9B.3 gallery contains the relevant comparisons."
+      },
+      {
+        "pattern": "deliverables/stage-9b2/captures/*.png",
+        "reason": "Approved Stage 9B.2 captures remain in full REVIEW. Current comparisons include both builds at desktop and mobile widths."
+      },
       {
         "pattern": "deliverables/robotics-refinement/**.webm",
         "reason": "The current robotics design is accepted. Final Stage 7B.3 recordings replace prior image/CAD interaction evidence. Accepted full-story captures, prior results and motion metadata remain; full local REVIEW retains original videos."
@@ -575,7 +940,7 @@
       },
       {
         "pattern": "deliverables/engineering-modal/prototype/**",
-        "reason": "The current canonical sample is included in implementation/public/test-samples/project-modal. The old ignored prototype is a duplicate historical snapshot; full local REVIEW retains it."
+        "reason": "The current canonical sample is included in implementation/dev/test-samples/project-modal. Preserve the historical prototype in private storage."
       },
       {
         "pattern": "deliverables/engineering-modal-refinement/kestrel-*-reading.jpg",
@@ -1327,20 +1692,39 @@
           3840
         ]
       }
-    ]
+    ],
+    "implementationChanges": {
+      "taskId": "2026-12-28-contact-title",
+      "path": "deliverables/contact-title/changes.json"
+    }
   },
   "artifactRoots": [
     {
-      "source": ".audit/2026-12-22/stage-9a1/evidence",
-      "target": "deliverables/stage-9a1"
+      "source": "audit/2026-12-28/contact-title/evidence",
+      "target": "deliverables/contact-title"
     },
     {
-      "source": ".audit/2026-12-22/stage-8b-limits/evidence",
-      "target": "deliverables/stage-8b-limits"
+      "source": "public/logos/rail",
+      "target": "deliverables/implementation/public/logos/rail"
     },
     {
-      "source": ".audit/2026-12-22/stage-8b-mobile/evidence",
-      "target": "deliverables/stage-8b-mobile"
+      "source": ".nvmrc",
+      "target": "deliverables/implementation/.nvmrc"
+    },
+    {
+      "source": "scripts",
+      "target": "deliverables/implementation/scripts",
+      "exclude": [
+        "shots",
+        "export-review.mjs",
+        "review-upload.mjs",
+        "review-package.json",
+        "review-global-instructions.md",
+        "install-review-instructions.ps1",
+        "portfolio-paths.mjs",
+        "review-links.mjs",
+        "review-output.mjs"
+      ]
     },
     {
       "source": "public/__forms.html",
@@ -1351,16 +1735,8 @@
       "target": "deliverables/implementation/public/images/filip-layer-1.webp"
     },
     {
-      "source": "scripts/validate-story-heroes.mjs",
-      "target": "deliverables/implementation/scripts/validate-story-heroes.mjs"
-    },
-    {
       "source": "public/images/projects/archive",
       "target": "deliverables/implementation/public/images/projects/archive"
-    },
-    {
-      "source": "scripts/generate-project-mosaic.mjs",
-      "target": "deliverables/implementation/scripts/generate-project-mosaic.mjs"
     },
     {
       "source": "src",
@@ -1417,6 +1793,40 @@
     {
       "source": ".gitignore",
       "target": "deliverables/implementation/.gitignore"
+    },
+    {
+      "source": "scripts/portfolio-paths.mjs",
+      "target": "deliverables/review-workflow/scripts/portfolio-paths.mjs"
+    },
+    {
+      "source": "scripts/review-links.mjs",
+      "target": "deliverables/review-workflow/scripts/review-links.mjs"
+    },
+    {
+      "source": "scripts/review-output.mjs",
+      "target": "deliverables/review-workflow/scripts/review-output.mjs"
+    },
+    {
+      "source": "dev",
+      "target": "deliverables/implementation/dev"
+    }
+  ],
+  "documentationRoots": [
+    {
+      "source": "docs/STYLE_GUIDE.md",
+      "target": "STYLE_GUIDE.md"
+    },
+    {
+      "source": "docs/CONTENT_GUIDE.md",
+      "target": "CONTENT_GUIDE.md"
+    },
+    {
+      "source": "docs/ROADMAP.md",
+      "target": "ROADMAP.md"
+    },
+    {
+      "source": "docs/HANDOVER.md",
+      "target": "HANDOVER.md"
     }
   ]
 }

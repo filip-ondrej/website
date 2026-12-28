@@ -8,29 +8,17 @@ import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
 type HeroProps = {
     title?: string;
     subtitle?: string;
-    images?: [string, string, string, string];
+    images: [string, string, string, string];
     className?: string;
-    aspectRatio?: `${number} / ${number}`;
     fit?: 'cover' | 'contain';
     parallaxMaxShiftPx?: number;
 };
 
-// WebP emitted by scripts/optimize-images.mjs (npm run img) from the PNG
-// sources — 106KB vs 4.8MB each. Keep this list in sync with the loader's
-// CRITICAL_IMAGES in 00_LoadingAnimation.tsx.
-const DEFAULT_IMAGES: [string, string, string, string] = [
-    '/images/filip-layer-1.webp',
-    '/images/filip-layer-2.webp',
-    '/images/filip-layer-3.webp',
-    '/images/filip-layer-4.webp',
-];
-
 export default function Hero({
                                  title = `ARE YOU ALSO THINKING ABOUT ROBOTS?`,
                                  subtitle = `Filip Ondrej — 10 years winning robotics World Championships. The trophies were practice. The company is the point.`,
-                                 images = DEFAULT_IMAGES,
+                                 images,
                                  className,
-                                 aspectRatio = '16 / 9',
                                  fit = 'cover',
                                  parallaxMaxShiftPx = 120, // BACK TO 80
                              }: HeroProps) {
@@ -171,15 +159,18 @@ export default function Hero({
                     <div
                         key={i}
                         ref={ref}
-                        className="absolute inset-0"
+                        className="hero-layer absolute inset-0"
                         style={{
+                            '--hero-layer-source': `url("${images[i]}")`,
+                            '--hero-layer-opacity': 1 - i * 0.2,
                             zIndex: 10 - i,
                             transform: 'translate3d(0, 0, 0)',
                             willChange: 'transform',
-                        }}
+                        } as React.CSSProperties}
                         aria-hidden
                     >
                         <Image
+                            data-startup-image=""
                             src={images[i]}
                             alt=""
                             fill
@@ -199,7 +190,7 @@ export default function Hero({
                                    (container) transforms, so it doesn't fight them. */
                                 transform: 'scale(1.12)',
                                 transformOrigin: 'center bottom',
-                                opacity: 1 - (i * 0.2),
+                                opacity: 'var(--hero-layer-opacity)',
                                 pointerEvents: 'none',
                             }}
                             loading="eager"

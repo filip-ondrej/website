@@ -72,6 +72,7 @@ export default function Projects() {
             <div className="grid r-content">
                 {HOMEPAGE_PROJECTS.map((p, i) => {
                     const copy = HOMEPAGE_PROJECT_COPY[p.id];
+                    const openerId = `featured-${p.id}`;
                     const currentImg = currentImageIndex[p.id] || 0;
                     const showArrows = p.images.length > 1;
 
@@ -83,22 +84,21 @@ export default function Projects() {
                                 {typeof p.year === 'number' && <span className="year">{p.year}</span>}
                             </div>
 
-                            <h3 className="p-title">{copy?.title ?? p.title}</h3>
+                            <h3 className="p-title">
+                                <label htmlFor={openerId}>{copy?.title ?? p.title}</label>
+                            </h3>
 
                             <div className="visual-container">
                                 {/* Main clickable image area — opens the project detail modal.
                                     Images are stacked and cross-faded (opacity) so switching
                                     carousel images is a soft dissolve, not a hard cut. */}
-                                <div
+                                <button
+                                    type="button"
+                                    id={openerId}
                                     className="image-clickable-area"
-                                    onClick={() => openModal(p, currentImg)}
-                                    role="button"
-                                    tabIndex={0}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter' || e.key === ' ') {
-                                            e.preventDefault();
-                                            openModal(p, currentImg);
-                                        }
+                                    onClick={(event) => {
+                                        event.currentTarget.focus({ preventScroll: true });
+                                        openModal(p, currentImg);
                                     }}
                                     aria-label={`Open ${p.title} details`}
                                 >
@@ -113,7 +113,7 @@ export default function Projects() {
                                             aria-hidden={idx === currentImg ? undefined : true}
                                         />
                                     ))}
-                                </div>
+                                </button>
 
                                 {/* Arrow navigation overlay */}
                                 {showArrows && (
@@ -249,7 +249,8 @@ export default function Projects() {
 .proj-card { --card-pad: clamp(.625rem,3cqi,1.75rem); min-width: 0; container-type: inline-size; position: relative; display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto auto minmax(0,1fr) auto; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.03); transition: var(--motion-card); opacity: 0; transform-origin: center; transform: translateZ(0) scale(1); will-change: transform,box-shadow; z-index: 0; }
 .proj-card::before { content: ''; grid-area: 1 / 1 / 6 / 2; align-self: start; width: 100%; height: 0; padding-top: 100%; pointer-events: none; }
 .caption { grid-area: 1 / 1; }
-.p-title { grid-area: 2 / 1; }
+.p-title { grid-area: 2 / 1; position: relative; }
+.p-title label::after { content: ""; position: absolute; inset: 0; cursor: pointer; }
 .visual-container { grid-area: 3 / 1; }
 .blurb { grid-area: 4 / 1; }
 .tags { grid-area: 5 / 1; }
@@ -262,7 +263,7 @@ export default function Projects() {
 .dot { width: calc(3px * var(--r-detail-growth)); height: calc(3px * var(--r-detail-growth)); flex-shrink: 0; border-radius: 999px; background: #ffffff40; }
 .p-title { flex: none; font: 700 clamp(1.25rem,calc(1rem + 1.7cqi),2.25rem)/1.08 'Rajdhani',monospace; color: #fff; margin: 0; padding: calc(var(--card-pad) * .7) var(--card-pad); letter-spacing: .01em; text-wrap: balance; }
 .visual-container { position: relative; width: 100%; aspect-ratio: 16 / 9; align-self: start; min-height: 0; overflow: hidden; background: #000; }
-.image-clickable-area { position: absolute; inset: 0; cursor: pointer; z-index: 1; }
+.image-clickable-area { border: 0; padding: 0; background: transparent; position: absolute; inset: 0; cursor: pointer; z-index: 1; }
 .image-clickable-area:focus-visible { outline: none; box-shadow: inset 0 0 0 2px #ffffffd9; }
 .image-clickable-area img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity var(--motion-dissolve); }
 .image-clickable-area img.active { opacity: 1; }

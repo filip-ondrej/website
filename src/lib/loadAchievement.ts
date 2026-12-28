@@ -1,5 +1,5 @@
 // lib/loadAchievement.ts
-import matter from 'gray-matter';
+import { fetchStoryMarkdown } from './storyMarkdown';
 import type { AchievementData } from '@/components/AchievementModal';
 
 /**
@@ -9,17 +9,7 @@ import type { AchievementData } from '@/components/AchievementModal';
  */
 export async function loadAchievement(id: string): Promise<AchievementData> {
     try {
-        // Fetch the markdown file from /content/achievements/ (in public folder)
-        const response = await fetch(`/content/achievements/${id}.md`);
-
-        if (!response.ok) {
-            throw new Error(`Failed to load achievement: ${id}`);
-        }
-
-        const markdown = await response.text();
-
-        // Parse frontmatter and content using gray-matter
-        const { data, content } = matter(markdown);
+        const { data, content } = await fetchStoryMarkdown('achievements', id);
 
         // Return structured data with new fields
         return {

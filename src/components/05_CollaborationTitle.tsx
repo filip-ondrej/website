@@ -66,7 +66,11 @@ const styles = `
   font-size: var(--ct-size);
   overflow: hidden;
 }
-.ct-phrase { display: inline-block; white-space: nowrap; }
+/* The line is the reveal mask after the rail, optical gap and gutter.
+   Only the space between words can shrink inside a two-word group. */
+.ct-phrase { display: inline-flex; max-width: 100%; white-space: nowrap; }
+.ct-phrase .ct-space { white-space: pre; min-width: 0; }
+.ct-phrase .ct-word { flex: none; }
 
 /* Word slide-up animation */
 .ct-word {
@@ -160,17 +164,13 @@ export default function CollaborationTitle({
     React.useEffect(() => {
         const el = ref.current;
         if (!el) return;
-        const followingTitle = el.closest('#collaborate')?.nextElementSibling?.querySelector<HTMLElement>('.prt-wrap');
-        const property = '--ct-single-line-reference';
-        let ownedReference = '';
         const context = document.createElement('canvas').getContext('2d');
         let disposed = false;
-        const syncReference = () => {
+        const syncInk = () => {
             if (disposed) return;
             const title = el.querySelector<HTMLElement>('.ct-title');
             const line = el.querySelector<HTMLElement>('.ct-line');
-            const crossing = el.querySelector<HTMLElement>('[data-line-anchor="ct-middle-right"]');
-            if (context && title && line && crossing) {
+            if (context && title && line) {
                 const lineHeight = parseFloat(getComputedStyle(line).lineHeight);
                 let top = Infinity, bottom = Infinity, right = Infinity;
                 const titleRight = title.getBoundingClientRect().right;
@@ -189,7 +189,9 @@ export default function CollaborationTitle({
                     probe.remove();
                     top = Math.min(top, baseline - metrics.actualBoundingBoxAscent);
                     bottom = Math.min(bottom, lineHeight - baseline - metrics.actualBoundingBoxDescent);
-                    right = Math.min(right, titleRight - bounds.left - metrics.actualBoundingBoxRight);
+                    // A wider fallback font may exceed the mask. Never feed that
+                    // overflow back into the next measurement as extra margin.
+                    right = Math.min(right, Math.max(titleRight, bounds.right) - bounds.left - metrics.actualBoundingBoxRight);
                 }
                 if (![top, bottom, right].every(Number.isFinite)) return;
                 for (const [name, value] of [['top', top], ['bottom', bottom], ['right', right]] as const) {
@@ -197,33 +199,18 @@ export default function CollaborationTitle({
                     const length = `${value.toFixed(3)}px`;
                     if (el.style.getPropertyValue(property) !== length) el.style.setProperty(property, length);
                 }
-                // Equivalent one-line composition: top clearance + one line's ink
-                // + bottom clearance. Actual wrapped title height never enters it.
-                const titleGap = title.getBoundingClientRect().top - crossing.getBoundingClientRect().top;
-                const wrapper = getComputedStyle(el);
-                const trail = parseFloat(wrapper.paddingBottom) + parseFloat(wrapper.marginBottom);
-                if (followingTitle && Number.isFinite(lineHeight) && Number.isFinite(trail)) {
-                    const reference = `${(titleGap + lineHeight + trail).toFixed(3)}px`;
-                    if (followingTitle.style.getPropertyValue(property) !== reference) {
-                        followingTitle.style.setProperty(property, reference);
-                    }
-                    ownedReference = reference;
-                }
             }
             requestAnchorMeasurements();
         };
-        const observer = new ResizeObserver(syncReference);
+        const observer = new ResizeObserver(syncInk);
         observer.observe(el);
-        document.fonts.addEventListener('loadingdone', syncReference);
-        void document.fonts.ready.then(syncReference);
-        syncReference();
+        document.fonts.addEventListener('loadingdone', syncInk);
+        void document.fonts.ready.then(syncInk);
+        syncInk();
         return () => {
             disposed = true;
             observer.disconnect();
-            document.fonts.removeEventListener('loadingdone', syncReference);
-            if (followingTitle?.style.getPropertyValue(property) === ownedReference) {
-                followingTitle.style.removeProperty(property);
-            }
+            document.fonts.removeEventListener('loadingdone', syncInk);
         };
     }, [reserveBelowPx]);
 
@@ -288,11 +275,11 @@ export default function CollaborationTitle({
     const renderWords = (words: string[], lineIdx: number, offset = 0) => words.map((word, wordIdx) => (
         <React.Fragment key={`${lineIdx}-${offset + wordIdx}-${word}`}>
             <span className="ct-word" style={{ '--ct-i': lineIdx * 10 + offset + wordIdx } as React.CSSProperties}>{word}</span>
-            {wordIdx < words.length - 1 && ' '}
+            {wordIdx < words.length - 1 && <span className="ct-space">{' '}</span>}
         </React.Fragment>
     ));
 
-    // Keep the original section lead and responsive optical gap. Ink insets and
+    // Keep the crossing lead separate from the optical gap. Ink insets and
     // stroke radius turn that one gap into equal visible clearances; wrapped
     // lines add normal-flow height above the strip only.
     const wrapperStyle: React.CSSProperties & {
@@ -311,8 +298,7 @@ export default function CollaborationTitle({
         ['--ct-reference-right']: `clamp(var(--gutter), ${rightOffsetPx / 14.4}vw, calc(${rightOffsetPx / 16} * var(--legacy-rem)))`,
         // Canonical viewport rail, shared with every title anchor and the tunnel.
         ['--ct-spine-x']: 'var(--r-spine-content-inset)',
-        // lead-in (space above the line) — compact, the gap from the previous section
-        ['--ct-lead']: 'clamp(140px, 26vh, 300px)',
+        ['--ct-lead']: 'calc(var(--home-content) - var(--r-space-24))',
         // Retain the original responsive optical spacing, shared by every side.
         ['--ct-gap']: 'calc(var(--ct-reference-right) - clamp(18px, min(6.944vw, calc(6.25 * var(--legacy-rem))), 160px))',
         ['--ct-trail']: 'max(0px, calc(var(--ct-gap) - var(--ct-ink-bottom, 0px) - var(--ct-reserve-below)))',

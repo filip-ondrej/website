@@ -8,6 +8,7 @@ import React, {
     useState,
     type MouseEvent,
 } from 'react';
+import { usePathname } from 'next/navigation';
 import { flushSync } from 'react-dom';
 import { useScrollLock } from '@/lib/useScrollLock';
 
@@ -21,6 +22,8 @@ const NAV_ITEMS = [
 ] as const;
 
 type SectionId = (typeof NAV_ITEMS)[number]['id'];
+
+const SECTION_GAP = 10;
 
 const GOLD_GRADIENT =
     'linear-gradient(135deg, #FEF3C7 0%, #FDE047 25%, #FFD60A 50%, #F59E0B 75%, #B45309 100%)';
@@ -50,6 +53,8 @@ export default function NavigationGlass({
                                             bookHref = 'https://www.cal.com/filipondrej/15min',
                                             className = '',
                                         }: NavigationGlassProps) {
+    const onHome = usePathname() === homeHref;
+    const sectionHref = (id: SectionId) => id === 'collaborate' ? '/collaborate' : `${onHome ? '' : homeHref}#${id}`;
     const headerRef = useRef<HTMLElement | null>(null);
     const progressRef = useRef<HTMLSpanElement | null>(null);
     const [activeId, setActiveId] = useState<SectionId | null>(null);
@@ -76,6 +81,12 @@ export default function NavigationGlass({
         let active = true;
         const measure = () => {
             if (!active) return;
+            // A fragment entered while Home is already open is positioned
+            // natively. Supply the same clearance without a second scroll.
+            const margin = `${header.offsetHeight + SECTION_GAP}px`;
+            for (const heading of document.querySelectorAll('[data-nav-heading]')) {
+                heading.parentElement!.style.scrollMarginTop = margin;
+            }
             const style = getComputedStyle(inner);
             const available = inner.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
             const needed = name.offsetWidth + projects.offsetWidth + invitation.offsetWidth + toggle.offsetWidth
@@ -88,7 +99,7 @@ export default function NavigationGlass({
         measure();
         void document.fonts.ready.then(measure);
         return () => { active = false; observer.disconnect(); };
-    }, []);
+    }, [onHome]);
 
     // The bar performs its entrance the moment the loader lifts — the flicker
     // machinery doubles as the materialize effect. SSR HTML has everything
@@ -160,7 +171,6 @@ export default function NavigationGlass({
         const update = () => {
             raf = 0;
             const headerHeight = headerRef.current?.offsetHeight ?? 64;
-            const probe = headerHeight + window.innerHeight * 0.32;
 
             // Journey tick: the line's echo in the chrome. Written imperatively
             // from the same rAF (like the spine's tip) — no React re-renders.
@@ -172,6 +182,10 @@ export default function NavigationGlass({
                 window.scrollY > 300 ? 'true' : 'false',
             );
 
+            // On tall screens Contact can never reach the usual probe.
+            const probe = max > 0 && window.scrollY >= max - 1
+                ? window.innerHeight
+                : headerHeight + window.innerHeight * 0.32;
             let current: SectionId | null = null;
             let bestTop = -Infinity;
 
@@ -205,28 +219,50 @@ export default function NavigationGlass({
         };
     }, []);
 
-    const goToSection = useCallback((id: SectionId) => {
-        const section = document.getElementById(id);
+    const navigate = useCallback((section: HTMLElement, focus: boolean) => {
+        const headerHeight = headerRef.current?.offsetHeight ?? 64;
+        const top = section.getBoundingClientRect().top + window.scrollY - headerHeight - SECTION_GAP;
+
+        // The animated titles are decorative. Start sequential navigation at
+        // the accessible heading without asking the browser to scroll it.
+        if (focus) section.querySelector<HTMLElement>('[data-nav-heading]')?.focus({ preventScroll: true });
+
+        // The spine owns clamping (including Contact), motion and interruption.
+        window.dispatchEvent(new CustomEvent('spine-navigate', { detail: { top } }));
+    }, []);
+
+    useEffect(() => {
+        // Native fragments can resolve against the much taller static document.
+        // Reconcile once at the startup unlock, never during history restoration
+        // or after a visitor has already entered the fail-open reading view.
+        const site = document.getElementById('site-content');
+        const section = document.getElementById(window.location.hash.slice(1));
+        const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+        if (!onHome || !site?.inert || !section?.querySelector(':scope > [data-nav-heading]') ||
+            entry?.type === 'back_forward') return;
+
+        const observer = new MutationObserver(() => {
+            if (site.inert) return;
+            observer.disconnect();
+            if (section.isConnected && window.location.hash === `#${section.id}`) navigate(section, true);
+        });
+        observer.observe(site, { attributes: true, attributeFilter: ['inert'] });
+        return () => observer.disconnect();
+    }, [navigate, onHome]);
+
+    const goToSection = (event: MouseEvent<HTMLAnchorElement>, id: SectionId) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const section = onHome && id !== 'collaborate' && document.getElementById(id);
         if (!section) {
-            // Subpage (e.g. /projects): the sections aren't in this document —
-            // go home and let the browser land on the anchor.
-            window.location.href = `${homeHref}#${id}`;
-            return;
+            closeMenu();
+            return; // Native document navigation, including opening a link in a new tab.
         }
 
-        const headerHeight = headerRef.current?.offsetHeight ?? 64;
-        const top = section.getBoundingClientRect().top + window.scrollY - headerHeight - 10;
-
-        // Through the spine's own glide — NOT native smooth scroll, which the
-        // engine treats as an external jump and the drawn tip then trails the
-        // page by seconds (catch-up is capped per frame). Via the engine, page
-        // and line travel together.
-        window.dispatchEvent(
-            new CustomEvent('spine-navigate', { detail: { top: Math.max(0, top) } }),
-        );
-
+        event.preventDefault();
+        closeBeforeNavigation();
+        navigate(section, event.detail === 0);
         window.history.replaceState(null, '', `#${id}`);
-    }, [homeHref]);
+    };
 
     const goHome = useCallback(
         (event: MouseEvent<HTMLAnchorElement>) => {
@@ -262,18 +298,14 @@ export default function NavigationGlass({
                         {NAV_ITEMS.map((item, index) => (
                             <SignalLink
                                 key={item.id}
-                                href={item.id === 'collaborate' ? '/collaborate' : `#${item.id}`}
+                                href={sectionHref(item.id)}
                                 label={item.label}
                                 index={String(index + 1).padStart(2, '0')}
                                 active={activeId === item.id}
                                 accent={'accent' in item && item.accent}
                                 intro={intro}
                                 introDelay={140 + index * 80}
-                                onClick={(event) => {
-                                    if (item.id === 'collaborate') return;
-                                    event.preventDefault();
-                                    goToSection(item.id);
-                                }}
+                                onClick={(event) => goToSection(event, item.id)}
                             />
                         ))}
                     </div>
@@ -285,13 +317,9 @@ export default function NavigationGlass({
                     <div className="glass-nav__quick-links">
                     <SignalLink
                         className="glass-nav__quick-projects"
-                        href="#projects" label="PROJECTS" index="01"
+                        href={sectionHref('projects')} label="PROJECTS" index="01"
                         active={activeId === 'projects'} intro={intro}
-                        onClick={(event) => {
-                            event.preventDefault();
-                            closeBeforeNavigation();
-                            goToSection('projects');
-                        }}
+                        onClick={(event) => goToSection(event, 'projects')}
                     />
                     <SignalLink className="glass-nav__quick-collaborate"
                                 href="/collaborate" label="COLLABORATE" index="05"
@@ -320,22 +348,14 @@ export default function NavigationGlass({
                                  style={{ '--nav-row-order': index } as React.CSSProperties}>
                             <div className="glass-nav__disclosure-clip">
                             <SignalLink
-                                href={item.id === 'collaborate' ? '/collaborate' : `#${item.id}`}
+                                href={sectionHref(item.id)}
                                 label={item.label}
                                 index={String(index + 1).padStart(2, '0')}
                                 active={activeId === item.id}
                                 accent={'accent' in item && item.accent}
                                 tabIndex={menuOpen ? 0 : -1}
                                 revealIndex={index}
-                                onClick={(event) => {
-                                    if (item.id === 'collaborate') {
-                                        closeMenu();
-                                        return;
-                                    }
-                                    event.preventDefault();
-                                    closeBeforeNavigation();
-                                    goToSection(item.id);
-                                }}
+                                onClick={(event) => goToSection(event, item.id)}
                             />
                             </div></div>
                         ))}
@@ -382,8 +402,7 @@ export default function NavigationGlass({
                     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
                     box-shadow:
                             0 1px 0 rgba(255, 255, 255, 0.07) inset,
-                            0 -1px 0 rgba(255, 255, 255, 0.02) inset,
-                            0 18px 44px rgba(0, 0, 0, 0.24);
+                            0 -1px 0 rgba(255, 255, 255, 0.02) inset;
                     -webkit-backdrop-filter: blur(28px) saturate(170%) brightness(1.06);
                     backdrop-filter: blur(28px) saturate(170%) brightness(1.06);
                     transition: background 0.5s ease;
@@ -629,7 +648,6 @@ export default function NavigationGlass({
                     display: inline-flex;
                     align-items: center;
                     justify-content: center;
-                    gap: calc(var(--r-space-3) * 14 / 15);
                     overflow: hidden;
                     border: 1px solid rgba(255, 255, 255, 0.36);
                     color: rgba(255, 255, 255, 0.94);
@@ -658,21 +676,9 @@ export default function NavigationGlass({
                     transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
                 }
 
-                /* Only the label wrapper + arrow get lifted above the fill —
-                   NOT every span, or the absolute digit overlays inside the
-                   flicker slots would be forced back to position:relative. */
-                .glass-nav__book .glass-nav-link__label,
-                .glass-nav__book svg {
+                .glass-nav__book .glass-nav-link__label {
                     position: relative;
                     z-index: 1;
-                }
-
-                .glass-nav__book svg {
-                    stroke: currentColor;
-                    stroke-width: 1.2;
-                    stroke-linecap: square;
-                    stroke-linejoin: miter;
-                    transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
                 }
 
                 .glass-nav__book:where(:not(:disabled)):hover,
@@ -685,11 +691,6 @@ export default function NavigationGlass({
                 .glass-nav__book:where(:not(:disabled)):hover::before,
                 .glass-nav__book:focus-visible::before {
                     transform: translateY(0);
-                }
-
-                .glass-nav__book:where(:not(:disabled)):hover svg,
-                .glass-nav__book:focus-visible svg {
-                    transform: translate(2px, -2px);
                 }
 
                 .glass-nav__mobile-actions { display: none; }
@@ -832,13 +833,11 @@ export default function NavigationGlass({
                     :is(.glass-nav__desktop, .glass-actions) .glass-nav__book {
                         min-height: calc(var(--r-space-8) + var(--r-space-2));
                         padding: var(--r-space-3) var(--r-space-4);
-                        gap: calc(var(--r-space-3) * 14 / 15);
                         font-size: calc(var(--r-type-label) * 1.09375);
                     }
 
-                    :is(.glass-nav__desktop, .glass-actions) .glass-nav__book svg {
-                        width: calc(13 * var(--r-unit));
-                        height: calc(13 * var(--r-unit));
+                    .glass-nav__desktop .glass-nav__book {
+                        padding-inline: calc(20 * var(--r-unit));
                     }
                 }
 
@@ -895,7 +894,6 @@ export default function NavigationGlass({
                     .glass-nav__quick-links .glass-nav-link__index { display: none; }
                     .glass-nav__book--mobile, .glass-actions .glass-nav__book {
                         width: 100%;
-                        gap: var(--r-space-3);
                     }
                     .glass-nav__toggle, .glass-nav__book--mobile, .glass-actions .glass-nav__book {
                         min-height: var(--r-control-min);
@@ -1274,15 +1272,6 @@ export function BookAction(props: BookLinkProps | { submit: true; label: string;
         <NavAction {...props} label={word} flickering={flickering} hidden={hidden}
                    onFlicker={submit && props.disabled ? undefined : startFlicker}>
             <WaveLabel word={word} current={current} />
-            <svg
-                aria-hidden="true"
-                width="13"
-                height="13"
-                viewBox="0 0 16 16"
-                fill="none"
-            >
-                <path d="M3.5 12.5 12.5 3.5M6 3.5h6.5V10" />
-            </svg>
         </NavAction>
     );
 }

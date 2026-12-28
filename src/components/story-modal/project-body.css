@@ -228,8 +228,6 @@
                 }
                 .story-modal[data-domain="project"] .legacy-story .story-section.in-view { opacity: 1; transform: translateY(0); }
 
-                .story-modal[data-domain="project"] .legacy-story .project-modal-container::-webkit-scrollbar { display: none; }
-
                 /* MOBILE — real phones only (was 768px, which also caught scaled-down
                    desktop windows and flipped the hero portrait / restyled the header).
                    The vmin clamps handle small windows; mobile redo comes later. */

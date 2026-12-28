@@ -254,7 +254,6 @@ export default function PressRecognitionTitle({
         ['--prt-left']: string;
         ['--prt-spine-x']: string;
         ['--prt-lead']: string;
-        ['--prt-base-lead']: string;
         ['--prt-gap']: string;
         ['--prt-trail']: string;
         ['--prt-under']: string;
@@ -266,10 +265,7 @@ export default function PressRecognitionTitle({
         ['--prt-left']: 'calc(var(--r-spine-content-inset) + var(--prt-gap) + var(--prt-line-radius) - var(--prt-ink-left, 0px))',
         // The existing portal and crossing share this canonical viewport rail.
         ['--prt-spine-x']: 'var(--r-spine-content-inset)',
-        ['--prt-base-lead']: 'clamp(140px, 26vh, 300px)',
-        // Collaboration owns only this incoming crossing budget. One-line ink
-        // composition stays independent of title wrapping at every width.
-        ['--prt-lead']: 'var(--ct-single-line-reference, var(--prt-base-lead))',
+        ['--prt-lead']: 'var(--home-content)',
         // Top, side and following clearance share the canonical title gap.
         // The optional inset keeps its 1440px reference meaning.
         ['--prt-gap']: `calc(var(--r-title-gap) * ${Math.max(0, leftOffsetPx - 100) / 100})`,

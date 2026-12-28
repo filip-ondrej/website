@@ -3,6 +3,7 @@
 import * as React from 'react';
 import clsx from 'clsx';
 import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
+import { observeDecorativeLoop } from '@/lib/observeAnimationActivity';
 import { LineAnchor } from '@/components/00_LineAnchor';
 import { useScrollProgress, useChasingTypewriter } from '@/lib/titleTypewriter';
 
@@ -148,15 +149,16 @@ export default function ContactTitle({
         return () => mq.removeEventListener('change', apply);
     }, []);
 
-    // One-time completion latch (set at 80% of gated progress, below). Declared up
-    // here so it can freeze the scroll listener once typing is done.
+    // Finish at the usual 80% or at the page limit, even if a direct jump
+    // skipped the intersection gate. The typewriter still types every character.
     const [lockedComplete, setLockedComplete] = React.useState(false);
+    const finish = React.useCallback(() => setLockedComplete(true), []);
 
     // Start gate: begin typing once the section enters the viewport
     const [started, setStarted] = React.useState(false);
     React.useEffect(() => {
         const el = ref.current;
-        if (!el || started) return;
+        if (!el || started || lockedComplete) return;
 
         const io = new IntersectionObserver(
             (entries) => {
@@ -175,9 +177,9 @@ export default function ContactTitle({
 
         io.observe(el);
         return () => io.disconnect();
-    }, [started, startThreshold, startRootMargin, startDelayMs]);
+    }, [started, lockedComplete, startThreshold, startRootMargin, startDelayMs]);
 
-    const { progress, isPaused } = useScrollProgress(ref, lockedComplete || reducedMotion);
+    const { progress, isPaused } = useScrollProgress(ref, lockedComplete || reducedMotion, finish);
     const gatedProgress = started ? progress : 0;
 
     // Per-line char counts (a line is an array of segments)
@@ -190,11 +192,9 @@ export default function ContactTitle({
         [lineLengths],
     );
 
-    // Latch completion once we're 80% through the gated scroll progress.
     React.useEffect(() => {
-        if (!lockedComplete && started && gatedProgress >= 0.8)
-            setLockedComplete(true);
-    }, [gatedProgress, started, lockedComplete]);
+        if (gatedProgress >= 0.8) finish();
+    }, [gatedProgress, finish]);
 
     const targetChars = React.useMemo(
         () =>
@@ -269,7 +269,7 @@ export default function ContactTitle({
         '--cft-scale': String(scale),
         '--cft-left': 'calc(var(--r-spine-content-inset) + var(--cft-gap) + var(--cft-line-radius) - var(--cft-ink-left, 0px))',
         '--cft-end': 'calc(var(--r-spine-content-inset) + var(--cft-gap))',
-        '--cft-lead': 'var(--r-cross-lead)',
+        '--cft-lead': 'var(--home-pcb)',
         '--cft-gap': `calc(var(--r-title-gap) * ${Math.max(0, leftOffsetPx - 100) / 100})`,
         '--cft-reserve': `min(${reserveBelowPx}px, max(0px, calc(var(--cft-gap) - var(--cft-ink-bottom, 0px))))`,
         '--cft-trail': 'max(0px, calc(var(--cft-gap) - var(--cft-ink-bottom, 0px) - var(--cft-reserve)))',
@@ -331,7 +331,8 @@ export default function ContactTitle({
                                 <span className="cft-phrase">
                                     {group.map((word, wi) => <React.Fragment key={word.index}>
                                         {wi > 0 && ' '}
-                                        <span className={clsx('cft-word', chars[word.index]?.gold && 'cft-gold')}>
+                                        <span ref={chars[word.index]?.gold ? observeDecorativeLoop : undefined}
+                                              className={clsx('cft-word', chars[word.index]?.gold && 'cft-gold')}>
                                             {Array.from(word[0]).map((ch, ci) => {
                                                 const index = word.index + ci;
                                                 return <React.Fragment key={ci}>

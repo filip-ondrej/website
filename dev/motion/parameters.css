@@ -1,0 +1,37 @@
+/* Comparison layer over the site's scoped declarations. Geometry stays in the components. */
+html,body{scrollbar-width:none}
+[data-scene="projects"],[data-scene="story"],[data-scene="media"]{padding-top:4vh}
+[data-scene="press"],[data-scene="footer"]{padding-top:5vh}
+@media (prefers-reduced-motion:no-preference) {
+ .glass-nav .glass-nav-link {transition:color var(--link) var(--navCurve),opacity var(--dim) var(--navCurve) var(--dimDelay),transform var(--link) var(--navCurve)!important}
+ .glass-nav .glass-nav-link__index{transition:color var(--link) var(--navCurve)!important}
+ .glass-nav .glass-nav__mobile {transition-delay:var(--hide)!important}
+ .glass-nav[data-open=true] .glass-nav__mobile{transition-delay:0ms!important}
+ .glass-nav .glass-nav__mobile-inner{transition:padding-block var(--hide) var(--menuCurve)!important}
+ .glass-nav[data-open=true] .glass-nav__mobile-inner{transition-duration:var(--unfold)!important}
+ .glass-nav :is(.glass-nav__disclosure-row,.glass-nav__row-rise){
+  transition-duration:var(--fold)!important;transition-timing-function:var(--menuCurve)!important;
+  transition-delay:calc((var(--nav-row-count) - var(--nav-row-order))*var(--reverse))!important}
+ .glass-nav[data-open=true] :is(.glass-nav__disclosure-row,.glass-nav__row-rise){
+  transition-duration:var(--unfold)!important;transition-delay:calc(var(--rowDelay) + var(--nav-row-order)*var(--rowStep))!important}
+ .projects .proj-card,.recog-wrap .videoCard{transition:transform var(--lift) var(--liftCurve),box-shadow var(--lift) var(--glowCurve),border-color var(--edge) ease,background var(--edge) ease,opacity var(--entry) ease!important}
+ .projects .proj-card::after{transition:opacity var(--lift) var(--glowCurve)!important}
+ .image-clickable-area img.gallery-image,.projects .image-clickable-area img{transition:opacity var(--dissolve) var(--imageCurve) var(--imageDelay)!important}
+ .visual-container .nav-arrow,.visual-container .nav-arrow svg,.visual-container .dot-indicator,.visual-container .dot-inner,.visual-container .image-dots{transition-duration:var(--arrows)!important}
+ .brands .brand{transition:opacity var(--peers) var(--peerCurve) var(--peerDelay)!important}
+ .brands .brand-card{transition-duration:var(--frame)!important;transition-timing-function:var(--frameCurve)!important}
+ .brands .brand-caption{transition:opacity var(--caption) ease!important}
+ .ct-title .ct-word{transition-duration:var(--words)!important;transition-timing-function:var(--wordCurve)!important;transition-delay:calc(var(--wordDelay) + var(--ct-i)*var(--wordStep))!important}
+ .contact-footer [data-manual=true] .slide{transition:opacity var(--manual) var(--footerCurve) var(--yearDelay)!important}
+ .story-modal.achievement-modal-backdrop{animation-duration:var(--scrim)!important}
+ .story-modal .r-modal-shell{animation-duration:var(--enter)!important;animation-timing-function:var(--storyCurve)!important}
+ .story-modal .hero-meta{animation-delay:var(--copyDelay)!important}
+ .story-modal .hero-title{animation-delay:calc(var(--copyDelay) + var(--copyStep))!important}
+ .story-modal .hero-hook{animation-delay:calc(var(--copyDelay) + 2*var(--copyStep))!important}
+ .story-modal .scroll-indicator{animation-duration:var(--invite)!important;animation-delay:var(--inviteAt)!important}
+ .story-modal .progress-bar{transition-duration:var(--bar)!important}
+ .story-modal .photo-viewer,.fullscreenModal{animation-duration:var(--mediaScrim)!important}
+ :is(.photo-viewer,.fullscreenModal) .lightbox-container{animation-duration:var(--zoom)!important;animation-timing-function:var(--mediaCurve)!important;animation-delay:var(--mediaDelay)!important;animation-fill-mode:backwards!important}
+ .photo-viewer .viewer-close-glyph,.fullscreenModal .recogCloseBtn{transition-duration:var(--turn)!important}
+}
+@media(prefers-reduced-motion:reduce){.story-modal *,.fullscreenModal *{animation-delay:0s!important;transition-delay:0s!important}.fullscreenModal,.fullscreenModal *{animation:none!important;transition:none!important}}

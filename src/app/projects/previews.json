@@ -1,0 +1,98 @@
+{
+  "/images/projects/robocup-line2.jpg": {
+    "id": "robocup-line2-02bd954d64",
+    "width": 4032,
+    "height": 2268,
+    "widths": [
+      224,
+      368,
+      576,
+      832,
+      1152,
+      1536,
+      2048,
+      2560
+    ]
+  },
+  "/images/projects/thailand.jpg": {
+    "id": "thailand-f2ac167733",
+    "width": 4160,
+    "height": 1920,
+    "widths": [
+      224,
+      368,
+      576,
+      832,
+      1152,
+      1536,
+      2048,
+      2560
+    ]
+  },
+  "/images/projects/robocup-line.jpg": {
+    "id": "robocup-line-35569752ea",
+    "width": 4032,
+    "height": 2268,
+    "widths": [
+      224,
+      368,
+      576,
+      832,
+      1152,
+      1536,
+      2048,
+      2560
+    ]
+  },
+  "/images/projects/sydney.jpg": {
+    "id": "sydney-0fad862e94",
+    "width": 1920,
+    "height": 906,
+    "widths": [
+      224,
+      368,
+      576,
+      832,
+      1152,
+      1536
+    ]
+  },
+  "/images/projects/robocup-line3.jpg": {
+    "id": "robocup-line3-609c91666e",
+    "width": 4032,
+    "height": 2268,
+    "widths": [
+      224,
+      368,
+      576,
+      832,
+      1152,
+      1536,
+      2048,
+      2560
+    ]
+  },
+  "/images/projects/heat-pump.png": {
+    "id": "heat-pump-21d21422cf",
+    "width": 2450,
+    "height": 1390,
+    "widths": [
+      2450
+    ]
+  },
+  "/images/achievements/sydney-2019/hero-podium.jpg": {
+    "id": "hero-podium-ea48ca472a",
+    "width": 4000,
+    "height": 3000,
+    "widths": [
+      224,
+      368,
+      576,
+      832,
+      1152,
+      1536,
+      2048,
+      2560
+    ]
+  }
+}

@@ -179,45 +179,47 @@
                 }
 
                 .story-modal .close-btn-panel {
-                    position: relative;
-                    width: var(--mh-close);
-                    height: var(--mh-close);
+                    width: var(--r-control-min);
+                    height: var(--r-control-min);
+                    display: grid;
+                    place-items: center;
+                    padding: 0;
                     background: transparent;
-                    border: 1px solid rgba(255, 255, 255, 0.2);
+                    border: none;
                     cursor: pointer;
-                    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-                    overflow: visible;
                     justify-self: end;
-                }
-
-                .story-modal .close-btn-panel:hover {
-                    border-color: rgba(255, 255, 255, 0.8);
-                    transform: rotate(90deg);
                 }
 
                 .story-modal .close-icon {
                     position: relative;
-                    width: var(--mh-icon);
-                    height: var(--mh-icon);
-                    margin: auto;
+                    width: var(--mh-close);
+                    height: var(--mh-close);
+                    border: 1px solid rgba(255, 255, 255, 0.2);
+                    pointer-events: none;
+                    transition: border-color var(--motion-turn), transform var(--motion-turn);
+                }
+
+                .story-modal .close-btn-panel:hover .close-icon {
+                    border-color: rgba(255, 255, 255, 0.8);
+                    transform: rotate(90deg);
                 }
 
                 .story-modal .close-icon span {
                     position: absolute;
                     top: 50%;
-                    left: 0;
-                    width: 100%;
+                    left: 50%;
+                    width: var(--mh-icon);
                     height: 1px;
                     background: rgba(255, 255, 255, 0.8);
                     transition: transform 0.3s ease, background 0.3s ease;
                 }
 
                 .story-modal .close-icon span:first-child {
-                    transform: translateY(-50%) rotate(45deg);
+                    transform: translate(-50%, -50%) rotate(45deg);
                 }
 
                 .story-modal .close-icon span:last-child {
-                    transform: translateY(-50%) rotate(-45deg);
+                    transform: translate(-50%, -50%) rotate(-45deg);
                 }
 
                 .story-modal .close-btn-panel:hover .close-icon span {

@@ -4,7 +4,7 @@ export type Point = { x: number; y: number };
 export type Rect = { x1: number; y1: number; x2: number; y2: number };
 export type Segment = { a: Point; b: Point };
 export type CaptionSize = { width: number; height: number; lines?: string[] };
-export type CaptionInput = CaptionSize & { id: number; point: Point; variants?: CaptionSize[] };
+export type CaptionInput = CaptionSize & { id: number; point: Point; variants?: CaptionSize[]; compact?: CaptionSize[] };
 export type CaptionRoute = CaptionInput & {
     center: Point; entry: 'left' | 'right' | 'top' | 'bottom';
     end: Point; segments: Segment[]; envelope: Rect; d: string; length: number;
@@ -64,6 +64,13 @@ function solveCaptionLayout(input: CaptionLayoutInput) {
         const len = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y), cut = first ? guard(id) : 0;
         return len <= cut ? null : trim(s, cut);
     };
+    // Cheap rejection only for segments separated by the entire required
+    // clearance on one axis. All closer pairs retain the exact tests below.
+    const separated = (a: Segment, b: Segment, margin: number) =>
+        Math.max(a.a.x, a.b.x) + margin < Math.min(b.a.x, b.b.x) ||
+        Math.max(b.a.x, b.b.x) + margin < Math.min(a.a.x, a.b.x) ||
+        Math.max(a.a.y, a.b.y) + margin < Math.min(b.a.y, b.b.y) ||
+        Math.max(b.a.y, b.b.y) + margin < Math.min(a.a.y, a.b.y);
     const validRoute = (cap: CaptionInput, center: Point, entry: CaptionRoute['entry'], end: Point, envelope: Rect, nodes: Point[]) => {
         const compact = nodes.filter((p, i) => !i || !same(p, nodes[i - 1]));
         for (let i = compact.length - 2; i > 0; i--) {
@@ -79,9 +86,10 @@ function solveCaptionLayout(input: CaptionLayoutInput) {
             const s = segments[i];
             if (segmentHitsRect(trim(s, .001, i === segments.length - 1 ? .001 : 0), inset(box, .0001))) return null;
             if (obstacles.some(r => segmentHitsRect(s, r))) return null;
-            if (graph.some(g => segmentsIntersect(i ? s : trim(s, .001), g))) return null;
+            const stem = i ? s : trim(s, .001);
+            if (graph.some(g => segmentsIntersect(stem, g))) return null;
             const body = outsideOrigin(s, cap.id, i === 0);
-            if (body && graph.some(g => !same(g.a, cap.point) && !same(g.b, cap.point) && distance(body, g) < 3.6)) return null;
+            if (body && graph.some(g => !separated(body, g, 3.6) && !same(g.a, cap.point) && !same(g.b, cap.point) && distance(body, g) < 3.6)) return null;
             // Close original points can share painted origin discs. Only the
             // emerging connector body needs clearance from those discs; exact
             // graph/connector crossings remain forbidden, including at a bend.
@@ -101,18 +109,25 @@ function solveCaptionLayout(input: CaptionLayoutInput) {
         if (rectanglesIntersect(a.envelope, b.envelope)) return false;
         if (a.segments.some(s => segmentHitsRect(s, b.envelope)) || b.segments.some(s => segmentHitsRect(s, a.envelope))) return false;
         return !a.segments.some((s, i) => b.segments.some((t, j) => {
+            if (separated(s, t, 4)) return false;
             if (segmentsIntersect(s, t)) return true;
             const sa = outsideOrigin(s, a.id, !i), tb = outsideOrigin(t, b.id, !j);
             return sa && tb && distance(sa, tb) < 4;
         }));
     };
     const unique = (n: number[]) => [...new Set(n.map(v => Math.round(v * 1000) / 1000))];
-    const axis = (lo: number, hi: number, step: number, extra: number[]) => unique([lo, hi, ...extra, ...Array.from({ length: Math.max(0, Math.floor((hi - lo) / step) + 1) }, (_, i) => lo + i * step)]).filter(x => x >= lo && x <= hi);
+    // Do not quantize the origin. A subpixel stub can overlap a collinear graph edge.
+    const axis = (lo: number, hi: number, step: number, extra: number[]) => [...new Set([lo, hi, ...extra,
+        ...Array.from({ length: Math.min(100, Math.max(0, Math.floor((hi - lo) / step) + 1)) }, (_, i) => lo + i * step)])].filter(x => x >= lo && x <= hi);
     let serial = 0, searchNodes = 0;
-    const generate = (original: CaptionInput, phase: number): Candidate[] => {
-        const list: Candidate[] = [], seen = new Set<string>();
-        const shapes = [original, ...(original.variants ?? [])];
-        const sites: { cap: CaptionInput; center: Point; variant: number; rank: number }[] = [];
+    // Site geometry is independent of the search tier and leader bends.
+    type Site = { cap: CaptionInput; center: Point; variant: number; rank: number };
+    const sitesByCaption = new Map<CaptionInput, Site[][]>();
+    const candidateSites = (original: CaptionInput, compact: number) => {
+        const cache = sitesByCaption.get(original) ?? [];
+        if (cache[compact]) return cache[compact];
+        const shapes = [original, ...(original.variants ?? []), ...(original.compact?.slice(0, compact) ?? [])];
+        const sites: Site[] = [];
         shapes.forEach((shape, variant) => {
             const cap = { ...original, ...shape };
             const xs = axis(bounds.x1 + cap.width * .64 + 4, bounds.x2 - cap.width * .64 - 4, Math.max(24 * scale, cap.width * .48), [cap.point.x, cap.point.x - cap.width * .64 - 16 * scale, cap.point.x + cap.width * .64 + 16 * scale]);
@@ -124,10 +139,16 @@ function solveCaptionLayout(input: CaptionLayoutInput) {
             }
         });
         sites.sort((a, b) => a.rank - b.rank || a.variant - b.variant || a.center.y - b.center.y || a.center.x - b.center.x);
-        const nearby = sites.slice(0, phase < -1 ? 32 : phase < 0 ? 96 : phase === 0 ? 420 : phase === 1 ? 192 : 384);
+        cache[compact] = sites;
+        sitesByCaption.set(original, cache);
+        return sites;
+    };
+    const generate = (original: CaptionInput, phase: number, compact = 0): Candidate[] => {
+        const list: Candidate[] = [], seen = new Set<string>();
+        const sites = candidateSites(original, compact);
+        const nearby = sites.slice(0, phase < -1 ? 32 : phase < 0 ? 96 : phase === 0 ? 160 : phase === 1 ? 72 : 60);
         const siteSet = new Set(nearby);
-        // Sample every vertical band on the first pass, then exhaust the full
-        // sampled composition before the caller is allowed to add any space.
+        // Include remote pockets even with the local site budget.
         for (let band = 0; band < 12; band++) for (const site of sites.filter(s => Math.min(11, Math.floor((s.center.y - bounds.y1) / (bounds.y2 - bounds.y1) * 12)) === band).slice(0, phase < -1 ? 1 : phase < 0 ? 2 : 4)) siteSet.add(site);
         const add = (cap: CaptionInput, center: Point, entry: CaptionRoute['entry'], end: Point, envelope: Rect, nodes: Point[], variant: number) => {
             const r = validRoute(cap, center, entry, end, envelope, nodes);
@@ -145,7 +166,8 @@ function solveCaptionLayout(input: CaptionLayoutInput) {
                     y: horizontal ? center.y : center.y + (entry === 'top' ? -cap.height : cap.height) / 2 };
                 const envelope = captionEnvelope(center, cap.width, cap.height, end);
                 if (!inBounds({ x: envelope.x1, y: envelope.y1 }) || !inBounds({ x: envelope.x2, y: envelope.y2 })) continue;
-                if (obstacles.some(r => rectanglesIntersect(envelope, r)) || graph.some(s => segmentHitsRect(s, inflate(envelope, 4)))) continue;
+                const clearance = inflate(envelope, 4);
+                if (obstacles.some(r => rectanglesIntersect(envelope, r)) || graph.some(s => segmentHitsRect(s, clearance))) continue;
                 if (dots.some(d => rectanglesIntersect(envelope, { x1: d.point.x - d.radius, x2: d.point.x + d.radius, y1: d.point.y - d.radius, y2: d.point.y + d.radius }))) continue;
                 const bend = horizontal ? { x: cap.point.x, y: end.y } : { x: end.x, y: cap.point.y };
                 const direct = add(cap, center, entry, end, envelope, [cap.point, bend, end], variant);
@@ -186,10 +208,14 @@ function solveCaptionLayout(input: CaptionLayoutInput) {
         }
         return selected;
     };
+    // Count actual pair tests, including cache reads and dead ends. Limiting
+    // only recursive calls left millions of rejected siblings unaccounted for.
+    let comparisons = 0;
     const solve = (options: Candidate[][]) => {
-        const conflicts = new Map<string, boolean>();
+        const limit = comparisons + 24000;
+        const conflicts = new Map<number, boolean>();
         const fits = (a: Candidate, b: Candidate) => {
-            const key = a.index < b.index ? `${a.index}:${b.index}` : `${b.index}:${a.index}`;
+            const key = Math.min(a.index, b.index) * serial + Math.max(a.index, b.index);
             const cached = conflicts.get(key); if (cached !== undefined) return cached;
             const result = compatible(a, b); conflicts.set(key, result); return result;
         };
@@ -199,8 +225,15 @@ function solveCaptionLayout(input: CaptionLayoutInput) {
             remaining.sort((a, b) => a.options.length - b.options.length || a.id - b.id);
             const [next, ...rest] = remaining;
             for (const candidate of next.options) {
-                const filtered = rest.map(r => ({ ...r, options: r.options.filter(o => fits(candidate, o)) }));
-                if (filtered.some(r => !r.options.length)) continue;
+                const filtered = [];
+                for (const group of rest) {
+                    if (comparisons + group.options.length > limit) return null;
+                    comparisons += group.options.length;
+                    const options = group.options.filter(o => fits(candidate, o));
+                    if (!options.length) break;
+                    filtered.push({ id: group.id, options });
+                }
+                if (filtered.length !== rest.length) continue;
                 const solution = visit(filtered, [...placed, candidate]);
                 if (solution) return solution;
                 if (searchNodes > 18000) break;
@@ -209,9 +242,24 @@ function solveCaptionLayout(input: CaptionLayoutInput) {
         };
         return visit(options.map((o, id) => ({ id, options: o })), []);
     };
-    for (let phase = -2; phase < 3; phase++) {
+    // First keep ordinary sizes and words. Only after those searches
+    // fail try the narrower intact-word size, then discretionary breaks.
+    const tiers = [
+        { phase: -2, compact: 0 }, { phase: -1, compact: 0 },
+        { phase: 0, compact: 0 }, { phase: 1, compact: 0 },
+    ];
+    if (input.captions.some(c => c.compact?.length)) {
+        tiers.push({ phase: 1, compact: 1 }, { phase: 1, compact: 3 });
+    }
+    tiers.push({ phase: 2, compact: 3 });
+    for (const { phase, compact } of tiers) {
         searchNodes = 0;
-        const options = input.captions.map(c => generate(c, phase));
+        const options: Candidate[][] = [];
+        for (const cap of input.captions) {
+            const choices = generate(cap, phase, compact);
+            options.push(choices);
+            if (!choices.length) break;
+        }
         let solution = options.every(o => o.length) ? solve(options) : null;
         let usedPhase = phase;
         if (solution && phase === 0) {
@@ -235,9 +283,9 @@ function solveCaptionLayout(input: CaptionLayoutInput) {
                 if (alternative && cost(alternative) < cost(solution)) { solution = alternative; usedPhase = 1; }
             }
         }
-        if (solution) return { placed: input.captions.map(c => solution.find(r => r.id === c.id)!), complete: true, missing: [] as number[], diagnostics: { phase: usedPhase, searchNodes, candidates: options.map(o => o.length) } };
+        if (solution) return { placed: input.captions.map(c => solution.find(r => r.id === c.id)!), complete: true, missing: [] as number[], diagnostics: { comparisons, compact, phase: usedPhase, searchNodes, candidates: options.map(o => o.length) } };
     }
-    return { placed: [] as CaptionRoute[], complete: false, missing: input.captions.map(c => c.id), diagnostics: { phase: 2, searchNodes, candidates: [] as number[] } };
+    return { placed: [] as CaptionRoute[], complete: false, missing: input.captions.map(c => c.id), diagnostics: { comparisons, compact: 3, phase: 2, searchNodes, candidates: [] as number[] } };
 }
 
 // Bound memory and memoize deterministic search outcomes. Only validated
@@ -256,7 +304,7 @@ export function layoutTimelineCaptions(input: CaptionLayoutInput) {
     const result = cached ?? solveCaptionLayout(local);
     layoutCache.delete(key); layoutCache.set(key, result); if (layoutCache.size > 48) layoutCache.delete(layoutCache.keys().next().value!);
     const end = performance.now(), computeMs = end - start;
-    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('timeline-caption-layout', { detail: { start, end, computeMs, cacheHit: !!cached, complete: result.complete, phase: result.diagnostics.phase, searchNodes: result.diagnostics.searchNodes, ids: input.captions.map(c => c.id) } }));
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('timeline-caption-layout', { detail: { start, end, computeMs, cacheHit: !!cached, complete: result.complete, phase: result.diagnostics.phase, searchNodes: result.diagnostics.searchNodes, comparisons: cached ? 0 : result.diagnostics.comparisons, ids: input.captions.map(c => c.id) } }));
     return { ...result, diagnostics: { ...result.diagnostics, cacheHit: !!cached, computeMs } };
 }
 
@@ -273,4 +321,44 @@ export function wrapCaption(text: string, maxWidth: number, measure: (text: stri
     }
     if (line) lines.push(line);
     return lines;
+}
+
+// Discretionary word breaks for the smallest portrait pockets. Keep proper
+// names intact unless they have a natural compound or syllable boundary.
+// This is display typography only. The source and accessible name stay whole.
+const wordBreaks = new Map([
+    'Showman-ship', 'Per-sistence', 'Robo-Cup', 'Robo-cup', 'Syd-ney',
+    'Robo-tiada', 'Elec-tric', 'Get-ting', 'Bet-ter', 'Proj-ect', 'Unit-ing',
+    'Print-ing', 'Mas-ter', 'Istro-bot', 'World-Cup', 'Cham-pions', 'Stat-ue',
+    'Eras-mus', 'Intern-ship', 'Becom-ing', 'Elec-tro', 'Hard-ware', 'Re-gional',
+    'Chair-man', 'Cate-gories', 'Vale-dictorian', 'Bor-deaux', 'Leg-end',
+].map(word => [word.replace('-', ''), word]));
+
+export function compactCaptionSizes(text: string, scale: number, measure: (text: string) => number): CaptionSize[] {
+    const words = text.split(/\s+/);
+    const widest = Math.max(...words.map(measure));
+    const sizes: CaptionSize[] = [];
+    for (const width of [widest, 54 * scale, 44 * scale]) {
+        const lines: string[] = [];
+        let line = '';
+        for (const word of words) {
+            const joined = line ? line + ' ' + word : word;
+            if (measure(joined) <= width) {
+                line = joined;
+                continue;
+            }
+            if (line) lines.push(line);
+            const split = measure(word) > width ? wordBreaks.get(word) : undefined;
+            if (split) {
+                const [prefix, suffix] = split.split('-');
+                lines.push(prefix + '-');
+                line = suffix;
+            } else line = word;
+        }
+        if (line) lines.push(line);
+        const size = { lines, width: Math.max(...lines.map(measure)) + 12 * scale,
+            height: (23 + 16.9 * (lines.length - 1)) * scale };
+        if (!sizes.some(s => s.width === size.width && s.height === size.height)) sizes.push(size);
+    }
+    return sizes;
 }

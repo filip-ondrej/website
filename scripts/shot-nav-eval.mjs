@@ -1,3 +1,5 @@
+import {captureDirectory} from './portfolio-paths.mjs';
+const shots = captureDirectory('shots');
 // Evaluation states: resting bar, active-section gold index, over-content glass.
 import puppeteer from 'puppeteer-core';
 
@@ -18,7 +20,7 @@ await p.evaluate(() => {
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + 200 });
 });
 await new Promise(r => setTimeout(r, 1200));
-await p.screenshot({ path: 'scripts/shots/eval-active.png', captureBeyondViewport: false });
+await p.screenshot({ path: shots + '/eval-active.png', captureBeyondViewport: false });
 
 await b.close().catch(() => {});
 process.exit(0);

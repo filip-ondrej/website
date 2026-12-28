@@ -1,10 +1,11 @@
+import {captureDirectory} from './portfolio-paths.mjs';
 // Screenshot the section-7 CircuitBoard at a few reveal states. Read-only.
 import puppeteer from 'puppeteer-core';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const URL = process.argv[2] || 'http://localhost:3000';
-const OUT = 'scripts/shots';
+const OUT = captureDirectory('shots');
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 mkdirSync(OUT, { recursive: true });
 

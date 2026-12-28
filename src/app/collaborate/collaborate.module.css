@@ -243,17 +243,42 @@
 .actions {
     margin-top: var(--r-space-8);
     gap: var(--r-space-4);
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
 }
 
 .actions [role="status"] {
-    flex: 1 1 15rem;
+    grid-area: 1 / 1;
     font-size: var(--r-type-control);
+    align-self: center;
 }
-.actions [role="status"]:empty { display: none; }
+.actions button { grid-area: 1 / 2; }
+
+@media (min-width: 1000px) {
+    /* Let a two-line failure use the gap above the button. */
+    .actions[data-failed="true"] [role="status"] {
+        margin-top: -1em;
+        align-self: end;
+    }
+}
+
+@media (max-width: 999.98px) {
+    .actions {
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: var(--r-space-2);
+        gap: var(--r-space-3);
+    }
+    /* Share the original gap with the exact number of lines needed by the
+       longest response. Only the real status is exposed to assistive tech. */
+    .actions::before {
+        content: attr(data-reserve);
+        visibility: hidden;
+        grid-area: 1 / 1;
+        font-size: var(--r-type-control);
+    }
+    .actions button { grid-area: 2 / 1; }
+}
 
 .actions button { cursor: pointer; }
 .actions button[type="submit"] > svg { display: none; }

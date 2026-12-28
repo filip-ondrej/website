@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import clsx from 'clsx';
+import { observeDecorativeLoop } from '@/lib/observeAnimationActivity';
 import { LineAnchor } from '@/components/00_LineAnchor';
 import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
 import { useScrollProgress, useChasingTypewriter } from '@/lib/titleTypewriter';
@@ -246,7 +247,7 @@ export default function TimelineTitle({
                     </span>
 
                     {/* Line 3 — gold */}
-                    <span className={clsx('tt-line', 'tt-gold')}>
+                    <span ref={observeDecorativeLoop} className={clsx('tt-line', 'tt-gold')}>
                         {lines[2].split('').map((ch, i) => (
                             <React.Fragment key={`l2-${i}`}>
                                 <span className={clsx('tt-ch', i < (visible[2] ?? 0) && 'tt-ch--v')}>

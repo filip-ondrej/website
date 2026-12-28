@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { collaborators, type Collaborator } from '@/data/collaborators';
+import railLogos from '@/data/railLogos.json';
 import CollaborationModal from '@/components/CollaborationModal';
 import { loadCollaboration } from '@/lib/loadCollaboration';
 import type { CollaborationData } from '@/components/CollaborationModal';
@@ -13,10 +14,14 @@ import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
  * --------------------- COLLABORATION BRANDS --------------------- *
  ********************************************************************/
 
+const railSources: Record<string, string> = railLogos;
+
 export default function Collaborations() {
     const sectionRef = useRef<HTMLElement | null>(null);
     const railRef = useRef<HTMLDivElement | null>(null);
     const rowRef = useRef<HTMLUListElement | null>(null);
+    const [ready, setReady] = useState(false);
+    const [loadLogos, setLoadLogos] = useState(false);
     const [cloneCount, setCloneCount] = useState(5);
     const drawRowsRef = useRef<() => void>(() => {});
     useLayoutEffect(() => { drawRowsRef.current(); }, [cloneCount]);
@@ -27,6 +32,19 @@ export default function Collaborations() {
         observer.observe(sectionRef.current);
         return () => observer.disconnect();
     }, []);
+
+    // The rows begin stacked before measurement. Native per-image lazy
+    // loading can fetch the whole strip in that initial layout. Give the
+    // entire loop a head start from either direction, once per mount.
+    useEffect(() => {
+        const rail = railRef.current;
+        if (!rail || loadLogos) return;
+        const observer = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting)) setLoadLogos(true);
+        }, { rootMargin: '1800px 0px' });
+        observer.observe(rail);
+        return () => observer.disconnect();
+    }, [loadLogos]);
 
     // Modal state
     const [selectedCollab, setSelectedCollab] = useState<Collaborator | null>(null);
@@ -62,6 +80,7 @@ export default function Collaborations() {
         let raf: number | null = null;
         let last = performance.now();
         let paused = false;
+        let keyboardTile: HTMLElement | null = null;
         let armed = false;
         let armTimer: number | null = null;
         let visible = false;
@@ -94,7 +113,7 @@ export default function Collaborations() {
             const dt = Math.max(0.001, (now - last) / 1000);
             last = now;
 
-            if (!paused) offset += DRIFT * dt;
+            if (!paused && !keyboardTile) offset += DRIFT * dt;
 
             offset += velocity * dt;
             const dampingPerSecond = Math.pow(DAMPING, dt * 60);
@@ -102,7 +121,7 @@ export default function Collaborations() {
             if (Math.abs(velocity) < MIN_VEL) velocity = 0;
 
             draw();
-            if (visible && !reduced && (!paused || velocity !== 0)) {
+            if (visible && !reduced && !keyboardTile && (!paused || velocity !== 0)) {
                 raf = requestAnimationFrame(tick);
             }
         };
@@ -111,16 +130,26 @@ export default function Collaborations() {
             if (W > 0) {
                 const rows = rail.querySelectorAll<HTMLElement>('.brands-row');
                 const total = rows.length;
-                const o = wrap(offset);
+                const middle = Math.floor(total / 2);
+                // Exchange the two identical rows while the original owns
+                // keyboard focus. A signed offset also centers early tiles.
+                if (keyboardTile) {
+                    const tile = keyboardTile.parentElement!;
+                    offset = tile.offsetLeft + (tile.offsetWidth - rail.clientWidth) / 2;
+                }
+                const o = keyboardTile ? offset : wrap(offset);
                 for (let i = 0; i < total; i++) {
-                    const baseX = (i - Math.floor(total / 2)) * W;
+                    let slot = i;
+                    if (keyboardTile && i === 0) slot = middle;
+                    else if (keyboardTile && i === middle) slot = 0;
+                    const baseX = (slot - middle) * W;
                     rows[i].style.transform = `translate3d(${baseX - o}px,0,0)`;
                 }
             }
         };
 
         const schedule = () => {
-            const active = visible && !reduced && (!paused || velocity !== 0);
+            const active = visible && !reduced && !keyboardTile && (!paused || velocity !== 0);
             if (active && raf === null) {
                 last = performance.now();
                 raf = requestAnimationFrame(tick);
@@ -136,6 +165,7 @@ export default function Collaborations() {
             // and the page does not scroll until the cursor leaves. Before
             // arming, events fall through so a passer-by keeps scrolling.
             if (!armed) return;
+            keyboardTile?.blur();
             e.preventDefault();
             e.stopPropagation();
             const raw = e.deltaY !== 0 ? e.deltaY : e.deltaX;
@@ -151,7 +181,7 @@ export default function Collaborations() {
             schedule();
         };
 
-        const onEnter = () => {
+        const armOnHover = () => {
             paused = true;
             schedule();
             armTimer = window.setTimeout(() => {
@@ -165,6 +195,11 @@ export default function Collaborations() {
             }, ARM_DELAY_MS);
         };
 
+        const onEnter = () => {
+            // Keyboard scrolling can move the rail under a stationary pointer.
+            if (!keyboardTile) armOnHover();
+        };
+
         const onLeave = () => {
             paused = false;
             if (armTimer) {
@@ -176,9 +211,33 @@ export default function Collaborations() {
             schedule();
         };
 
-        const onFocusIn = () => { paused = true; schedule(); };
-        const onFocusOut = (ev: FocusEvent) => {
-            if (!rail.contains(ev.relatedTarget as Node)) paused = false;
+        // A change of orientation can reflow the timeline above the rail
+        // after the first viewport resize. Observe only while a tile owns focus.
+        const revealTile = () => {
+            if (!keyboardTile || !keyboardTile.matches(':focus-visible')) return;
+            const bounds = keyboardTile.getBoundingClientRect();
+            const edge = document.querySelector('.glass-nav')?.getBoundingClientRect().bottom ?? 0;
+            if (bounds.top < edge || bounds.bottom > innerHeight) {
+                keyboardTile.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});
+            }
+        };
+        const pageResize = new ResizeObserver(revealTile);
+        const onFocusIn = (event: FocusEvent) => {
+            const tile = event.target;
+            if (!(tile instanceof HTMLElement) || !tile.matches('.brand-link[role=button]')) return;
+            keyboardTile = tile;
+            velocity = 0;
+            // A pending hover capture cannot own the page during keyboard traversal.
+            onLeave();
+            draw();
+            pageResize.observe(document.body);
+            revealTile();
+        };
+        const onFocusOut = () => {
+            if (!keyboardTile) return;
+            pageResize.disconnect();
+            keyboardTile = null;
+            draw();
             schedule();
         };
 
@@ -196,11 +255,15 @@ export default function Collaborations() {
             schedule();
         };
         const onPointerMove = (e: PointerEvent) => {
+            if (keyboardTile && !armTimer && e.pointerType === 'mouse' && (e.movementX || e.movementY)) {
+                armOnHover();
+            }
             if (!touch || touch.id !== e.pointerId) return;
             const dx = e.clientX - touch.x;
             const dy = e.clientY - touch.y;
             if (!touch.dragging && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
                 touch.dragging = true;
+                keyboardTile?.blur();
                 suppressClick = true;
                 rail.setPointerCapture(e.pointerId);
             }
@@ -216,12 +279,13 @@ export default function Collaborations() {
             onLeave();
         };
         const onClickCapture = (e: MouseEvent) => {
-            if (!suppressClick) return;
+            if (!suppressClick || e.detail === 0) return;
             e.preventDefault();
             e.stopPropagation();
             suppressClick = false;
         };
 
+        setReady(true);
         drawRowsRef.current = draw;
         compute();
         const stopActivity = observeAnimationActivity(rail, (active, reduce) => {
@@ -243,6 +307,7 @@ export default function Collaborations() {
         rail.addEventListener('pointercancel', onPointerEnd);
         rail.addEventListener('click', onClickCapture, true);
         window.addEventListener('resize', compute);
+        window.addEventListener('resize', revealTile);
 
         return () => {
             stopActivity();
@@ -261,6 +326,8 @@ export default function Collaborations() {
             rail.removeEventListener('pointercancel', onPointerEnd);
             rail.removeEventListener('click', onClickCapture, true);
             window.removeEventListener('resize', compute);
+            window.removeEventListener('resize', revealTile);
+            pageResize.disconnect();
         };
     }, []);
 
@@ -273,12 +340,14 @@ export default function Collaborations() {
                 {/* Brands Rail */}
                 <div className="collab-content">
                     <div className="brands">
-                        <div className="brands-rail" ref={railRef}>
+                        <div className="brands-rail" ref={railRef} onFocusCapture={() => setLoadLogos(true)}>
                             <ul ref={rowRef} className="brands-row">
                                 {collaborators.map((c, idx) => (
                                     <BrandTile
+                                        control={ready}
                                         key={`base-${c.name}-${idx}`}
                                         c={c}
+                                        loadLogo={loadLogos}
                                         onClick={() => openModal(c)}
                                     />
                                 ))}
@@ -290,6 +359,7 @@ export default function Collaborations() {
                                         <BrandTile
                                             key={`clone-${i}-${c.name}-${idx}`}
                                             c={c}
+                                            loadLogo={loadLogos}
                                             onClick={() => openModal(c)}
                                         />
                                     ))}
@@ -437,13 +507,13 @@ export default function Collaborations() {
                             rgba(0, 0, 0, 1) calc(100% - clamp(16px, 3vw, 24px)),
                             rgba(0, 0, 0, 0) 100%
                     );
-                    overflow: hidden;
+                    overflow: clip;
                     user-select: none;
                 }
 
                 .brands-rail {
+                    overflow: clip;
                     position: relative;
-                    overflow: hidden;
                     width: 100%;
                     height: auto;
                     touch-action: pan-y;
@@ -572,6 +642,7 @@ export default function Collaborations() {
                     stroke: rgba(255, 255, 255, 0.92);
                 }
 
+                .brand-link:focus-visible .brand-corner,
                 .brand:hover .brand-corner {
                     opacity: 1;
                     transform: translate(0, 0) scale(1);
@@ -595,6 +666,7 @@ export default function Collaborations() {
                     z-index: 3;
                 }
 
+                .brand-link:focus-visible .brand-caption,
                 .brand:hover .brand-caption {
                     opacity: 1;
                 }
@@ -628,6 +700,17 @@ export default function Collaborations() {
                     }
                 }
 
+                .brands .brand:has(.brand-link:focus-visible),
+                .brand-link:focus-visible img { opacity: 1; }
+
+                .brand .brand-link:focus-visible .brand-card {
+                    opacity: 1;
+                    border-color: #FFD60A;
+                    box-shadow: inset 0 -3px #FFD60A, inset 0 -8px 18px #ffd60a22;
+                    transition: none;
+                }
+                .brand-link:focus-visible .brand-corner svg { stroke: #FFD60A; }
+
                 @media (prefers-reduced-motion: reduce) {
                     .brand, .brand-card, .brand-caption, .brand-corner { transition: none; }
                     .tape-row,
@@ -639,10 +722,6 @@ export default function Collaborations() {
                     }
                     .brand:hover .brand-corner {
                         opacity: 1;
-                    }
-                    .loading-spinner {
-                        animation: none;
-                        border-top-color: rgba(255, 255, 255, 0.3);
                     }
                 }
             `}</style>
@@ -656,42 +735,58 @@ export default function Collaborations() {
  ********************************************************************/
 
 interface BrandTileProps {
+    control?: boolean;
+    loadLogo: boolean;
     c: Collaborator;
     onClick: () => void;
 }
 
-function BrandTile({ c, onClick }: BrandTileProps) {
+function BrandTile({ c, loadLogo, onClick, control: originalReady }: BrandTileProps) {
     // Story-backed tiles are interactive (open the modal); the rest are plain
     // logos — no pointer cursor, no corner "open" glyph, no click handler.
     const interactive = !!c.storySlug;
+    const control = interactive && originalReady;
 
-    const content = c.logo ? (
+    const logo = c.logo && (railSources[c.logo] ?? c.logo);
+    const content = !logo ? (
+        <span className="brand-name">{c.name}</span>
+    ) : loadLogo ? (
         <Image
-            src={c.logo}
+            src={logo}
             alt={c.name}
             fill
             sizes="(max-width: 768px) 40vw, (max-width: 1200px) 25vw, 15vw"
             className="object-contain"
-            priority={false}
+            loading="eager"
         />
     ) : (
-        <span className="brand-name">{c.name}</span>
+        // Only the static reading view consumes this background URL.
+        <span
+            className="brand-placeholder"
+            role="img"
+            aria-label={c.name}
+            style={{ '--brand-art': `url("${logo}")` } as React.CSSProperties}
+        />
     );
 
     return (
         <li className="brand">
             <div
                 className={`brand-link${interactive ? '' : ' no-story'}`}
-                onClick={interactive ? onClick : undefined}
-                role={interactive ? 'button' : undefined}
-                tabIndex={interactive ? 0 : undefined}
-                aria-label={interactive ? `Open ${c.name} collaboration story` : undefined}
+                onClick={interactive ? e => {
+                    if (control && e.detail === 0) e.currentTarget.focus();
+                    onClick();
+                } : undefined}
+                role={control ? 'button' : undefined}
+                aria-haspopup={control ? 'dialog' : undefined}
+                tabIndex={control ? 0 : undefined}
+                aria-label={control ? `Open ${c.name} collaboration story` : undefined}
                 onKeyDown={
-                    interactive
+                    control
                         ? (e) => {
                               if (e.key === 'Enter' || e.key === ' ') {
                                   e.preventDefault();
-                                  onClick();
+                                  if (!e.repeat) onClick();
                               }
                           }
                         : undefined
