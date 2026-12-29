@@ -1,50 +1,51 @@
 {
   "task": {
-    "id": "2026-12-28-contact-title",
-    "date": "2026-12-28",
-    "title": "Contact title · Complete reveal at the page limit",
+    "id": "2026-12-29-media-backdrop",
+    "date": "2026-12-29",
+    "title": "Media overlays · Firefox rotation correction",
     "productionTestsRepeated": true,
-    "summary": "Stage 9F is approved and closed. Contact now types the full closing invitation even when the page ends before the usual completion threshold. Stop before Stage 10.",
+    "summary": "Removed only the full-screen blur in the photograph, Promo and Press overlays. The 98% black backdrops, button blur, motion and project header remain intact. Awaiting external review.",
     "changes": [
-      "Added a Contact-only page-end callback to the shared title scroll sample. Preserved the original 80% completion rule, reverse typing and reduced motion.",
-      "Added focused regression checks and updated all six guides. Footer, spacing, scroll controller and other sections remain unchanged."
+      "Verified the working files against the previous review build. Three blur declarations removed. All 204 other build inputs matched.",
+      "Updated six guides and included matched screenshots, animation measurements and a focused source patch."
     ],
     "results": [
-      "Reproduced 12 of 17 glyphs at 768 × 1024. All 22 final profiles reached 17/17 in normal and reduced motion. All measured layout bounds matched.",
-      "Isolated production build and export verification passed. TypeScript and scoped lint passed. Reverse input, End, direct Contact entry, orientation and motion preference changes passed."
+      "Firefox reached 33 intermediate samples per turn on the 299% panned photograph, up from 6–7. Both videos and both image states matched the header. Edge maintained 33.",
+      "Eight screenshot pairs showed no meaningful visual change. Close pixels matched exactly. Controlled local video decoding and seven simulated player groups passed.",
+      "Pinned production build, export verification, TypeScript and scoped ESLint passed. Eight existing warnings remain."
     ],
     "decisions": [
-      "Retain the Stage 9F storage exception for future independent backup. E02 stays open, B06 and D06 held, V10 closed. Stop before Stage 10."
+      "Retain the local 10px filters and 300ms turn. Keep Stage 9F closed with its storage exception. Stop before Stage 10."
     ],
     "limitations": [
-      "Local Edge and emulated touch. No physical-device or cross-browser certification. The eight existing build warnings and earlier publication findings remain."
+      "Headless Firefox and Edge used clean profiles. Native screen presentation, owner tab load and live Vimeo playback remain unverified."
     ],
     "questions": [
-      "Does the closing sequence feel right on the target tablet when approaching the footer and reversing before completion?"
+      "Does the Close rotation now match the project header in the original Firefox session?"
     ],
     "links": [
       {
-        "label": "Native comparisons and responsive table",
-        "path": "deliverables/contact-title/index.html"
+        "label": "Matched screenshots and zoom comparison",
+        "path": "deliverables/media-backdrop/index.html"
       },
       {
-        "label": "Cause, correction and verification",
-        "path": "deliverables/contact-title/REPORT.md"
+        "label": "Findings and scope",
+        "path": "deliverables/media-backdrop/REPORT.md"
       },
       {
-        "label": "Measurements and production records",
-        "path": "deliverables/contact-title/checks.json"
+        "label": "Three source edits",
+        "path": "deliverables/media-backdrop/backdrop.patch"
       },
       {
-        "label": "Focused source diff",
-        "path": "deliverables/contact-title/contact.patch"
+        "label": "Measurements",
+        "path": "deliverables/media-backdrop/measurements.json"
       },
       {
-        "label": "Preservation inventory",
-        "path": "deliverables/contact-title/changes.json"
+        "label": "Input verification",
+        "path": "deliverables/media-backdrop/changes.json"
       },
       {
-        "label": "Canonical handover",
+        "label": "Current handover",
         "path": "docs/HANDOVER.md"
       }
     ]
@@ -705,6 +706,18 @@
     {
       "date": "2026-12-28",
       "text": "Stage 9F approved and closed with the external-backup exception retained. Contact completion corrected at the page limit. Normal and reduced motion passed across 22 profiles. Stage 10 remains unstarted."
+    },
+    {
+      "date": "2026-12-28",
+      "text": "Promo and Press Close targets stabilized. Photo zoom and pan, native project video, responsive hover, touch and reduced motion checked locally. Awaiting external review."
+    },
+    {
+      "date": "2026-12-28",
+      "text": "Firefox slowdown isolated to the viewport-wide blur in temporary controls. No additional production edits. Stable hover and visual smoothness are separate checks."
+    },
+    {
+      "date": "2026-12-29",
+      "text": "Removed only the three full-screen media backdrop filters. Firefox and Edge matched the project header during focused checks. Eight screenshot pairs compared. External review pending."
     }
   ],
   "upload": {
@@ -1694,14 +1707,14 @@
       }
     ],
     "implementationChanges": {
-      "taskId": "2026-12-28-contact-title",
-      "path": "deliverables/contact-title/changes.json"
+      "taskId": "2026-12-29-media-backdrop",
+      "path": "deliverables/media-backdrop/changes.json"
     }
   },
   "artifactRoots": [
     {
-      "source": "audit/2026-12-28/contact-title/evidence",
-      "target": "deliverables/contact-title"
+      "source": "audit/2026-12-29/media-backdrop/evidence",
+      "target": "deliverables/media-backdrop"
     },
     {
       "source": "public/logos/rail",

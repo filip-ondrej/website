@@ -1,16 +1,18 @@
-# Contact title handover · 28 December 2026
+# Media backdrop handover · 29 December 2026
 
-**Stage 9F is approved and closed. Stop before Stage 10.** The Contact correction is ready for review. Keep the documented storage exception for future external backup. No commit, push or deployment. [Decisions and outstanding findings](ROADMAP.md) · [Workflow](../AGENTS.md#mandatory-ownerexternal-review-handover) · [Build and checks](../README.md#development-and-verification).
+**Stage 9F is approved and closed. Stop before Stage 10.** The media Close correction awaits external review. Keep the documented storage exception for future external backup. No commit, push or deployment. [Decisions and outstanding findings](ROADMAP.md) · [Workflow](../AGENTS.md#mandatory-ownerexternal-review-handover) · [Build and checks](../README.md#development-and-verification).
 
 ## What changed
 
-At 768 × 1024 the previous title reached only 74.6% of its scroll animation. The last five glyphs never appeared. A direct jump could also miss the entry observer entirely. Contact now uses the existing completion state when the document ends or the normal 80% threshold is reached. Typing, pre-completion reversal, the final cursor, spacing, footer and controller retain their existing behavior.
+Removed the full-screen backdrop filter from the photograph, Promo and Press overlays. Each retains 98% black, a stationary Close target and the 10px local face blur. No change to the 300ms rotation, project header, zoom and pan, players or dismissal handlers. The earlier video corner correction is part of the comparison baseline.
 
 ## Verification
 
-The pinned isolated production builds reproduced the defect and verified the correction. In 22 matched profiles, all 17 glyphs appeared in normal and reduced motion. Document height and the title, wrapper, footer and frame bounds matched the earlier build. The [focused checks](../README.md#contact-title-verification) also covered the End key, reverse motion, reduced motion before scrolling, orientation change and direct fragment entry. Evidence is under audit/2026-12-28/contact-title/evidence in private storage.
+**Verified locally.** At 1920 × 980, Firefox 162 rose from 6–7 intermediate samples on the panned 299% photograph and 8–9 on video entry to 33 throughout. Edge 159 retained 33. Both matched the project header on entry and exit. The eight settled screenshot pairs had identical button pixels and a maximum difference of 5/255 per color channel anywhere.
 
-The earlier sitewide verification and 24 publication findings remain on record. The Contact checks used local Edge with emulated touch. Physical-device, live delivery, provider and deployment verification remain separate.
+The [focused checks](../README.md#media-close-verification), matched images and three-declaration patch are in audit/2026-12-29/media-backdrop/evidence. The previous diagnosis, rapid reversal, reduced motion and touch checks remain in audit/2026-12-28/media-close/evidence. The earlier Contact correction and its 22-profile results remain recorded in the roadmap and audit/2026-12-28/contact-title/evidence.
+
+Both headless browsers also exercised rotation during controlled local WebM playback. All seven simulated video checks passed in Edge. Physical presentation, live Vimeo playback and the earlier 24 publication findings remain separate.
 
 ## Recovery
 
@@ -24,4 +26,4 @@ See audit/2026-12-28/stage-9f2-retry/evidence/REPORT.md in private storage. Keep
 
 ## Review priorities
 
-Review the normal-motion tablet comparison and the keyboard sequence. Keep E02 open, B06 and D06 held, V10 closed and all [publication gates](ROADMAP.md#publication) in force. The unresolved Windows access restriction belongs to the future independent backup.
+Review the turn at a corner, including when entering by keyboard first. Keep E02 open, B06 and D06 held, V10 closed and all [publication gates](ROADMAP.md#publication) in force. The unresolved Windows access restriction belongs to the future independent backup.

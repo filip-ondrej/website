@@ -196,7 +196,11 @@ Copy/media rules and provisional facts are in [CONTENT_GUIDE.md](CONTENT_GUIDE.m
 
 **17 December 2026.** Preferred supersedes Proposed. Reuse src/app/motion.css for settling, lift, edge, control, dim, gallery, word, scrim, zoom and turn timings. Keep local delays and staggers with the component. Use src/lib/layerExit.ts for the 300 ms story and 250 ms media exits. Keep the active layer mounted through exit. Reduced motion bypasses exits and removes delays. The story bar follows scroll immediately. Keep ProgressLine, timeline captions, loading, PromoVideo and automatic schedules independent. This supersedes earlier motion and test-route status notes.
 
-**18 December 2026.** The shared photo viewer now rotates the square and X together. The bordered square, background, keyboard focus outline and SVG turn together 90° on hover with --motion-turn. The transparent button keeps its 44 px hit area stationary. This supersedes glyph-only rotation in the shared photo viewer.
+Photo, Promo and Press use the existing 98% black full-screen backdrop without blur. Keep the 10px blur on each Close face and the narrow project header. Preserve the backdrop fade and the media entrance and exit.
+
+Photo, Promo and Press keep a stationary transparent Close button. Its inner face turns the border, fill and X together through 90° about the center. Use `--motion-turn` (300ms, cubic-bezier(.23,1,.32,1)) both ways, with no animated travel under reduced motion. Retain the photograph’s SVG and inset focus outline, the videos’ line glyphs and native button focus, and Press’s hover-capable device rule.
+
+Photo and Promo use the 44px control token. Press retains `clamp(32px, 4.9vmin, 44px)`. Keep the top and right insets at `clamp(12px, 2.2vmin, 20px)` with Promo’s 12px override through 768px. The story header keeps its own smaller face.
 
 Keep the single-row story header. In the four-chapter layout only, below 304px of inner width, taper gaps from 5 to 2px and horizontal button padding from 4 to 2px over 15px. Retain label type and the 44px minimum targets. The 28–32px bordered Close face turns within its fixed 44px button at the original center.
 

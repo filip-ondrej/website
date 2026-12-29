@@ -76,6 +76,8 @@ Keep one keyed SharedStoryModal session per story. Use domain adapters, stable c
 
 ## Startup and media
 
+Keep the media Close button stationary and outside the animated lightbox. Only its pointer-transparent inner face turns. Keep the photo, Promo and Press sizing and hover policies local. Do not animate the hit area or attach a second rotation to the X. Keep the full-screen backdrops free of blur. Retain the local Close face and project header filters. See [media Close checks](README.md#media-close-verification).
+
 Keep the startup cover before the site wrapper in the HTML stream. Its adjacent inert sibling enables the cover. Preserve parser escape, static reading, lock ownership and reveal timing. For the timeline gold line, help face, short desktop teaser and two Contact gold words, use the existing visibility policy and pause their CSS loops in place. Preserve the cursor, typewriter and timeline behavior. Test real first paint on throttled HTML and distinguish covered shifts, loader movement and exposed page movement. Use [the P05 checks](README.md#stage-9b13-verification).
 
 Startup owns one shared lock while mounted. Keep the initial guard bounded, the static HTML readable without scripts and the site inert only through reveal. Never clear another owner’s lock, restore a temporary overflow value or delay unlock until the fade ends. Preserve the prior reproduction and run the [startup checks](README.md#stage-9b3-verification) against an identified export for related changes. Test real keyboard entry separately from synthetic overlap.

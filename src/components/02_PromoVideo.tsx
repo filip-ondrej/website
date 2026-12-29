@@ -356,7 +356,6 @@ export default function ScrollVideo({
                         alignItems: 'center',
                         justifyContent: 'center',
                         animation: 'fadeIn 0.3s ease-out',
-                        backdropFilter: 'blur(10px)',
                     }}
                     onClick={handleBackdropClick}
                     onWheel={(e) => e.preventDefault()}
@@ -399,8 +398,10 @@ export default function ScrollVideo({
                         onClick={() => setIsFullscreen(false)}
                         aria-label="Close video"
                     >
-                        <span className="close-line" />
-                        <span className="close-line" />
+                        <span className="viewer-close-face" aria-hidden="true">
+                            <span className="close-line" />
+                            <span className="close-line" />
+                        </span>
                     </button>
                 </div>
             )}
@@ -441,20 +442,37 @@ export default function ScrollVideo({
                     z-index: 1;
                     width: var(--r-control-min);
                     height: var(--r-control-min);
+                    padding: 0;
+                    border: 0;
+                    background: transparent;
+                    cursor: pointer;
+                }
+
+                /* Only the face turns. Its corners never change the hover target. */
+                .viewer-close-face {
+                    position: absolute;
+                    inset: 0;
+                    pointer-events: none;
                     background: rgba(0, 0, 0, 0.7);
                     border: 1px solid rgba(255, 255, 255, 0.2);
-                    cursor: pointer;
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+                    transition: transform var(--motion-turn), background-color var(--motion-turn),
+                                border-color var(--motion-turn);
                     backdrop-filter: blur(10px);
                 }
 
-                .close-btn:hover {
+                .close-btn:hover .viewer-close-face {
                     background: rgba(0, 0, 0, 0.9);
                     border-color: rgba(255, 255, 255, 0.5);
                     transform: rotate(90deg);
+                }
+
+                .close-btn:focus-visible { outline: none; }
+                .close-btn:focus-visible .viewer-close-face {
+                    outline: 1px auto;
+                    outline-color: -webkit-focus-ring-color;
                 }
 
                 .close-line {

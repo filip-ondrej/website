@@ -38,6 +38,8 @@ The two `load*.ts` functions fetch public Markdown and parse frontmatter with gr
 
 ## Story and media conventions
 
+- Keep the accessible names “Close photograph”, “Close video” (Promo) and “Close” (Press and story header) on their buttons. The rotating X is decorative. Project videos use native controls and fullscreen. The local robotics clip is a development example only.
+- The [media backdrop](STYLE_GUIDE.md#motion-dialogs-and-interaction-contracts) belongs to the viewer. Keep original photographs, captions and player URLs intact. No blurred image variants or baked-in darkening are needed.
 - Public paths begin `/images/…`, `/timeline/…`, etc.; the corresponding files live under `public/`. Keep source PNG/JPG files even when runtime selects WebP.
 - `npm run img` currently covers hero layers and footer year images. It writes neighboring WebPs; it is not an all-project image pipeline.
 - Achievement/project stories support literal **`![IMAGE-1]`** tokens through their paragraph renderers. Indices access `images[n]` directly: `images[0]` is the hero, `IMAGE-1` is the next image. Story entries can use `path#caption`; that legacy encoding is not a universal gallery/hero convention.

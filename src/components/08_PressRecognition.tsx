@@ -1033,7 +1033,6 @@ export default function Recognition() {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        backdropFilter: 'blur(10px)',
                     }}
                     onClick={handleBackdropClick}
                 >
@@ -1074,8 +1073,10 @@ export default function Recognition() {
                         onClick={closeFullscreen}
                         aria-label="Close"
                     >
-                        <span className="recogCloseLine" />
-                        <span className="recogCloseLine" />
+                        <span className="viewer-close-face" aria-hidden="true">
+                            <span className="recogCloseLine" />
+                            <span className="recogCloseLine" />
+                        </span>
                     </button>
 
                     <style jsx>{`
@@ -1123,14 +1124,30 @@ export default function Recognition() {
                             z-index: 1;
                             width: clamp(32px, 4.9vmin, 44px);
                             height: clamp(32px, 4.9vmin, 44px);
+                            padding: 0;
+                            border: 0;
+                            background: transparent;
+                            cursor: pointer;
+                        }
+
+                        .viewer-close-face {
+                            position: absolute;
+                            inset: 0;
+                            pointer-events: none;
                             background: rgba(0, 0, 0, 0.7);
                             border: 1px solid rgba(255, 255, 255, 0.2);
-                            cursor: pointer;
                             display: flex;
                             align-items: center;
                             justify-content: center;
-                            transition: all var(--motion-turn);
+                            transition: transform var(--motion-turn), background-color var(--motion-turn),
+                                        border-color var(--motion-turn);
                             backdrop-filter: blur(10px);
+                        }
+
+                        .recogCloseBtn:focus-visible { outline: none; }
+                        .recogCloseBtn:focus-visible .viewer-close-face {
+                            outline: 1px auto;
+                            outline-color: -webkit-focus-ring-color;
                         }
 
                         .recogCloseLine {
@@ -1150,7 +1167,7 @@ export default function Recognition() {
                         }
 
                         @media (hover: hover) {
-                            .recogCloseBtn:hover {
+                            .recogCloseBtn:hover .viewer-close-face {
                                 background: rgba(0, 0, 0, 0.9);
                                 border-color: rgba(255, 255, 255, 0.5);
                                 transform: rotate(90deg);

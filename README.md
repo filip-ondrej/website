@@ -87,6 +87,16 @@ Keep `public/__forms.html` and `src/app/collaborate/ProposalForm.tsx` synchroniz
 
 ## Focused regression protocols
 
+### Media Close verification
+
+In Firefox and Edge, compare intermediate animation-frame samples on entry and exit with the project header at the same viewport. Check the full-screen overlay for a 98% black background and no backdrop filter. The Close face and project header retain their local 10px blur. Record the actual image transform after zoom and pan. Stable hover and a completed transition alone do not establish smooth motion.
+
+For the 1920 × 980 comparison, enlarge the Thailand photograph, press = six times and drag 115px right and 60px down. Confirm about 299% zoom. Compare settled captures against the previous build in the same browser at the same scroll position. Inspect the photograph, controls and exposed dark margins separately. Report player fixtures separately from live footage.
+
+Use a [verified isolated export](#development-and-verification). Open a project photograph, Promo and Press. With a mouse, hold two CSS pixels inside each corner and at each edge midpoint. Repeat pointer moves at the same point during the turn. Check `elementFromPoint` throughout, since a stationary pointer can miss a temporary loss of coverage. Expect one forward and one reverse transform transition on the face, a constant button rectangle and a fixed center. Reverse mid-turn and reopen each viewer.
+
+Repeat after zooming and dragging the photograph. Check keyboard focus, Enter, Escape, focus return, touch dismissal and reduced motion. Compare 1440 × 900, 768 × 1024 and 390 × 844. For project video use the separate development route `/test/consolidation?domain=project&blocks`. Play the local WebM, enter and leave native fullscreen, then check the story Close control. Local overlay checks do not establish Vimeo playback.
+
 ### Contact title verification
 
 From a [verified isolated export](#development-and-verification), run each command separately. The default matrix covers phone through ultrawide sizes and emulated touch. The classic run adds a visible scrollbar and the footer layout boundary. The entry run starts with reduced motion before scrolling, restores normal motion, checks each remaining glyph after End, resizes the viewport and opens the Contact fragment from another page.
