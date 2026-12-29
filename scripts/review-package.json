@@ -1,48 +1,95 @@
 {
   "task": {
-    "id": "2026-12-29-media-backdrop",
+    "id": "2026-12-29-stage-10b1",
     "date": "2026-12-29",
-    "title": "Media overlays · Firefox rotation correction",
-    "productionTestsRepeated": true,
-    "summary": "Removed only the full-screen blur in the photograph, Promo and Press overlays. The 98% black backdrops, button blur, motion and project header remain intact. Awaiting external review.",
+    "title": "Stage 10B.1 · Content folders and initial migration",
+    "productionTestsRepeated": false,
+    "summary": "The new frontend/content tree contains the editable portfolio copy. Production still reads the original files. Stop here for owner review.",
     "changes": [
-      "Verified the working files against the previous review build. Three blur declarations removed. All 204 other build inputs matched.",
-      "Updated six guides and included matched screenshots, animation measurements and a focused source patch."
+      "Populated eight sections, shared site settings, 50 Markdown records and examples, 12 JSON files and a practical editing guide. Synchronized all six project guides.",
+      "Copied 30 originals into the appropriate folders. Preserved archive comparisons, 13 placeholder projects, five provisional Press items and the Boyser sample separately."
     ],
     "results": [
-      "Firefox reached 33 intermediate samples per turn on the 299% panned photograph, up from 6–7. Both videos and both image states matched the header. Edge maintained 33.",
-      "Eight screenshot pairs showed no meaningful visual change. Close pixels matched exactly. Controlled local video decoding and seven simulated player groups passed.",
-      "Pinned production build, export verification, TypeScript and scoped ESLint passed. Eight existing warnings remain."
+      "Reconciled four projects, 17 archive rows, 52 events, two achievements, 17 partners, the gallery and proposal form. The ledgers cover 130 mappings and 338 text locations.",
+      "All original media SHA-256 comparisons passed. The 93 files add 56,304,240 bytes. All 309 protected file hashes matched and the in-memory CSS comparison was identical."
     ],
     "decisions": [
-      "Retain the local 10px filters and 300ms turn. Keep Stage 9F closed with its storage exception. Stop before Stage 10."
+      "Use quoted year or year-month dates, sizes 1–3 and optional homepage slots 1–3. Keep the existing interlocking layout for future size, date and slug ordering.",
+      "Preserve provisional facts, legacy bodies, separate Hero layers and shared photo ownership. Keep current production sources intact until a separately approved switch."
     ],
     "limitations": [
-      "Headless Firefox and Edge used clean profiles. Native screen presentation, owner tab load and live Vimeo playback remain unverified."
+      "22 local media and CV targets remain absent. The linked legacy template and unverified video remain open. Original media is in full REVIEW. The ZIP includes the inventory, hashes and verbatim template source alongside the annotated template.",
+      "Focused source and structure checks only. No new production build, browser, performance or live provider tests. The new files do not drive the site."
     ],
     "questions": [
-      "Does the Close rotation now match the project header in the original Firefox session?"
+      "Which project galleries and disputed dates or claims should be retained after review?",
+      "Which missing files, Press replacements and portrait are approved for eventual publication?",
+      "How should authors express the 18 story blocks in 10B.2?"
     ],
     "links": [
       {
-        "label": "Matched screenshots and zoom comparison",
-        "path": "deliverables/media-backdrop/index.html"
+        "label": "Migration report and review decisions",
+        "path": "deliverables/stage-10b1/REPORT.md"
       },
       {
-        "label": "Findings and scope",
-        "path": "deliverables/media-backdrop/REPORT.md"
+        "label": "Complete content tree and file hashes",
+        "path": "deliverables/stage-10b1/inventory.json"
       },
       {
-        "label": "Three source edits",
-        "path": "deliverables/media-backdrop/backdrop.patch"
+        "label": "Record destinations and story comparisons",
+        "path": "deliverables/stage-10b1/migration.json"
       },
       {
-        "label": "Measurements",
-        "path": "deliverables/media-backdrop/measurements.json"
+        "label": "Originals, shared uses, missing targets and retained files",
+        "path": "deliverables/stage-10b1/assets.json"
       },
       {
-        "label": "Input verification",
-        "path": "deliverables/media-backdrop/changes.json"
+        "label": "Text by source line",
+        "path": "deliverables/stage-10b1/copy.json"
+      },
+      {
+        "label": "Section counts and verification",
+        "path": "deliverables/stage-10b1/parity.json"
+      },
+      {
+        "label": "Protected source hashes",
+        "path": "deliverables/stage-10b1/unchanged.json"
+      },
+      {
+        "label": "CSS comparison",
+        "path": "deliverables/stage-10b1/css.json"
+      },
+      {
+        "label": "Unmodified authoring template text",
+        "path": "deliverables/stage-10b1/template-source.json"
+      },
+      {
+        "label": "Current changed paths",
+        "path": "deliverables/stage-10b1/changes.json"
+      },
+      {
+        "label": "Editing guide",
+        "path": "deliverables/content/README.md"
+      },
+      {
+        "label": "Rescue Line project",
+        "path": "deliverables/content/projects/robocup-line/project.md"
+      },
+      {
+        "label": "Sydney archive comparison",
+        "path": "deliverables/content/_fixtures/archive/sydney-2019/override.md"
+      },
+      {
+        "label": "Sydney achievement",
+        "path": "deliverables/content/journey/achievements/2019-06-sydney/achievement.md"
+      },
+      {
+        "label": "MTEC organisation and story",
+        "path": "deliverables/content/collaborations/mtec/collaboration.md"
+      },
+      {
+        "label": "Provisional Press example",
+        "path": "deliverables/content/_fixtures/press/a/press.md"
       },
       {
         "label": "Current handover",
@@ -718,11 +765,23 @@
     {
       "date": "2026-12-29",
       "text": "Removed only the three full-screen media backdrop filters. Firefox and Edge matched the project header during focused checks. Eight screenshot pairs compared. External review pending."
+    },
+    {
+      "date": "2026-12-29",
+      "text": "Stage 10A assessed section-based authoring, 115 public files, project ordering and all 18 modal blocks. No migration. Approved for 10B.1."
+    },
+    {
+      "date": "2026-12-29",
+      "text": "Stage 10B.1 populated eight authoring sections with 63 text files and 30 verified originals. Preserved all fixtures and 22 missing targets. Production unchanged. Stop for owner review."
     }
   ],
   "upload": {
     "targetBytes": 20000000,
     "exclude": [
+      {
+        "pattern": "deliverables/content/**/images/**",
+        "reason": "Full REVIEW retains the original media. See deliverables/stage-10b1/assets.json and inventory.json for paths, sizes and paired SHA-256 hashes."
+      },
       {
         "pattern": "deliverables/home-rhythm/*.webp",
         "reason": "Previous captures remain in full REVIEW. The new paired plates include that baseline, each crossing, visible edges and individual clearances."
@@ -1707,14 +1766,18 @@
       }
     ],
     "implementationChanges": {
-      "taskId": "2026-12-29-media-backdrop",
-      "path": "deliverables/media-backdrop/changes.json"
+      "taskId": "2026-12-29-stage-10b1",
+      "path": "deliverables/stage-10b1/changes.json"
     }
   },
   "artifactRoots": [
     {
-      "source": "audit/2026-12-29/media-backdrop/evidence",
-      "target": "deliverables/media-backdrop"
+      "source": "audit/2026-12-29/stage-10b1/evidence",
+      "target": "deliverables/stage-10b1"
+    },
+    {
+      "source": "content",
+      "target": "deliverables/content"
     },
     {
       "source": "public/logos/rail",

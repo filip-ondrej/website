@@ -236,7 +236,8 @@ function portableText(entry, text) {
         text = text.replace(/https?:\/\/(?:127\.0\.0\.1|localhost):\d+[^\s)<]*/g, 'local-preview-unavailable-in-portable-export');
         // Global instruction source uses an absolute command on the owner's
         // machine; the portable copy points to the included corresponding file.
-        text = text.replace(/[A-Za-z]:[\\/][^\s`"<>)]*/g, original => {
+        // Match a drive letter, never the final letter of an https:// URL.
+        text = text.replace(/\b[A-Za-z]:[\\/][^\s`"<>)]*/g, original => {
             const source = path.resolve(original.replaceAll('\\', '/')), dest = destinationOf(source);
             entry.transforms.push('Machine-specific instruction path rebased/omitted');
             return dest ? relative(entry.destination, dest) : '[machine-specific location omitted]';
@@ -261,7 +262,7 @@ function portableText(entry, text) {
                 entry.transforms.push('Absolute provenance path normalized; measured values retained');
                 return dest ? relative(entry.destination, dest) : '[machine-specific provenance omitted]';
             }
-            return value.replace(/[A-Za-z]:[\\/][^\s"<>]*/g, '[machine-specific provenance omitted]');
+            return value.replace(/\b[A-Za-z]:[\\/][^\s"<>]*/g, '[machine-specific provenance omitted]');
         };
         // Package/lock/config copies are review source and retain exact bytes.
         if (!inside(path.join(root, 'scripts'), entry.source) && !['package.json', 'package-lock.json', 'tsconfig.json'].includes(path.basename(entry.source))) text = JSON.stringify(normalize(JSON.parse(text.replace(/^\uFEFF/, ''))), null, 2) + '\n';

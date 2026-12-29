@@ -1,0 +1,19 @@
+{
+  "label": "Hero",
+  "introduction": "[00] Introduction",
+  "title": [
+    "ARE YOU ALSO",
+    "THINKING ABOUT",
+    "ROBOTS?"
+  ],
+  "subtitle": [
+    "Filip Ondrej — 10 years winning robotics World Championships.",
+    "The trophies were practice. The company is the point."
+  ],
+  "layers": [
+    "images/filip-layer-1.png",
+    "images/filip-layer-2.png",
+    "images/filip-layer-3.png",
+    "images/filip-layer-4.png"
+  ]
+}

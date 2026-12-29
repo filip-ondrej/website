@@ -1,0 +1,18 @@
+{
+  "statement": {
+    "top": "Think You Know What",
+    "mid": "‘Dedicated’",
+    "botLeft": "Looks Like?",
+    "botGold": "Watch This."
+  },
+  "labels": {
+    "statement": "Intro title",
+    "preview": "Background video",
+    "play": "Play promo video",
+    "dialog": "Promo video",
+    "video": "Fullscreen video",
+    "close": "Close video"
+  },
+  "backgroundVideoUrl": "https://vimeo.com/1132746110",
+  "fullscreenVideoUrl": "https://vimeo.com/1132746110"
+}

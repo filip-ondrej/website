@@ -110,6 +110,8 @@ Keep the graph’s original label positions, impact colors, motion and transpare
 
 ## Projects and archive
 
+**Stage 10B.1 authoring copy.** The [working files](../content/README.md) preserve title groups, caption roles, independent Hero layers and slide focus. The site still renders the same inputs. Future size, date and slug ordering applies before interlocking. Preserve within-size order and the existing layout across sizes. The earlier packing study did not validate a new visual order. See [handover](HANDOVER.md#stage-10b1).
+
 Keep three featured tiles plus the single archive link. Use 1:1 cards, 16:9 cover crops, spare caption height, color-only tag transitions, 44px controls, 450ms dissolve, 5×5 neutral mosaic and gold invitation. Preserve shorter copy, hover and keyboard operation, focal points, full original story assets and downloads.
 
 **20 December 2026.** The centred register and square matrix share tracks. Preserve equal outer spacing around the register, the 1.03x lift and the vertical content rail into the footer. The 3, 5, 6, 8, 9, 10 and 12 column layouts start at container widths of 0, 33, 50, 74, 108, 120 and 135rem. Keep 16:9 flagship and 3:2 smaller frames. Compact cards have two text rows and gallery controls only in the story.

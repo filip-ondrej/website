@@ -2,6 +2,8 @@
 
 [Working rules](AGENTS.md) · [Design](docs/STYLE_GUIDE.md) · [Authoring](docs/CONTENT_GUIDE.md) · [Roadmap](docs/ROADMAP.md) · [Handover](docs/HANDOVER.md)
 
+Stage 9 is complete and Stage 10A is approved. [Stage 10B.1](docs/HANDOVER.md#stage-10b1) put the [authoring files](content/README.md) in `frontend/content/`. Editing them has no effect on the website yet. The production source map and commands below still apply. Stop for owner review before 10B.2.
+
 ## Development and verification
 
 Run repository commands from this directory (`filipondrej-site/frontend`), not the JetBrains agent directory. Confirm with `git rev-parse --show-toplevel`.

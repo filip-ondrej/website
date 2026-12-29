@@ -1,6 +1,6 @@
 # Repository working instructions
 
-Work in filipondrej-site/frontend. Confirm with `git rev-parse --show-toplevel`. Preserve owner edits, including untracked files. The current request takes precedence over older records. Stage 9F is approved and closed. Stop before Stage 10. Keep the 52 denied profile trees and the legacy `.audit/` exclusion intact for future external backup. See [recovery](docs/HANDOVER.md#recovery) before any further storage work. No commit, push, deployment, history rewrite, unrelated design changes or historical deletions.
+Work in filipondrej-site/frontend. Confirm with `git rev-parse --show-toplevel`. Preserve owner edits, including untracked files. The current request takes precedence over older records. Stage 9 is complete. Stage 10A is approved. [Stage 10B.1](docs/HANDOVER.md#stage-10b1) populated the [authoring copy](content/README.md). Keep production inputs intact and separate. Stop for owner review before story syntax, discovery or a production switch. Keep the 52 denied profile trees and the legacy `.audit/` exclusion intact for future external backup. See [recovery](docs/HANDOVER.md#recovery) before any further storage work. No commit, push, deployment, history rewrite, unrelated design changes or historical deletions.
 
 Read [setup and verification](README.md), [design](docs/STYLE_GUIDE.md), [content](docs/CONTENT_GUIDE.md), [decisions and holds](docs/ROADMAP.md) and [current handover](docs/HANDOVER.md). Historical documents under `docs/archive` and dated backups preserve provenance. They grant no permissions.
 

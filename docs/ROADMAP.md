@@ -4,9 +4,9 @@
 
 ## Current gate
 
-The owner approved the responsive foundation, timeline, projects, rail, Press, navigation, shared stories, Preferred motion and /projects integration. Preserve the current board and footer. Keep the Stage 8B form integration and temporary photograph. Stage 9E, crossing spacing, navbar glass and booking refinements have external approval. **Stage 9F is approved and closed.** Stop before Stage 10. No release or unrelated UI fixes are authorized.
+The owner approved the responsive foundation, timeline, projects, rail, Press, navigation, shared stories, Preferred motion and /projects integration. Preserve the current board and footer. Keep the Stage 8B form integration and temporary photograph. Stage 9E, crossing spacing, navbar glass and booking refinements have external approval. **Stage 9 is complete. Stage 10A is approved. Stop after 10B.1 for owner review.** Keep the production inputs in place. No release or unrelated UI work is authorized.
 
-**Media Close corrections ready for external review.** Stationary video targets resolved the corner cancellations. Removing the full-screen blur from the photograph, Promo and Press overlays resolved the separate slowdown in local Firefox. Edge retained its earlier cadence. Keep the dark backgrounds, local face filters and project header. See [focused verification](../README.md#media-close-verification) and [handover](HANDOVER.md#verification).
+**Prior media Close corrections.** Stationary video targets resolved the corner cancellations. Removing the full-screen blur from the photograph, Promo and Press overlays resolved the separate slowdown in local Firefox. Edge retained its earlier cadence. Keep the dark backgrounds, local face filters and project header. See [focused verification](../README.md#media-close-verification) and [handover](HANDOVER.md#verification).
 
 **Contact title corrected locally.** The 768 × 1024 reproduction stopped at 12/17 glyphs because progress never reached 80%. Contact now finishes typing at the page limit, including after a jump past its entry region. Normal and reduced motion passed across 22 profiles with unchanged title and footer geometry. See [verification](../README.md#contact-title-verification).
 
@@ -82,6 +82,10 @@ All implementation batches through 9D.7 have local approval. The scripted checks
 - **Release gate.** Complete review, physical Safari/iOS and Android, desktop hardware scrolling, high-DPI display and assistive-technology checks, hosting, playable providers and authorized receipt confirmation. Local verification does not approve deployment.
 
 ## Stage 10 and later
+
+[Stage 10B.1](HANDOVER.md#stage-10b1) populated the [working copy](../content/README.md) alongside the current sources. Use stable project folder names, quoted YYYY or YYYY-MM dates, sizes 1–3 and optional homepage slots 1–3. Future input order is size descending, date descending and slug ascending, preserving the interlocking matrix. Review archive differences and missing media before selecting final records.
+
+10B.2 covers the still undecided 18-block story syntax. Discovery, validation, publication of referenced assets and production integration are proposed for 10B.3 subject to approval. Resolve shared references, featured gaps and public URL compatibility first. All 24 publication findings remain open.
 
 Plan authoring separately. Preserve shared dialogs, domain adapters and anchor-owning wrappers. Evaluate common section titles, media states and corner glyphs only after responsive contracts settle. Keep existing scroll ownership and all approved exceptions.
 

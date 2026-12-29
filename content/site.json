@@ -1,0 +1,78 @@
+{
+  "name": "Filip Ondrej",
+  "language": "en",
+  "metadata": {
+    "title": "Filip Ondrej",
+    "description": "Filip Ondrej — 10 Years of Robotics Portfolio"
+  },
+  "navigation": {
+    "name": "FILIP ONDREJ",
+    "home": "/",
+    "items": [
+      {
+        "id": "projects",
+        "label": "PROJECTS",
+        "href": "/#projects"
+      },
+      {
+        "id": "film",
+        "label": "FILM",
+        "href": "/#film"
+      },
+      {
+        "id": "journey",
+        "label": "JOURNEY",
+        "href": "/#journey"
+      },
+      {
+        "id": "press",
+        "label": "PRESS",
+        "href": "/#press"
+      },
+      {
+        "id": "collaborate",
+        "label": "COLLABORATE",
+        "href": "/collaborate"
+      },
+      {
+        "id": "contact",
+        "label": "CONTACT",
+        "href": "/#contact"
+      }
+    ],
+    "bookingMethod": "cal",
+    "bookingLabel": "BOOK A CALL",
+    "primaryLabel": "Primary navigation",
+    "mobileLabel": "Mobile navigation",
+    "openLabel": "Open navigation",
+    "closeLabel": "Close navigation",
+    "menu": "MENU",
+    "close": "CLOSE"
+  },
+  "sectionHeadings": {
+    "film": "Film",
+    "journey": "Journey",
+    "projects": "Projects",
+    "collaborate": "Collaborations",
+    "press": "Press",
+    "contact": "Contact"
+  },
+  "readingView": {
+    "label": "Static navigation",
+    "links": [
+      {
+        "label": "Home",
+        "href": "/"
+      },
+      {
+        "label": "Projects",
+        "href": "/projects"
+      },
+      {
+        "label": "Collaborate",
+        "href": "/collaborate"
+      }
+    ],
+    "message": "Reading view. Stories and the form require JavaScript. Contact details are below."
+  }
+}

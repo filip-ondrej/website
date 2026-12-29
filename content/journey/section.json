@@ -1,0 +1,58 @@
+{
+  "title": [
+    "Every Lesson.",
+    "Every Pivot.",
+    "Every Win."
+  ],
+  "chapterLines": [
+    {
+      "year": 2016,
+      "month": 3,
+      "label": "Chapter 1",
+      "caption": "Learning & Building"
+    },
+    {
+      "year": 2019,
+      "month": 9,
+      "label": "Chapter 2",
+      "caption": "Breaking Through"
+    },
+    {
+      "year": 2023,
+      "month": 10,
+      "label": "Chapter 3",
+      "caption": "Leading & Dominating"
+    }
+  ],
+  "legend": {
+    "title": "IMPACT SCALE",
+    "types": [
+      "Lesson",
+      "Regional",
+      "National",
+      "International",
+      "World-Class",
+      "Exceptional"
+    ]
+  },
+  "axes": {
+    "progress": "PROGRESS LEVEL",
+    "impact": "IMPACT LEVEL →",
+    "time": "TIME ↑"
+  },
+  "filters": {
+    "all": "Show All Events",
+    "key": "Key Milestones",
+    "showKey": "Show key milestones only",
+    "showAll": "Show all events"
+  },
+  "help": {
+    "label": "Show interaction help",
+    "vertical": "Tap a year to expand or collapse it.",
+    "horizontal": "Hover to preview a year. Click to lock or unlock it.",
+    "story": "Select an underlined caption or its dot to open the story.",
+    "unlock": "[ Click to unlock ]"
+  },
+  "label": "Progress timeline",
+  "verticalLabel": "Timeline: time progresses upward, impact levels run horizontally"
+}

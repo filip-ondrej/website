@@ -1,0 +1,121 @@
+{
+  "fields": [
+    {
+      "id": "name",
+      "label": "Name",
+      "placeholder": "Your name",
+      "requiredMessage": "Enter your name."
+    },
+    {
+      "id": "email",
+      "label": "Email",
+      "placeholder": "you@example.com",
+      "requiredMessage": "Enter your email address.",
+      "invalidMessage": "Invalid email"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "placeholder": "linkedin.com/in/…",
+      "optional": true
+    },
+    {
+      "id": "role",
+      "label": "Who are you?",
+      "placeholder": "Select your role",
+      "requiredMessage": "Select your role."
+    },
+    {
+      "id": "intent",
+      "label": "What do you have in mind?",
+      "placeholder": "Select an option",
+      "disabledPlaceholder": "Select a role first",
+      "requiredMessage": "Select a proposal type."
+    },
+    {
+      "id": "custom-role",
+      "label": "Your role",
+      "placeholder": "Specify your role",
+      "limit": 50,
+      "requiredMessage": "Specify your role."
+    },
+    {
+      "id": "custom-intent",
+      "label": "Your proposal",
+      "placeholder": "Specify your idea",
+      "limit": 50,
+      "requiredMessage": "Specify your proposal."
+    },
+    {
+      "id": "description",
+      "label": "Tell me a little about it.",
+      "placeholder": "Describe your idea…",
+      "limit": 500,
+      "requiredMessage": "Describe your idea."
+    },
+    {
+      "id": "reason",
+      "label": "Why did you think of me?",
+      "placeholder": "How do you see me being involved?",
+      "limit": 200,
+      "requiredMessage": "Describe how you see me being involved."
+    }
+  ],
+  "optional": "Optional",
+  "roles": [
+    {
+      "value": "Engineer / Maker",
+      "label": "Engineer / maker",
+      "proposals": [
+        "Propose an idea",
+        "Build something together",
+        "Get technical help",
+        "Paid engineering work",
+        "Ask for advice"
+      ]
+    },
+    {
+      "value": "Founder / Startup",
+      "label": "Founder / startup",
+      "proposals": [
+        "Propose an idea",
+        "Explore co-founding",
+        "Collaborate on a startup",
+        "Paid engineering work",
+        "Ask for advice"
+      ]
+    },
+    {
+      "value": "Community / Organization",
+      "label": "Community / organization",
+      "proposals": [
+        "Propose an idea",
+        "Invite me to join",
+        "Invite me to an event",
+        "Start a joint initiative"
+      ]
+    },
+    {
+      "value": "Company / Research team",
+      "label": "Company / research team",
+      "proposals": [
+        "Propose an idea",
+        "Paid engineering work",
+        "Collaborate on a project",
+        "Ask for advice"
+      ]
+    }
+  ],
+  "other": "Other",
+  "submit": {
+    "ready": "Submit Proposal",
+    "sending": "Sending…",
+    "sent": "Submitted"
+  },
+  "feedback": {
+    "incomplete": "Please complete all required fields",
+    "sending": "Sending your proposal…",
+    "sent": "Thank you. Your proposal was submitted.",
+    "failure": "Couldn’t confirm submission. Your answers are still here. Please try again."
+  }
+}

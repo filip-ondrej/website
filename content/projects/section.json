@@ -1,0 +1,21 @@
+{
+  "title": [
+    "The Projects That",
+    "Won World Cups"
+  ],
+  "gateway": {
+    "range": "[04] · 2016–2026",
+    "title": "ALL PROJECTS",
+    "invitation": "VIEW PROJECT ARCHIVE",
+    "href": "/projects"
+  },
+  "metadata": {
+    "title": "Project Matrix — Filip Ondrej",
+    "description": "A responsive matrix of robotics, engineering, and software projects."
+  },
+  "register": {
+    "title": "All projects",
+    "entries": "Entries",
+    "years": "Years"
+  }
+}
