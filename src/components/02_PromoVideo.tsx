@@ -13,8 +13,8 @@ type ScrollVideoProps = {
 };
 
 export default function ScrollVideo({
-                                        backgroundVideoUrl = 'https://vimeo.com/filipondrej/promovideo',
-                                        fullscreenVideoUrl = 'https://vimeo.com/filipondrej/promovideo',
+                                        backgroundVideoUrl = 'https://vimeo.com/1258525162',
+                                        fullscreenVideoUrl = 'https://vimeo.com/1258525162',
                                         className,
                                     }: ScrollVideoProps) {
     const sectionRef = React.useRef<HTMLElement | null>(null);
