@@ -1,98 +1,56 @@
 {
   "task": {
-    "id": "2026-12-29-stage-10b1",
-    "date": "2026-12-29",
-    "title": "Stage 10B.1 · Content folders and initial migration",
-    "productionTestsRepeated": false,
-    "summary": "The new frontend/content tree contains the editable portfolio copy. Production still reads the original files. Stop here for owner review.",
+    "id": "2026-12-30-press-titles",
+    "date": "2026-12-30",
+    "title": "Stage 10 · Press title refinement",
+    "productionTestsRepeated": true,
+    "summary": "At 390px, titles 01, 02, 04 and 05 wrap to two lines. All five fit one line at 768, 1024, 1440, 1920 and 2560px. No truncation.",
     "changes": [
-      "Populated eight sections, shared site settings, 50 Markdown records and examples, 12 JSON files and a practical editing guide. Synchronized all six project guides.",
-      "Copied 30 originals into the appropriate folders. Preserved archive comparisons, 13 placeholder projects, five provisional Press items and the Boyser sample separately."
+      "Updated titles 01, 02 and 04. Titles 03 and 05 already matched."
     ],
     "results": [
-      "Reconciled four projects, 17 archive rows, 52 events, two achievements, 17 partners, the gallery and proposal form. The ledgers cover 130 mappings and 338 text locations.",
-      "All original media SHA-256 comparisons passed. The 93 files add 56,304,240 bytes. All 309 protected file hashes matched and the in-memory CSS comparison was identical."
+      "The isolated production build and static export verification passed. Checked 30 title and viewport combinations. All non-title fields and the original sequence matched."
     ],
     "decisions": [
-      "Use quoted year or year-month dates, sizes 1–3 and optional homepage slots 1–3. Keep the existing interlocking layout for future size, date and slug ordering.",
-      "Preserve provisional facts, legacy bodies, separate Hero layers and shared photo ownership. Keep current production sources intact until a separately approved switch."
+      "Preserved typography, layout and interactions. No other editorial changes."
     ],
     "limitations": [
-      "22 local media and CV targets remain absent. The linked legacy template and unverified video remain open. Original media is in full REVIEW. The ZIP includes the inventory, hashes and verbatim template source alongside the annotated template.",
-      "Focused source and structure checks only. No new production build, browser, performance or live provider tests. The new files do not drive the site."
+      "The single-line goal remains unmet for four titles at 390px. No playback retest for this text-only change."
     ],
     "questions": [
-      "Which project galleries and disputed dates or claims should be retained after review?",
-      "Which missing files, Press replacements and portrait are approved for eventual publication?",
-      "How should authors express the 18 story blocks in 10B.2?"
+      "Keep the current wrapping or supply shorter titles for the four affected cards?"
     ],
     "links": [
       {
-        "label": "Migration report and review decisions",
-        "path": "deliverables/stage-10b1/REPORT.md"
+        "label": "Line counts and native captures",
+        "path": "deliverables/press-titles/REPORT.md"
       },
       {
-        "label": "Complete content tree and file hashes",
-        "path": "deliverables/stage-10b1/inventory.json"
+        "label": "Measurements and record parity",
+        "path": "deliverables/press-titles/checks.json"
       },
       {
-        "label": "Record destinations and story comparisons",
-        "path": "deliverables/stage-10b1/migration.json"
+        "label": "01 · Slovak Ministry of Education Award",
+        "path": "deliverables/content/press/saint-gorazd-award/press.md"
       },
       {
-        "label": "Originals, shared uses, missing targets and retained files",
-        "path": "deliverables/stage-10b1/assets.json"
+        "label": "02 · From School to the World Stage",
+        "path": "deliverables/content/press/reflex-robotics-spse-presov/press.md"
       },
       {
-        "label": "Text by source line",
-        "path": "deliverables/stage-10b1/copy.json"
+        "label": "03 · RoboCup World Champions",
+        "path": "deliverables/content/press/robocup-world-champions/press.md"
       },
       {
-        "label": "Section counts and verification",
-        "path": "deliverables/stage-10b1/parity.json"
+        "label": "04 · Best Hardware at RoboCup World Finals",
+        "path": "deliverables/content/press/best-hardware-award-thailand/press.md"
       },
       {
-        "label": "Protected source hashes",
-        "path": "deliverables/stage-10b1/unchanged.json"
+        "label": "05 · RoboCup Slovak National Finals",
+        "path": "deliverables/content/press/robocup-slovak-national-finals/press.md"
       },
       {
-        "label": "CSS comparison",
-        "path": "deliverables/stage-10b1/css.json"
-      },
-      {
-        "label": "Unmodified authoring template text",
-        "path": "deliverables/stage-10b1/template-source.json"
-      },
-      {
-        "label": "Current changed paths",
-        "path": "deliverables/stage-10b1/changes.json"
-      },
-      {
-        "label": "Editing guide",
-        "path": "deliverables/content/README.md"
-      },
-      {
-        "label": "Rescue Line project",
-        "path": "deliverables/content/projects/robocup-line/project.md"
-      },
-      {
-        "label": "Sydney archive comparison",
-        "path": "deliverables/content/_fixtures/archive/sydney-2019/override.md"
-      },
-      {
-        "label": "Sydney achievement",
-        "path": "deliverables/content/journey/achievements/2019-06-sydney/achievement.md"
-      },
-      {
-        "label": "MTEC organisation and story",
-        "path": "deliverables/content/collaborations/mtec/collaboration.md"
-      },
-      {
-        "label": "Provisional Press example",
-        "path": "deliverables/content/_fixtures/press/a/press.md"
-      },
-      {
-        "label": "Current handover",
+        "label": "Handover",
         "path": "docs/HANDOVER.md"
       }
     ]
@@ -773,6 +731,18 @@
     {
       "date": "2026-12-29",
       "text": "Stage 10B.1 populated eight authoring sections with 63 text files and 30 verified originals. Preserved all fixtures and 22 missing targets. Production unchanged. Stop for owner review."
+    },
+    {
+      "date": "2026-12-29",
+      "text": "Stage 10B.2 mirrored the owner’s Promo URLs in Film. The old ID remains for Press, examples and tests. Direct embed requests returned 401. Story syntax and publication remain pending."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "Stage 10 Press connected the five supplied records and added YouTube playback. Verified the export and controlled interactions. Live Vimeo access remains unresolved."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "Press title check. At 390px, titles 01, 02, 04 and 05 wrap to two lines. All five fit one line at 768, 1024, 1440, 1920 and 2560px. No truncation."
     }
   ],
   "upload": {
@@ -780,7 +750,7 @@
     "exclude": [
       {
         "pattern": "deliverables/content/**/images/**",
-        "reason": "Full REVIEW retains the original media. See deliverables/stage-10b1/assets.json and inventory.json for paths, sizes and paired SHA-256 hashes."
+        "reason": "Full REVIEW retains the original media. The previous migration ledger at deliverables/stage-10b1/assets.json records paired hashes. No media files changed in this stage."
       },
       {
         "pattern": "deliverables/home-rhythm/*.webp",
@@ -1766,14 +1736,22 @@
       }
     ],
     "implementationChanges": {
-      "taskId": "2026-12-29-stage-10b1",
-      "path": "deliverables/stage-10b1/changes.json"
+      "taskId": "2026-12-30-press-titles",
+      "path": "deliverables/press-titles/changes.json"
     }
   },
   "artifactRoots": [
     {
-      "source": "audit/2026-12-29/stage-10b1/evidence",
-      "target": "deliverables/stage-10b1"
+      "source": "audit/2026-12-30/press-titles/evidence",
+      "target": "deliverables/press-titles"
+    },
+    {
+      "source": "audit/2026-12-29/stage-10b1/evidence/assets.json",
+      "target": "deliverables/stage-10b1/assets.json"
+    },
+    {
+      "source": "audit/2026-12-29/stage-10b1/evidence/template-source.json",
+      "target": "deliverables/stage-10b1/template-source.json"
     },
     {
       "source": "content",

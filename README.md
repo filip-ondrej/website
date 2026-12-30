@@ -2,7 +2,7 @@
 
 [Working rules](AGENTS.md) · [Design](docs/STYLE_GUIDE.md) · [Authoring](docs/CONTENT_GUIDE.md) · [Roadmap](docs/ROADMAP.md) · [Handover](docs/HANDOVER.md)
 
-Stage 9 is complete and Stage 10A is approved. [Stage 10B.1](docs/HANDOVER.md#stage-10b1) put the [authoring files](content/README.md) in `frontend/content/`. Editing them has no effect on the website yet. The production source map and commands below still apply. Stop for owner review before 10B.2.
+Stage 9 is complete and Stage 10A is approved. [Stage 10B.1](docs/HANDOVER.md#stage-10b1) put the [authoring files](content/README.md) in `frontend/content/`. The [Press records](content/README.md#edit-a-press-video) now feed the static homepage. Other sections remain staged. The production source map and commands below still apply. [Stage 10B.2](docs/HANDOVER.md#stage-10b2) synchronized both Promo references with the owner’s component defaults. Story syntax and further integration remain pending.
 
 ## Development and verification
 
@@ -10,7 +10,7 @@ Run repository commands from this directory (`filipondrej-site/frontend`), not t
 
 Use Node **24.19.0** from `.nvmrc` and npm **11.17.0**. Select that Node release in your version manager. If needed, install `npm@11.17.0` in that selected runtime. Confirm both with `node -v` and `npm -v`. Keep package engines, packageManager, the lockfile root, .nvmrc and Netlify environment in sync. The build checks both versions. No system-wide runtime change is required.
 
-For production checks, use a new directory outside the repository. Copy the current working versions of src, dev, public, scripts, .nvmrc, netlify.toml, package.json, package-lock.json, tsconfig.json, eslint.config.mjs, next.config.mjs and postcss.config.js. Include untracked implementation files. Start without node_modules, .next or out. Use a physical public copy. The Rajdhani build can require network access. Run the following commands there. Keep development in its own working directory.
+For production checks, use a new directory outside the repository. Copy the current working versions of src, dev, public, content/press, scripts, .nvmrc, netlify.toml, package.json, package-lock.json, tsconfig.json, eslint.config.mjs, next.config.mjs and postcss.config.js. Include untracked implementation files. Start without node_modules, .next or out. Use a physical public copy. The Rajdhani build can require network access. Run the following commands there. Keep development in its own working directory.
 
 ```sh
 npm ci
@@ -130,7 +130,11 @@ Use an isolated project copy with Node 24.19.0 and npm 11.17.0. Run `npm ci`, `n
 - Run the same script with `--rapid` for track reversals, wrapping, section jumps and deliberate playback under reduction. Run it again with `--readiness` for delayed replies and SDK failure recovery.
 - `node scripts/verify-video.mjs` runs the seven simulated SDK lifecycle groups, including the cleanup negative control.
 
-The measurement script needs the public Vimeo SDK and the existing robotics WebM. It intercepts the player documents and decodes local media. The separate live probes received HTTP 200 for the SDK and 401 for all eight embeds on each build. Real controls, playback and savings require an authorized provider session.
+### Stage 10 Press verification
+
+With the verified export, run `node scripts/measure-video-activity.mjs --pressCards`. Check the five ordered records, indices, years, badges and wrapping at seven widths, navigation in both directions, keyboard and pointer activation, dialog playback, closing, focus and preview resumption. Run the three activity groups above and the simulated lifecycle suite. The harness uses the current Press records and separate Promo URL. The static export verifier includes `content/press/`. A change there requires a rebuild. See the [six-width title check](docs/HANDOVER.md#press-titles).
+
+The measurement script needs the public Vimeo SDK and the existing robotics WebM. It intercepts player documents and decodes a muted local clip with the real Vimeo SDK and a simulated YouTube API. Verify live embeds independently. See [Press findings](docs/HANDOVER.md#stage-10-press).
 
 ### Stage 9B.11 verification
 

@@ -4,7 +4,7 @@
 
 ## Current gate
 
-The owner approved the responsive foundation, timeline, projects, rail, Press, navigation, shared stories, Preferred motion and /projects integration. Preserve the current board and footer. Keep the Stage 8B form integration and temporary photograph. Stage 9E, crossing spacing, navbar glass and booking refinements have external approval. **Stage 9 is complete. Stage 10A is approved. Stop after 10B.1 for owner review.** Keep the production inputs in place. No release or unrelated UI work is authorized.
+The owner approved the responsive foundation, timeline, projects, rail, Press, navigation, shared stories, Preferred motion and /projects integration. Preserve the current board and footer. Keep the Stage 8B form integration and temporary photograph. Stage 9E, crossing spacing, navbar glass and booking refinements have external approval. **Stage 9 is complete. Stage 10A is approved. Stage 10 Press is ready for owner review.** Keep the production inputs in place. No release or unrelated UI work is authorized.
 
 **Prior media Close corrections.** Stationary video targets resolved the corner cancellations. Removing the full-screen blur from the photograph, Promo and Press overlays resolved the separate slowdown in local Firefox. Edge retained its earlier cadence. Keep the dark backgrounds, local face filters and project header. See [focused verification](../README.md#media-close-verification) and [handover](HANDOVER.md#verification).
 
@@ -85,11 +85,11 @@ All implementation batches through 9D.7 have local approval. The scripted checks
 
 [Stage 10B.1](HANDOVER.md#stage-10b1) populated the [working copy](../content/README.md) alongside the current sources. Use stable project folder names, quoted YYYY or YYYY-MM dates, sizes 1–3 and optional homepage slots 1–3. Future input order is size descending, date descending and slug ascending, preserving the interlocking matrix. Review archive differences and missing media before selecting final records.
 
-10B.2 covers the still undecided 18-block story syntax. Discovery, validation, publication of referenced assets and production integration are proposed for 10B.3 subject to approval. Resolve shared references, featured gaps and public URL compatibility first. All 24 publication findings remain open.
+[Stage 10B.2](HANDOVER.md#stage-10b2) synchronized Promo alone. The Press stage updated the activity harness to handle separate IDs. Confirm playback on the intended host. The 18-block story syntax remains undecided. Beyond Press, discovery, validation and publication remain subject to approval. Resolve shared references, featured gaps and public URL compatibility first. All 24 publication findings remain open.
 
 Plan authoring separately. Preserve shared dialogs, domain adapters and anchor-owning wrappers. Evaluate common section titles, media states and corner glyphs only after responsive contracts settle. Keep existing scroll ownership and all approved exceptions.
 
-Move content types out of components, converge canonical project records, derive validated story manifests and move press records out of the carousel. Support legacy image tokens during migration; preserve optional project sections and story-backed tile gating.
+[Stage 10 Press](HANDOVER.md#stage-10-press) moved the five records out of the carousel. Review the [four wrapped phone titles](HANDOVER.md#press-titles) before any design changes. Verify Vimeo access on the intended host. Future work includes moving other content types out of components, consolidating project records and deriving validated story manifests. Support legacy image tokens during migration; preserve optional project sections and story-backed tile gating.
 
 Accept the authoring workflow when both minimal and rich entries render without component edits, omitted sections leave no dead navigation dots and primitives preserve responsive and anchor contracts.
 
@@ -101,9 +101,9 @@ Require focused desktop and mobile checks to confirm keyboard/focus parity, lock
 
 **C01** — 22 unavailable local targets among 48 checked. Six project references cover Thailand slide two, Sydney slides two through four and two heat-pump images. Six achievement photographs belong to Sydney and Saint Gorazd. The footer lacks 2016, 2017 and 2019–2025. The CV is unavailable. Keep every reference pending authentic assets or owner decisions.
 
-**C02** — the linked Boyser collaboration template and its unverified Vimeo reference bring the total to 24. Separate editorial work must resolve placeholder projects, the Saint Gorazd metadata boundary, repeated Press video, temporary photographs, chronology, source facts, alt text and chapter mapping. Collaboration photographs remain optional. No invented replacement images, edited claims or delivery assertions.
+**C02** — the linked Boyser collaboration template and its unverified Vimeo reference bring the total to 24. Separate editorial work must resolve placeholder projects, the Saint Gorazd metadata boundary, temporary photographs, chronology, source facts, alt text and chapter mapping. Collaboration photographs remain optional. No invented replacement images, edited claims or delivery assertions.
 
-- Resolve CONTENT_GUIDE factual conflicts with owner evidence. Replace matrix/press/Boyser placeholders; correct malformed achievement body metadata through an authorized content pass.
+- Resolve CONTENT_GUIDE factual conflicts with owner evidence. Replace matrix and Boyser placeholders and correct malformed achievement body metadata through an authorized content pass.
 - Supply 21 missing referenced images and the CV. Preserve original inputs and provide deliberate fallbacks, alt text, captions and provenance. Check Netlify acceptance and email delivery at release.
 - Record current circuit-art acceptance before further art direction; do not restore the rejected card composition.
 - Verify the pinned environment and static routing on an authorized Netlify preview. Keep the T05 diagnostics separate from the corrected T01–T04 checks.

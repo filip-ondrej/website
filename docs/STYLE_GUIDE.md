@@ -110,7 +110,11 @@ Keep the graph’s original label positions, impact colors, motion and transpare
 
 ## Projects and archive
 
-**Stage 10B.1 authoring copy.** The [working files](../content/README.md) preserve title groups, caption roles, independent Hero layers and slide focus. The site still renders the same inputs. Future size, date and slug ordering applies before interlocking. Preserve within-size order and the existing layout across sizes. The earlier packing study did not validate a new visual order. See [handover](HANDOVER.md#stage-10b1).
+**[Stage 10 Press](HANDOVER.md#stage-10-press).** Retain the existing index and year, title, 16:9 preview and broadcaster badge. Allow titles to wrap naturally pending [owner review of 390px wrapping](HANDOVER.md#press-titles). Measure the tallest card for the track so the adjacent badge stays visible. Preserve the existing typography, padding, control wrap, 1400ms slide and 250ms dialog exit. Both providers use the same visual treatment.
+
+**[Stage 10B.2 Promo](HANDOVER.md#stage-10b2).** Only the video reference changed. Preserve the muted loop, fullscreen playback, 16:9 framing, scroll-linked scale and rise, same-paint draw and dialog behavior. Press retains independent video choices.
+
+**Stage 10B.1 authoring copy.** The [working files](../content/README.md) preserve title groups, caption roles, independent Hero layers and slide focus. The component sources still drive the site. Future size, date and slug ordering applies before interlocking. Preserve within-size order and the existing layout across sizes. The earlier packing study did not validate a new visual order. See [handover](HANDOVER.md#stage-10b1).
 
 Keep three featured tiles plus the single archive link. Use 1:1 cards, 16:9 cover crops, spare caption height, color-only tag transitions, 44px controls, 450ms dissolve, 5×5 neutral mosaic and gold invitation. Preserve shorter copy, hover and keyboard operation, focal points, full original story assets and downloads.
 

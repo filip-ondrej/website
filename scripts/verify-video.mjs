@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import {run,wait} from './browser-checks.mjs';
+import {readPress} from '../src/lib/readPress.ts';
 
 const sdk='https://player.vimeo.com/api/player.js';
+const vimeoDialogs=readPress().filter(item=>item.provider==='vimeo')
+    .map(item=>'https://player.vimeo.com/video/'+item.videoId+'?autoplay=1');
 const promo='.video-container[aria-label="Play promo video"]';
 const press='.videoCard.clickable';
 const modal='iframe[title="Fullscreen video"]';
@@ -100,8 +103,8 @@ function fixture(mode='normal',touch=false){
         return deliver(req);
     }]]);
     // A blank controlled document can acknowledge Press's existing pause message.
-    fixtures.set('https://player.vimeo.com/video/1132746110?autoplay=1',req=>req.respond({
-        contentType:'text/html',body:'<script>onmessage=e=>{if(e.data?.method==="pause")parent.postMessage("test-pause",e.origin)}</script>'
+    for(const url of vimeoDialogs)fixtures.set(url,req=>req.respond({
+        contentType:'text/html',body:'<script>onmessage=e=>{if(e.data?.method==="pause")parent.postMessage("test-pause",e.origin)};parent.postMessage("test-ready","*")</script>'
     }));
     return {requests,release:async()=>{assert.equal(held.length,1);await deliver(held.shift())},
         options:{touch,fixtures,prepare:async page=>page.evaluateOnNewDocument((mode)=>{
@@ -110,6 +113,7 @@ function fixture(mode='normal',touch=false){
             addEventListener('unhandledrejection',e=>probe.errors.push(String(e.reason)));
             addEventListener('message',e=>{
                 if(e.origin==='https://player.vimeo.com' && e.data==='test-pause')probe.pressPause++;
+                if(e.origin==='https://player.vimeo.com' && e.data==='test-ready')probe.pressReady=true;
             });
             // Ignore independent resize nudges from the layout observer.
             for(const name of ['scroll','resize'])addEventListener(name,e=>{if(!e.isTrusted && (name==='scroll'||probe.refresh.at(-1)==='scroll'))probe.refresh.push(name)});
@@ -311,6 +315,7 @@ checks.isolation=async({open})=>{
     assert.equal(loops,5);
     await launch(page,press);
     await waitBound(page);
+    await page.waitForFunction(()=>window.probe.pressReady);
     assert.equal((await snapshot(page)).players[0].title,'Recognition video');
     await fire(page,'fullscreenchange',true);
     assert.deepEqual((await snapshot(page)).refresh,[]);

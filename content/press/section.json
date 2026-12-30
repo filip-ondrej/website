@@ -7,6 +7,5 @@
   "next": "Next",
   "dialogLabel": "Recognition video",
   "videoLabel": "Fullscreen video",
-  "closeLabel": "Close",
-  "defaultVimeoUrl": "https://vimeo.com/1132746110"
+  "closeLabel": "Close"
 }

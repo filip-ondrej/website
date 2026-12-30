@@ -1,8 +1,8 @@
 ---
 order: 1
+year:
 title: ""
 source: ""
-date: ""
-url: ""
-vimeoUrl: ""
+provider: "vimeo"
+videoId: ""
 ---

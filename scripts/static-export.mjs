@@ -25,7 +25,7 @@ function inventory(paths) {
 }
 
 function inputs() {
-    return inventory(['src', 'public', 'package.json', 'package-lock.json', 'next.config.mjs',
+    return inventory(['src', 'public', 'content/press', 'package.json', 'package-lock.json', 'next.config.mjs',
         'tsconfig.json', 'eslint.config.mjs', 'postcss.config.js', 'netlify.toml', '.nvmrc',
         'scripts/static-export.mjs', 'scripts/preview.json',
         ...['.env', '.env.local', '.env.production', '.env.production.local'].filter(f => fs.existsSync(f))]);

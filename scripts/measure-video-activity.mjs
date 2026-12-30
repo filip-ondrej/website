@@ -1,19 +1,21 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {run,wait} from './browser-checks.mjs';
+import {readPress} from '../src/lib/readPress.ts';
 
 const baseline=process.argv.includes('--baseline');
+const records=baseline?[]:readPress();
 const origin='https://player.vimeo.com';
 const sdk=origin+'/api/player.js';
-const video=origin+'/video/1132746110?';
+const video=origin+'/video/'+(baseline?'1132746110':'1258525162')+'?';
 const promo='.video-container[aria-label="Play promo video"]';
 const press='.videoCard.clickable';
 const modal='iframe[title="Fullscreen video"]';
-const frames='iframe[src*="background=1"]';
+const frames='iframe[src*="background=1"],.videoVisual iframe[data-provider="youtube"]';
 const sample=fs.readFileSync('dev/test-samples/project-modal/assets/rook/line-following.webm');
 
-// A local, muted test clip in controlled cross-origin documents. The real
-// SDK supplies the parent protocol. No Vimeo media or provider UI is tested.
+// A local, muted test clip in controlled cross-origin documents. Vimeo uses
+// its SDK and YouTube uses a test double. No provider footage is tested.
 function player(delayed){
     const v=document.querySelector('video');
     window.commands=[];
@@ -38,19 +40,53 @@ function player(delayed){
     if(delayed)window.release=()=>send(JSON.stringify({method:'ping'}));
     else send({event:'ready'});
 }
-const documentFor=delayed=>'<video muted loop playsinline hidden preload="auto" src="data:video/webm;base64,'+
+const documentFor=delayed=>'<style>body{margin:0;background:black}video{width:100%;height:100%;object-fit:cover}</style><video muted loop playsinline preload="auto" src="data:video/webm;base64,'+
     sample.toString('base64')+'"></video><script>('+player.toString()+')('+delayed+')</script>';
 const html=documentFor(false);
+// The controlled YouTube API drives the same local clip. Delay readiness
+// until the iframe can receive commands, including after a quick close.
+function youtubeFixture(){
+    window.YT={Player:class {
+        constructor(frame,{events}){
+            this.send=method=>frame.contentWindow?.postMessage({method},'https://www.youtube.com');
+            this.receive=e=>{
+                if(e.origin!=='https://www.youtube.com'||e.source!==frame.contentWindow)return;
+                if(e.data?.event==='ready'||e.data?.method==='ping')events.onReady();
+            };
+            window.addEventListener('message',this.receive);
+            this.send('ping');
+            window.endYouTube=()=>events.onStateChange({data:0});
+        }
+        playVideo(){this.send('play')}
+        pauseVideo(){this.send('pause')}
+        mute(){this.send('mute')}
+        destroy(){window.removeEventListener('message',this.receive)}
+    }};
+    window.onYouTubeIframeAPIReady();
+}
 const preference=(page,on)=>page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:on?'reduce':'no-preference'}]);
-async function scene(open,width,reduced=false){
+async function scene(open,width,reduced=false,base){
     const fixtures=new Map([[sdk,r=>r.continue()]]);
     const network=[];
     for(const query of ['autoplay=1',...['0','1'].map(auto=>'background=1&autoplay='+auto+'&loop=1&autopause=0&muted=1')]){
-        fixtures.set(video+query,r=>r.respond({contentType:'text/html',body:html}));
+        for(const prefix of [video,...records.filter(r=>r.provider==='vimeo').map(r=>origin+'/video/'+r.videoId+'?')]){
+            fixtures.set(prefix+query,r=>r.respond({contentType:'text/html',body:html}));
+        }
     }
+    const yt='https://www.youtube.com/embed/';
+    for(const {videoId} of records.filter(r=>r.provider==='youtube')){
+        const prefix=yt+videoId+'?enablejsapi=1&origin='+encodeURIComponent(base)+'&playsinline=1&autoplay=';
+        for(const suffix of ['0&loop=1&playlist='+videoId+'&mute=1&controls=0&disablekb=1','1']){
+            fixtures.set(prefix+suffix,r=>r.respond({contentType:'text/html',body:html}));
+        }
+    }
+    fixtures.set('https://www.youtube.com/iframe_api',r=>r.respond({contentType:'application/javascript',body:'('+youtubeFixture.toString()+')()'}));
     const {page}=await open('/',width,width===390?844:900,1,'',{},{
         touch:width===390,fixtures,prepare:async p=>{
-            p.on('response',r=>{if(r.url().startsWith(origin))network.push([r.url().slice(origin.length),r.status()])});
+            p.on('response',r=>{
+                if(r.url().startsWith(origin))network.push([r.url().slice(origin.length),r.status()]);
+                if(r.url().startsWith(yt))network.push(['youtube',r.status()]);
+            });
             // Apply before navigation even though the common harness defaults to normal.
             if(reduced){
                 const apply=p.emulateMediaFeatures.bind(p);
@@ -124,10 +160,10 @@ async function measure(page,step){
     return row;
 }
 
-async function visits({open}){
+async function visits({open,base}){
     const all=[];
     for(const width of [1440,390]){
-        const {page,network}=await scene(open,width);
+        const {page,network}=await scene(open,width,false,base);
         const rows=[];
         const record=async step=>rows.push(await measure(page,step));
         await approach(page,promo);
@@ -169,7 +205,7 @@ async function visits({open}){
         assert.equal(rows.find(r=>r.step==='offscreen').items.length,6);
         assert.equal(rows[0].playing,1);
         await page.close();
-        const cold=await scene(open,width,true);
+        const cold=await scene(open,width,true,base);
         await approach(cold.page,promo);
         const still=[await measure(cold.page,'initial reduced promo')];
         await approach(cold.page,press);
@@ -198,8 +234,8 @@ async function visits({open}){
     }
     return all;
 }
-async function rapid({open}) {
-    const {page,network}=await scene(open,1440);
+async function rapid({open,base}) {
+    const {page,network}=await scene(open,1440,false,base);
     await approach(page,promo);
     await approach(page,press);
     const initial=await measure(page,'press start');
@@ -240,7 +276,7 @@ async function rapid({open}) {
     assert.equal(network.length,6);
     await page.close();
 
-    const cold=await scene(open,390,true);
+    const cold=await scene(open,390,true,base);
     const reduced=[];
     for(const selector of [promo,press]){
         await approach(cold.page,selector);
@@ -306,7 +342,95 @@ async function readiness({open}){
     return {attempts,late,first,denied,paused,retry,recovered};
 }
 
-const options={visits,rapid,readiness};
+// Check the rendered labels, clipping, controls and each provider path on
+// an identified export. Footage is the local test clip in both providers.
+async function pressCards({open,base,shot}){
+    const {page}=await scene(open,1440,false,base);
+    const results=[];
+    const current='.videoCard.clickable[tabindex="0"]';
+    const slide=async(direction,index)=>{
+        await page.click('.navBtn[aria-label="'+direction+'"]');
+        await wait(1550);
+        assert.equal(await page.$eval('.counterText',n=>n.textContent),'[0'+(index+1)+'/05]');
+    };
+    for(const width of [320,390,768,1024,1100,1440,1920]){
+        await page.setViewport({width,height:width<768?810:1000});
+        await approach(page,press);
+        await page.waitForSelector('.videoCard iframe');
+        const cards=await page.$$eval('.videoCard',nodes=>nodes.map(card=>{
+            const text=selector=>card.querySelector(selector).textContent;
+            const title=card.querySelector('.cardTitle'),tag=card.querySelector('.videoSourceTag');
+            const rect=card.getBoundingClientRect(),clip=card.closest('.carouselViewport').getBoundingClientRect();
+            const frame=card.querySelector('iframe');
+            const lines=Math.round(title.offsetHeight/parseFloat(getComputedStyle(title).lineHeight));
+            return {index:text('.capIndex'),year:+text('.capYear'),title:title.textContent,source:tag.textContent,
+                lines,width:rect.width,height:rect.height,preview:frame.src,tab:frame.tabIndex,
+                fits:title.scrollWidth<=title.clientWidth && title.scrollHeight<=title.clientHeight+1 &&
+                    title.getBoundingClientRect().bottom<=frame.getBoundingClientRect().top &&
+                    tag.getBoundingClientRect().right<rect.right && rect.bottom<=clip.bottom+1};
+        }));
+        assert.equal(cards.length,5);
+        for(const [i,card] of cards.entries()){
+            const video=records[i];
+            assert(card.fits && card.lines<=2,JSON.stringify({width,card}));
+            assert.equal(card.index,'[0'+(i+1)+']');
+            for(const field of ['year','title','source'])assert.equal(card[field],video[field]);
+            assert.equal(card.tab,-1);
+            const url=new URL(card.preview);
+            assert.equal(url.pathname.split('/').at(-1),video.videoId);
+            assert.equal(url.searchParams.get('loop'),'1');
+            assert.equal(url.searchParams.get(video.provider==='youtube'?'mute':'muted'),'1');
+            if(video.provider==='youtube')assert.equal(url.searchParams.get('playlist'),video.videoId);
+        }
+        results.push({width,cards});
+        if(![320,390,1440].includes(width))continue;
+        const clip=await page.$eval('.recog-wrap',n=>{
+            const r=n.getBoundingClientRect(),v=n.querySelector('.carouselViewport').getBoundingClientRect();
+            return {x:0,y:scrollY+Math.max(0,r.top),width:innerWidth,height:Math.min(innerHeight,v.bottom)-Math.max(r.top,0)};
+        });
+        for(const [i,record] of records.entries()){
+            if(i)await slide('Next',i);
+            assert.equal(await page.$eval(current+' .cardTitle',n=>n.textContent),record.title);
+            const before=await measure(page,'active '+record.id);
+            assert(before.items.find(n=>n.title===record.title+' background')?.advanced);
+            if(i===1||i===3)await shot(page,width+'-'+(i+1),clip);
+            const scroll=await page.evaluate(()=>scrollY);
+            if(width===320)await page.click(current);
+            else {
+                await page.focus(current);
+                await page.keyboard.press(i%2?'Space':'Enter');
+            }
+            await page.waitForSelector('.recogCloseBtn:focus');
+            const foreground=await (await page.$('.fullscreenModal iframe')).contentFrame();
+            await foreground.waitForFunction(()=>document.querySelector('video')?.currentTime>0);
+            const opened=await measure(page,'open '+record.id);
+            const dialogURL=new URL(await page.$eval('.fullscreenModal iframe',f=>f.src));
+            assert.equal(dialogURL.pathname.split('/').at(-1),record.videoId);
+            assert.equal(dialogURL.searchParams.get('autoplay'),'1');
+            assert(!dialogURL.searchParams.has('mute')&&!dialogURL.searchParams.has('muted'));
+            assert(opened.locked && !opened.playing && opened.items.find(n=>n.dialog)?.advanced);
+            if(record.provider==='youtube' && width===1440)await page.evaluate(()=>window.endYouTube());
+            else if(i===2)await page.mouse.click(5,5);
+            else if(i===0||i===3)await page.keyboard.press('Escape');
+            else await page.click('.recogCloseBtn');
+            await page.waitForSelector('.fullscreenModal',{hidden:true});
+            await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-scroll-locked'));
+            await wait(300);
+            assert.equal(await page.$eval(current,n=>document.activeElement===n),true);
+            assert(Math.abs(await page.evaluate(()=>scrollY)-scroll)<=1);
+            const closed=await measure(page,'closed '+record.id);
+            assert(!closed.locked && closed.items.find(n=>n.title===record.title+' background')?.advanced);
+            cards[i].checked={openedId:dialogURL.pathname.split('/').at(-1),foregroundSeconds:opened.items.find(n=>n.dialog).seconds,
+                previewCountWhileOpen:opened.playing,resumed:closed.playing,focusReturned:true,scrollPreserved:true};
+        }
+        await slide('Next',0);
+        await slide('Previous',4);
+        await slide('Next',0);
+    }
+    return results;
+}
+
+const options={visits,rapid,readiness,pressCards};
 const choice=process.argv.find(n=>n.startsWith('--') && n!=='--baseline')?.slice(2);
 if(choice)assert(Object.hasOwn(options,choice),'Unknown check '+choice);
 await run(choice?{[choice]:options[choice]}:{visits},{userDataDir:process.env.VIDEO_CHECK_PROFILE});

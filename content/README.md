@@ -1,6 +1,6 @@
 # Editing the portfolio
 
-**Stage 10B.1 is a working copy for review.** Editing these files does not change the website yet. The site still uses its original files. Keep both sets until the switch is approved. Record any edits made to either set so they can be reconciled.
+**Press is connected to the website.** Rebuild to see changes. All other sections are working copies for review. Keep their existing website files in place and record edits to either copy until the switch is approved.
 
 ## Find the right file
 
@@ -14,11 +14,19 @@
 | Project heading, archive invitation and page metadata | [projects/section.json](projects/section.json) |
 | One project, including its card copy and story | `projects/<slug>/project.md`, for example [Rescue Line](projects/robocup-line/project.md) |
 | Partner heading and tape, organisation, logo or story | [collaborations/section.json](collaborations/section.json) and `collaborations/<slug>/collaboration.md`, for example [MTEC](collaborations/mtec/collaboration.md) |
-| Press heading and video controls | [press/section.json](press/section.json). All five sample records are in `_fixtures/press/`. |
+| Press heading and video controls | [press/section.json](press/section.json). Each video has its own `press/<slug>/press.md`, for example [Reflex](press/reflex-robotics-spse-presov/press.md). |
 | Closing invitation, contact links, CV and yearly photos | [contact/contact.json](contact/contact.json) |
 | Proposal page, portrait and form wording | [collaborate/page.json](collaborate/page.json) and [collaborate/form.json](collaborate/form.json) |
 
+Stage 10B.2 synchronized both Film links with the website. Keep the background and fullscreen choices separate. Use a numeric Vimeo link such as https://vimeo.com/1258525162. Press has its own video settings.
+
 Keep JSON text in double quotes and preserve list order. Separate title or caption lines often mark intentional breaks. The calendar link in Contact also supplies the navigation booking destination. Keep form option values distinct from their display labels. Other combines the unique proposals in first-use order.
+
+## Edit a Press video
+
+Open its `press.md` and keep the folder name stable. Use the [Press template](_templates/press/press.md) when replacing an entry. Set `title` and `source` exactly as they should appear, including accents. Use a four-digit `year` and each `order` from 1 to 5 once. The site generates 01–05 automatically in that order.
+
+Set `provider` to `"vimeo"` or `"youtube"`. Put just the quoted ID in `videoId`, for example `"1258581795"` or `"krTMeFxWs28"`. The preview and full player use that same record. Check that the provider allows embedding on the website. The Promo film is independent.
 
 ## Prepare a project
 
@@ -26,7 +34,7 @@ Keep JSON text in double quotes and preserve list order. Separate title or capti
 2. Fill in the fields between the two `---` lines. Keep the full title and short description. Quote the date as `"2022"` or `"2022-07"` according to the evidence. Choose a square tile size of 3, 2 or 1. Omit `featured` for archive only. The three homepage positions are 1, 2 and 3, each used once. Tags are optional.
 3. Put the first photo in `images/` beside the file and set `cover` to its relative path, for example `images/cover.jpg`. If using a gallery, start with the cover. Keep the photo order. The optional `mosaicRank` on an image records its position in the existing archive collage.
 4. Use `home` for short homepage copy and `archive` for the archive version. Focal points such as `"50% 60%"` follow the archive gallery, left to right. The future archive will sort by size (largest first) and date (newest first), then by folder name A–Z. Different tile sizes can interlock.
-5. Write any story below the second `---` line. Keep existing headings, image references and optional fields intact. Stage 10B.2 will settle how to write the 18 detailed story blocks. Stage 10B.3 is the proposed connection to the site, subject to approval. Discovery and publishing are still pending.
+5. Write any story below the second `---` line. Keep existing headings, image references and optional fields intact. The format for the 18 detailed story blocks is still pending. Project discovery and publishing still need approval.
 
 ## Media and shared files
 
@@ -40,4 +48,4 @@ Keep missing paths visible until the authentic files arrive. Only 2018 has a Con
 
 - Section folders contain the current editorial records. Some facts still need confirmation. Keep graph months fractional and in order. An event’s `article` matches an achievement folder. A partner can have a logo without a story. Keep `tileName` separate from a longer story name.
 - `_templates/` contains starting files and two preserved legacy examples. Treat the old instructions and example claims in the achievement and collaboration templates as historical. Ignore the old registration steps. Use supplied evidence only.
-- `_fixtures/` keeps the 13 sample projects, the old archive variations and note, the five provisional Press items and the Boyser preview link. The preview points to a sample organisation. It is not a Boyser story. The comparison fields `legacyPosition`, `matrixGallery` and `effectiveGallery` document the old order, declared slides and slides actually shown.
+- `_fixtures/` keeps the 13 sample projects, the old archive variations and note and the Boyser preview link. The preview points to a sample organisation. It is not a Boyser story. The comparison fields `legacyPosition`, `matrixGallery` and `effectiveGallery` document the old order, declared slides and slides actually shown.

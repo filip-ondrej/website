@@ -34,6 +34,7 @@ for (const file of [...Object.keys(record.source),...Object.keys(record.files),'
 verify('control');
 for (const [file,pattern] of [
     ['src/app/layout.tsx',/Build inputs changed/],
+    ['content/press/section.json',/Build inputs changed/],
     ['out/projects.html',/Export contents changed/],
     ['out/__forms.html',/Public asset mismatch/],
     ['.next/BUILD_ID',/Next build changed/],

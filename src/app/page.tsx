@@ -10,6 +10,8 @@ import CollaborationTitle from "@/components/05_CollaborationTitle";
 import Collaborations from '@/components/05_Collaborations';
 import PressRecognitionTitle from "@/components/08_PressRecognitionTitle";
 import Recognition from '@/components/08_PressRecognition';
+import { readPress } from '@/lib/readPress';
+import press from '../../content/press/section.json';
 import CircuitBoard from '@/components/08_CircuitBoard';
 import ContactTitle from "@/components/09_ContactTitle";
 
@@ -46,8 +48,8 @@ export default function Home() {
             </div>
             <div id="press">
                 <h2 className="sr-only outline-none" data-nav-heading tabIndex={-1}>Press</h2>
-                <PressRecognitionTitle />
-                <Recognition />
+                <PressRecognitionTitle lines={[press.title.join(' ')]} />
+                <Recognition videos={readPress()} />
             </div>
             <CircuitBoard />
             <div id="contact">

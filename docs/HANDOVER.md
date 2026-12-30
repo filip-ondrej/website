@@ -1,10 +1,26 @@
-# Initial content migration handover · 29 December 2026
+# Press content handover · 30 December 2026
 
-**Stage 10A is approved. Stage 10B.1 is ready for review. Stop before 10B.2.** Keep the documented storage exception for future external backup. No commit, push or deployment. [Decisions and outstanding findings](ROADMAP.md) · [Workflow](../AGENTS.md#mandatory-ownerexternal-review-handover) · [Build and checks](../README.md#development-and-verification).
+**Stage 10 Press is ready for owner review.** Keep the documented storage exception for future external backup. No commit, push or deployment. [Decisions and outstanding findings](ROADMAP.md) · [Workflow](../AGENTS.md#mandatory-ownerexternal-review-handover) · [Build and checks](../README.md#development-and-verification).
+
+## Press titles
+
+At 390px, titles 01, 02, 04 and 05 wrap to two lines. All five fit one line at 768, 1024, 1440, 1920 and 2560px. No truncation. Only title fields 01, 02 and 04 changed. Keep styling unchanged for owner review. See deliverables/press-titles/REPORT.md in REVIEW or the ZIP and audit/2026-12-30/press-titles/evidence/ in private storage.
+
+## Stage 10 Press
+
+The following results refer to the earlier population pass. The original evidence is in audit/2026-12-30/stage-10-press/evidence/. The [Press guide](../content/README.md#edit-a-press-video) explains the five live records and their order. Only Press has switched to the new authoring tree. The five obsolete fixtures and component array were removed. Promo, subtitles and other editorial sections remain untouched.
+
+The isolated export passed [build and Press checks](../README.md#stage-10-press-verification). Controlled clip results are separate from provider results. Live YouTube playback advanced in Edge. All four Vimeo previews and dialogs returned HTTP 401 locally. Verify playback and sound on the intended host before release. No deployment or further migration is authorized.
+
+## Stage 10B.2
+
+The original Promo checks are under audit/2026-12-29/stage-10b2-promo/evidence/. Both defaults in `src/components/02_PromoVideo.tsx` and both [Film fields](../content/film/film.json) use https://vimeo.com/1258525162. The owner’s component bytes are unchanged. The homepage passes no overrides and still reads its component defaults.
+
+The in-memory check verified each iframe URL, flags and independent prop binding. Direct Vimeo requests returned 401 for both frames. Live playback needs confirmation on the intended host. There was no production build or browser test. At that stage the previous ID remained in 13 places, including the Press samples. Stage 10 Press subsequently replaced those samples and updated the video verification fixtures.
 
 ## Stage 10B.1
 
-Start in REVIEW/LATEST.md or the ZIP’s LATEST.md. Read deliverables/stage-10b1/REPORT.md, then compare the [authoring guide](../content/README.md) with inventory.json, migration.json, copy.json and assets.json in the evidence folder. The original evidence is under audit/2026-12-29/stage-10b1/evidence/. The full review includes all 93 authoring files. The upload carries the text, original paths and hashes, with a labelled substitution for one template image and a verbatim text copy in template-source.json.
+For the earlier migration, read REPORT.md in its original evidence folder and compare the [authoring guide](../content/README.md) with inventory.json, migration.json, copy.json and assets.json in the evidence folder. The original evidence is under audit/2026-12-29/stage-10b1/evidence/. The 10B.1 review included all 93 authoring files. Its upload carried the text, original paths and hashes, with a labelled substitution for one template image and a verbatim text copy in template-source.json.
 
 The new tree holds eight sections, site settings, templates and fixtures. All four base projects, 13 placeholder rows, 52 events, two achievements, 17 partners and five provisional Press records were reconciled. All 30 copied originals and 309 protected files matched their source hashes. The working copy adds 56,304,240 bytes. The 22 missing files are still missing. No production source switch or test build took place. The site continues to use the original inputs.
 
@@ -42,4 +58,4 @@ See audit/2026-12-28/stage-9f2-retry/evidence/REPORT.md in private storage. Keep
 
 ## Review priorities
 
-Review the copied facts, comparisons, unresolved references and ownership before deciding how to author the 18 blocks in 10B.2. Defer discovery and publication to a separate stage. Keep E02 open, B06 and D06 held, V10 closed and all [publication gates](ROADMAP.md#publication) in force. The unresolved Windows access restriction belongs to the future independent backup.
+Review the copied facts, comparisons, unresolved references and ownership before deciding how to author the 18 blocks in a later stage. Defer discovery and publication to a separate stage. Keep E02 open, B06 and D06 held, V10 closed and all [publication gates](ROADMAP.md#publication) in force. The unresolved Windows access restriction belongs to the future independent backup.

@@ -6,72 +6,9 @@ import { LineAnchor } from '@/components/00_LineAnchor';
 import { createLayerExit } from '@/lib/layerExit';
 import { useScrollLock } from '@/lib/useScrollLock';
 import { requestAnchorMeasurements } from '@/lib/lineAnchorRegistry';
-
-type VideoItem = {
-    id: string;
-    title: string;
-    source: string;
-    date: string;
-    url: string;
-    vimeoUrl?: string;
-    year?: number;
-};
-
-const DEFAULT_VIMEO_URL = 'https://vimeo.com/1132746110';
-
-const VIDEOS: VideoItem[] = [
-    {
-        id: 'a',
-        title: 'Keynote: Autonomous Sites',
-        source: 'TECHCONF',
-        date: '2024-11',
-        year: 2024,
-        url: 'https://youtube.com/watch?v=AAAA',
-        vimeoUrl: DEFAULT_VIMEO_URL,
-    },
-    {
-        id: 'b',
-        title: 'National TV Feature',
-        source: 'NAT-TV',
-        date: '2024-06',
-        year: 2024,
-        url: 'https://youtube.com/watch?v=BBBB',
-        vimeoUrl: DEFAULT_VIMEO_URL,
-    },
-    {
-        id: 'c',
-        title: 'Interview w/ Press',
-        source: 'DAILY JOURNAL',
-        date: '2024-03',
-        year: 2024,
-        url: 'https://youtube.com/watch?v=CCCC',
-        vimeoUrl: DEFAULT_VIMEO_URL,
-    },
-    {
-        id: 'd',
-        title: 'AI + Robotics Panel',
-        source: 'FUTURE LAB',
-        date: '2023-12',
-        year: 2023,
-        url: 'https://youtube.com/watch?v=DDDD',
-        vimeoUrl: DEFAULT_VIMEO_URL,
-    },
-    {
-        id: 'e',
-        title: 'Award Speech',
-        source: 'ROBOCUP INTL',
-        date: '2023-07',
-        year: 2023,
-        url: 'https://youtube.com/watch?v=EEEE',
-        vimeoUrl: DEFAULT_VIMEO_URL,
-    },
-];
-
-const getVimeoId = (url?: string) => {
-    if (!url) return '';
-    const match = url.match(/vimeo\.com\/(\d+)/);
-    return match ? match[1] : '';
-};
+import type { PressVideo } from '@/lib/readPress';
+import { pressEmbed, youtubePlayer } from '@/lib/pressVideo';
+import labels from '../../content/press/section.json';
 
 // The carousel extends past the section on compact layouts. Test the
 // transformed card against both clips, including the existing 2px outline
@@ -111,7 +48,7 @@ function focusCard(section: HTMLElement, preferred: HTMLElement, stops = updateC
     target?.focus({preventScroll: true});
 }
 
-export default function Recognition() {
+export default function Recognition({ videos }: { videos: PressVideo[] }) {
     // CSS resolves canonical rails/rhythm and a carousel-specific frame width.
     // Read the probes, never duplicate the canonical formulas in JavaScript.
     const layoutProbeRef = React.useRef<HTMLDivElement | null>(null);
@@ -151,7 +88,7 @@ export default function Recognition() {
     /* ---------------------------------
        carousel state
     --------------------------------- */
-    const total = VIDEOS.length;
+    const total = videos.length;
     // The strip ends at the final card. Only the controls wrap.
     const [currentSlide, setCurrentSlide] = React.useState(0);
 
@@ -169,7 +106,7 @@ export default function Recognition() {
     }, [animateTrack]);
 
     // Mount the five looping card players only once the section is within one
-    // viewport of view (loading speed: 5 Vimeo boots on page load for a section
+    // viewport of view (loading speed: 5 player boots on page load for a section
     // several viewports down). One-shot. Combined with animateTrack this also
     // guarantees the iframes mount into settled geometry (the half-frame-shift fix).
     const sectionElRef = React.useRef<HTMLElement | null>(null);
@@ -244,21 +181,18 @@ export default function Recognition() {
         };
     }, [currentSlide, layout]);
 
-    // card measurement ref (for dynamic height)
-    const mainCardRef = React.useRef<HTMLElement | null>(null);
-
+    // A wrapped title on the adjacent card must fit inside the same clip.
     React.useLayoutEffect(() => {
-        const el = mainCardRef.current;
-        if (!el) return;
+        const cards = Array.from(sectionElRef.current!.querySelectorAll<HTMLElement>('.videoCard'));
         const measure = () => {
-            const h = el.offsetHeight;
+            const h = Math.max(...cards.map(card => card.offsetHeight));
             setMeasuredCardH(previous => previous === h ? previous : h);
         };
         measure();
         const ro = new ResizeObserver(measure);
-        ro.observe(el);
+        cards.forEach(card => ro.observe(card));
         return () => ro.disconnect();
-    }, [currentSlide]);
+    }, []);
 
     React.useLayoutEffect(() => { requestAnchorMeasurements(); }, [layout, measuredCardH]);
 
@@ -268,9 +202,9 @@ export default function Recognition() {
     const [hoveredVideoId, setHoveredVideoId] = React.useState<string | null>(
         null,
     );
-    const [isFullscreen, setIsFullscreen] = React.useState(false);
-    const [fullscreenVimeoId, setFullscreenVimeoId] =
-        React.useState<string | null>(null);
+    const [fullscreenVideo, setFullscreenVideo] = React.useState<PressVideo | null>(null);
+    const isFullscreen = fullscreenVideo !== null;
+    const youtubeDialog = React.useRef<ReturnType<typeof youtubePlayer> | null>(null);
     const fullscreenIframeRef = React.useRef<HTMLIFrameElement | null>(null);
     const backdropRef = React.useRef<HTMLDivElement | null>(null);
     const closeBtnRef = React.useRef<HTMLButtonElement | null>(null);
@@ -279,26 +213,28 @@ export default function Recognition() {
     React.useEffect(() => {
         const section = sectionElRef.current;
         if (!section || !animateTrack || !playersReady) return;
-        const loops = Array.from(section.querySelectorAll<HTMLIFrameElement>('.videoVisual iframe'), vimeoBackground);
+        const loops = Array.from(section.querySelectorAll<HTMLIFrameElement>('.videoVisual iframe'), frame =>
+            frame.dataset.provider === 'youtube' ? youtubePlayer(frame) : vimeoBackground(frame));
         previews.current = loops;
         return () => {
             previews.current = [];
             loops.forEach(loop => loop.dispose());
         };
-    }, [animateTrack, playersReady]);
+    }, [animateTrack, playersReady, videos]);
 
     React.useEffect(() => {
         if (!isFullscreen) return;
         const loops = previews.current;
         loops.forEach(loop => loop.cover());
         return () => loops.forEach(loop => loop.uncover());
-    }, [isFullscreen, animateTrack, playersReady]);
+    }, [isFullscreen, animateTrack, playersReady, videos]);
 
     const exitRef = React.useRef<ReturnType<typeof createLayerExit> | null>(null);
     const closeFullscreen = React.useCallback(() => {
         const exit = exitRef.current;
         if (!exit || exit.closing) return;
-        fullscreenIframeRef.current?.contentWindow?.postMessage({method: 'pause'}, 'https://player.vimeo.com');
+        if (youtubeDialog.current) youtubeDialog.current.cover();
+        else fullscreenIframeRef.current?.contentWindow?.postMessage({method: 'pause'}, 'https://player.vimeo.com');
         exit.close();
     }, []);
 
@@ -315,10 +251,9 @@ export default function Recognition() {
         const section = sectionElRef.current;
         const panel = layer?.querySelector<HTMLElement>('.lightbox-container');
         const frame = fullscreenIframeRef.current;
-        if (!isFullscreen || !layer || !panel || !frame) return;
+        if (!fullscreenVideo || !layer || !panel || !frame) return;
         const exit = createLayerExit(layer, panel, 'media', () => {
-            setIsFullscreen(false);
-            setFullscreenVimeoId(null);
+            setFullscreenVideo(null);
         });
         exitRef.current = exit;
 
@@ -350,12 +285,16 @@ export default function Recognition() {
         const previouslyFocused = document.activeElement as HTMLElement | null;
         closeBtnRef.current?.focus({preventScroll: true});
 
-        const stop = watchVimeoDialog(frame, exit.close, () => exit.closing || exitRef.current !== exit);
+        const youtube = fullscreenVideo.provider === 'youtube' ? youtubePlayer(frame, closeFullscreen) : null;
+        youtubeDialog.current = youtube;
+        const stop = youtube ? youtube.dispose
+            : watchVimeoDialog(frame, exit.close, () => exit.closing || exitRef.current !== exit);
 
         document.addEventListener('keydown', handleKeydown);
 
         return () => {
             stop();
+            youtubeDialog.current = null;
             exitRef.current = null;
             exit.dispose();
             document.removeEventListener('keydown', handleKeydown);
@@ -366,7 +305,7 @@ export default function Recognition() {
             // useScrollLock releases the page; overflow:hidden preserves the
             // scroll position natively, so no restore/nudge dance is needed.
         };
-    }, [isFullscreen, fullscreenVimeoId, closeFullscreen]);
+    }, [fullscreenVideo, closeFullscreen]);
 
     const handleBackdropClick = (e: React.MouseEvent) => {
         if (e.target === backdropRef.current) {
@@ -500,7 +439,7 @@ export default function Recognition() {
                             <button
                                 className="navBtn"
                                 onClick={prev}
-                                aria-label="Previous"
+                                aria-label={labels.previous}
                             >
                                 <span className="navBtnInner">
                                     <svg
@@ -525,7 +464,7 @@ export default function Recognition() {
                             <button
                                 className="navBtn"
                                 onClick={next}
-                                aria-label="Next"
+                                aria-label={labels.next}
                             >
                                 <span className="navBtnInner">
                                     <svg
@@ -574,32 +513,21 @@ export default function Recognition() {
                                 : 'none',
                         }}
                     >
-                        {VIDEOS.map((vid, rawIndex) => {
+                        {videos.map((vid, rawIndex) => {
                             const frameLeft = rawIndex * cellPitch;
                             const indexLabel = String(rawIndex + 1).padStart(2, '0');
                             const isMain = rawIndex === currentSlide;
-
-                            const vimeoId =
-                                getVimeoId(vid.vimeoUrl) ||
-                                getVimeoId(DEFAULT_VIMEO_URL);
 
                             // Preserve the current and next pointer targets, including side previews.
                             const isClickable = isMain || rawIndex === currentSlide + 1;
 
                             const handleClick = () => {
-                                if (!isClickable || !vimeoId) return;
-                                setFullscreenVimeoId(vimeoId);
-                                setIsFullscreen(true);
+                                if (isClickable) setFullscreenVideo(vid);
                             };
 
                             return (
                                 <article
                                     key={vid.id}
-                                    ref={
-                                        isMain
-                                            ? (mainCardRef as React.RefObject<HTMLElement>)
-                                            : undefined
-                                    }
                                     className={`videoCard ${
                                         isClickable ? 'clickable' : 'teaser'
                                     }`}
@@ -648,19 +576,15 @@ export default function Recognition() {
                                         <h3 className="cardTitle">{vid.title}</h3>
                                     </div>
 
-                                    {/* VIDEO VISUAL – looping Vimeo. Mount the iframes only
-                                        once the section's geometry is real (animateTrack turns
-                                        true one frame after mount): an iframe created during the
-                                        vw=0 first render makes the Vimeo player initialize
-                                        against a half-settled box and it doesn't self-correct —
-                                        the video content rendered shifted by ~half the frame. */}
+                                    {/* Wait for settled geometry before mounting the preview. */}
                                     <div className="videoVisual">
-                                        {animateTrack && playersReady && vimeoId && (
+                                        {animateTrack && playersReady && (
                                             <iframe
                                                 title={`${vid.title} background`}
                                                 tabIndex={-1}
                                                 aria-hidden="true"
-                                                src={`https://player.vimeo.com/video/${vimeoId}?background=1&autoplay=0&loop=1&autopause=0&muted=1`}
+                                                data-provider={vid.provider}
+                                                src={pressEmbed(vid, true)}
                                                 allow="autoplay; fullscreen; picture-in-picture"
                                                 style={{
                                                     position: 'absolute',
@@ -1018,13 +942,13 @@ export default function Recognition() {
             </section>
 
             {/* ===================== FULLSCREEN MODAL ===================== */}
-            {isFullscreen && fullscreenVimeoId && (
+            {fullscreenVideo && (
                 <div
                     ref={backdropRef}
                     className="fullscreenModal"
                     role="dialog"
                     aria-modal="true"
-                    aria-label="Recognition video"
+                    aria-label={labels.dialogLabel}
                     style={{
                         position: 'fixed',
                         inset: 0,
@@ -1049,10 +973,10 @@ export default function Recognition() {
                             }}
                         >
                             <iframe
-                                key={fullscreenVimeoId}
+                                key={fullscreenVideo.id}
                                 ref={fullscreenIframeRef}
-                                title="Fullscreen video"
-                                src={`https://player.vimeo.com/video/${fullscreenVimeoId}?autoplay=1`}
+                                title={labels.videoLabel}
+                                src={pressEmbed(fullscreenVideo, false)}
                                 allow="autoplay; fullscreen; picture-in-picture"
                                 allowFullScreen
                                 style={{
@@ -1071,7 +995,7 @@ export default function Recognition() {
                         ref={closeBtnRef}
                         className="recogCloseBtn"
                         onClick={closeFullscreen}
-                        aria-label="Close"
+                        aria-label={labels.closeLabel}
                     >
                         <span className="viewer-close-face" aria-hidden="true">
                             <span className="recogCloseLine" />
