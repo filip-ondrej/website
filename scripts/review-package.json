@@ -1,33 +1,44 @@
 {
   "task": {
-    "id": "2026-12-30-press-titles",
-    "date": "2026-12-30",
-    "title": "Stage 10 · Press title refinement",
+    "id": "2026-12-31-adaptive-press",
+    "date": "2026-12-31",
+    "title": "Stage 10 · Adaptive Press titles",
     "productionTestsRepeated": true,
-    "summary": "At 390px, titles 01, 02, 04 and 05 wrap to two lines. All five fit one line at 768, 1024, 1440, 1920 and 2560px. No truncation.",
+    "summary": "Each Press card keeps its full title whenever it fits. All five fit one line at 390px using four alternatives. At 320px all five wrap to two lines.",
     "changes": [
-      "Updated titles 01, 02 and 04. Titles 03 and 05 already matched."
+      "Added optional shortTitle in records 01, 02, 04 and 05. Card 03 always uses its original title. The reader validates alternatives and each card measures its own full wording."
     ],
     "results": [
-      "The isolated production build and static export verification passed. Checked 30 title and viewport combinations. All non-title fields and the original sequence matched."
+      "Checked every integer width from 320 to 2560px and back in Edge. All 22,410 card checks agreed with independent measurements. No premature shortening, clipping or direction-dependent differences.",
+      "The isolated production build, static export verification, typecheck and lint passed. Lint reported eight existing warnings.",
+      "Delayed fonts, isolated card resizing, responsive type, seven carousel widths and 15 controlled modal cycles passed."
     ],
     "decisions": [
-      "Preserved typography, layout and interactions. No other editorial changes."
+      "Keep full titles as the default and player names. Allow natural wrapping when necessary. Preserve styling, animation, carousel and player behavior."
     ],
     "limitations": [
-      "The single-line goal remains unmet for four titles at 390px. No playback retest for this text-only change."
+      "The same resize sequence produced 16 ResizeObserver warnings at identical widths in the previous and current builds. The titles changed only when expected.",
+      "The screenshots and 15 interaction checks used a local robotics clip. Live provider playback was outside this pass."
     ],
     "questions": [
-      "Keep the current wrapping or supply shorter titles for the four affected cards?"
+      "Do you approve the adaptive wording and two-line fallback on the narrowest phones?"
     ],
     "links": [
       {
-        "label": "Line counts and native captures",
-        "path": "deliverables/press-titles/REPORT.md"
+        "label": "Interactive width comparison and gallery",
+        "path": "deliverables/adaptive-press/index.html"
       },
       {
-        "label": "Measurements and record parity",
-        "path": "deliverables/press-titles/checks.json"
+        "label": "Exact ranges and twelve screenshots",
+        "path": "deliverables/adaptive-press/REPORT.md"
+      },
+      {
+        "label": "Every width in both directions",
+        "path": "deliverables/adaptive-press/widths.csv"
+      },
+      {
+        "label": "Build and interaction checks",
+        "path": "deliverables/adaptive-press/checks.json"
       },
       {
         "label": "01 · Slovak Ministry of Education Award",
@@ -743,6 +754,10 @@
     {
       "date": "2026-12-30",
       "text": "Press title check. At 390px, titles 01, 02, 04 and 05 wrap to two lines. All five fit one line at 768, 1024, 1440, 1920 and 2560px. No truncation."
+    },
+    {
+      "date": "2026-12-31",
+      "text": "Each Press card keeps its full title whenever it fits. All five fit one line at 390px using four alternatives. At 320px all five wrap to two lines."
     }
   ],
   "upload": {
@@ -1734,16 +1749,12 @@
           3840
         ]
       }
-    ],
-    "implementationChanges": {
-      "taskId": "2026-12-30-press-titles",
-      "path": "deliverables/press-titles/changes.json"
-    }
+    ]
   },
   "artifactRoots": [
     {
-      "source": "audit/2026-12-30/press-titles/evidence",
-      "target": "deliverables/press-titles"
+      "source": "audit/2026-12-31/adaptive-press/evidence",
+      "target": "deliverables/adaptive-press"
     },
     {
       "source": "audit/2026-12-29/stage-10b1/evidence/assets.json",

@@ -110,7 +110,7 @@ Keep the graph’s original label positions, impact colors, motion and transpare
 
 ## Projects and archive
 
-**[Stage 10 Press](HANDOVER.md#stage-10-press).** Retain the existing index and year, title, 16:9 preview and broadcaster badge. Allow titles to wrap naturally pending [owner review of 390px wrapping](HANDOVER.md#press-titles). Measure the tallest card for the track so the adjacent badge stays visible. Preserve the existing typography, padding, control wrap, 1400ms slide and 250ms dialog exit. Both providers use the same visual treatment.
+**[Stage 10 Press](HANDOVER.md#stage-10-press).** Retain the existing index and year, title, 16:9 preview and broadcaster badge. Use the full [Press title](HANDOVER.md#press-titles) whenever it fits its own row on one line. Measure the full wording with matching typography and width independently of the visible choice. If needed, show the supplied alternative. Let the displayed title wrap naturally when space runs out. Never shrink or truncate text or select titles by viewport breakpoint. Measure the tallest card for the track so the adjacent badge stays visible. Preserve the existing typography, padding, control wrap, 1400ms slide and 250ms dialog exit. Both providers use the same visual treatment.
 
 **[Stage 10B.2 Promo](HANDOVER.md#stage-10b2).** Only the video reference changed. Preserve the muted loop, fullscreen playback, 16:9 framing, scroll-linked scale and rise, same-paint draw and dialog behavior. Press retains independent video choices.
 

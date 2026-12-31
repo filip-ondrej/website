@@ -363,7 +363,13 @@ async function pressCards({open,base,shot}){
             const rect=card.getBoundingClientRect(),clip=card.closest('.carouselViewport').getBoundingClientRect();
             const frame=card.querySelector('iframe');
             const lines=Math.round(title.offsetHeight/parseFloat(getComputedStyle(title).lineHeight));
-            return {index:text('.capIndex'),year:+text('.capYear'),title:title.textContent,source:tag.textContent,
+            const full=title.cloneNode(false);
+            full.style.cssText='position:absolute;visibility:hidden;width:'+getComputedStyle(title).width;
+            full.textContent=title.firstElementChild.textContent;
+            title.parentElement.append(full);
+            const fullFits=full.offsetHeight<=Math.ceil(parseFloat(getComputedStyle(full).lineHeight)) && full.scrollWidth<=full.clientWidth;
+            full.remove();
+            return {index:text('.capIndex'),year:+text('.capYear'),title:title.innerText,fullFits,source:tag.textContent,
                 lines,width:rect.width,height:rect.height,preview:frame.src,tab:frame.tabIndex,
                 fits:title.scrollWidth<=title.clientWidth && title.scrollHeight<=title.clientHeight+1 &&
                     title.getBoundingClientRect().bottom<=frame.getBoundingClientRect().top &&
@@ -374,7 +380,8 @@ async function pressCards({open,base,shot}){
             const video=records[i];
             assert(card.fits && card.lines<=2,JSON.stringify({width,card}));
             assert.equal(card.index,'[0'+(i+1)+']');
-            for(const field of ['year','title','source'])assert.equal(card[field],video[field]);
+            for(const field of ['year','source'])assert.equal(card[field],video[field]);
+            assert.equal(card.title,card.fullFits ? video.title : video.shortTitle ?? video.title);
             assert.equal(card.tab,-1);
             const url=new URL(card.preview);
             assert.equal(url.pathname.split('/').at(-1),video.videoId);
@@ -390,7 +397,7 @@ async function pressCards({open,base,shot}){
         });
         for(const [i,record] of records.entries()){
             if(i)await slide('Next',i);
-            assert.equal(await page.$eval(current+' .cardTitle',n=>n.textContent),record.title);
+            assert.equal(await page.$eval(current+' .cardTitle',n=>n.innerText),cards[i].title);
             const before=await measure(page,'active '+record.id);
             assert(before.items.find(n=>n.title===record.title+' background')?.advanced);
             if(i===1||i===3)await shot(page,width+'-'+(i+1),clip);

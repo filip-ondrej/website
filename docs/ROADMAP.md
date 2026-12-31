@@ -4,7 +4,7 @@
 
 ## Current gate
 
-The owner approved the responsive foundation, timeline, projects, rail, Press, navigation, shared stories, Preferred motion and /projects integration. Preserve the current board and footer. Keep the Stage 8B form integration and temporary photograph. Stage 9E, crossing spacing, navbar glass and booking refinements have external approval. **Stage 9 is complete. Stage 10A is approved. Stage 10 Press is ready for owner review.** Keep the production inputs in place. No release or unrelated UI work is authorized.
+The owner approved the responsive foundation, timeline, projects, rail, Press, navigation, shared stories, Preferred motion and /projects integration. Preserve the current board and footer. Keep the Stage 8B form integration and temporary photograph. Stage 9E, crossing spacing, navbar glass and booking refinements have external approval. **Stage 9 is complete. Stage 10A is approved. Adaptive Press titles are ready for owner review.** Keep the production inputs in place. No release or unrelated UI work is authorized.
 
 **Prior media Close corrections.** Stationary video targets resolved the corner cancellations. Removing the full-screen blur from the photograph, Promo and Press overlays resolved the separate slowdown in local Firefox. Edge retained its earlier cadence. Keep the dark backgrounds, local face filters and project header. See [focused verification](../README.md#media-close-verification) and [handover](HANDOVER.md#verification).
 
@@ -89,7 +89,7 @@ All implementation batches through 9D.7 have local approval. The scripted checks
 
 Plan authoring separately. Preserve shared dialogs, domain adapters and anchor-owning wrappers. Evaluate common section titles, media states and corner glyphs only after responsive contracts settle. Keep existing scroll ownership and all approved exceptions.
 
-[Stage 10 Press](HANDOVER.md#stage-10-press) moved the five records out of the carousel. Review the [four wrapped phone titles](HANDOVER.md#press-titles) before any design changes. Verify Vimeo access on the intended host. Future work includes moving other content types out of components, consolidating project records and deriving validated story manifests. Support legacy image tokens during migration; preserve optional project sections and story-backed tile gating.
+[Stage 10 Press](HANDOVER.md#stage-10-press) moved the five records out of the carousel. Review the [adaptive titles](HANDOVER.md#press-titles) and natural two-line fallback on narrow phones. All five fit at 390px. Verify Vimeo access on the intended host. Future work includes moving other content types out of components, consolidating project records and deriving validated story manifests. Support legacy image tokens during migration; preserve optional project sections and story-backed tile gating.
 
 Accept the authoring workflow when both minimal and rich entries render without component edits, omitted sections leave no dead navigation dots and primitives preserve responsive and anchor contracts.
 

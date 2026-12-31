@@ -26,6 +26,8 @@ Keep JSON text in double quotes and preserve list order. Separate title or capti
 
 Open its `press.md` and keep the folder name stable. Use the [Press template](_templates/press/press.md) when replacing an entry. Set `title` and `source` exactly as they should appear, including accents. Use a four-digit `year` and each `order` from 1 to 5 once. The site generates 01–05 automatically in that order.
 
+Keep the full wording in `title`. For an optional shorter version, add a line such as `shortTitle: "Education Ministry Award"` directly below it. The card uses this only when the full title would wrap. Omit the line to keep the full wording at every width. Either version can wrap on very narrow screens.
+
 Set `provider` to `"vimeo"` or `"youtube"`. Put just the quoted ID in `videoId`, for example `"1258581795"` or `"krTMeFxWs28"`. The preview and full player use that same record. Check that the provider allows embedding on the website. The Promo film is independent.
 
 ## Prepare a project

@@ -1,10 +1,22 @@
-# Press content handover · 30 December 2026
+# Adaptive Press titles · 31 December 2026
 
-**Stage 10 Press is ready for owner review.** Keep the documented storage exception for future external backup. No commit, push or deployment. [Decisions and outstanding findings](ROADMAP.md) · [Workflow](../AGENTS.md#mandatory-ownerexternal-review-handover) · [Build and checks](../README.md#development-and-verification).
+**Stage 10 adaptive Press titles are ready for owner review.** Keep the documented storage exception for future external backup. No commit, push or deployment. [Decisions and outstanding findings](ROADMAP.md) · [Workflow](../AGENTS.md#mandatory-ownerexternal-review-handover) · [Build and checks](../README.md#development-and-verification).
 
 ## Press titles
 
-At 390px, titles 01, 02, 04 and 05 wrap to two lines. All five fit one line at 768, 1024, 1440, 1920 and 2560px. No truncation. Only title fields 01, 02 and 04 changed. Keep styling unchanged for owner review. See deliverables/press-titles/REPORT.md in REVIEW or the ZIP and audit/2026-12-30/press-titles/evidence/ in private storage.
+Each Press card keeps its full title whenever it fits. All five fit one line at 390px using four alternatives. At 320px all five wrap to two lines. Checked every integer width from 320 to 2560px and back in Edge. All 22,410 card checks agreed with independent measurements. No premature shortening, clipping or direction-dependent differences.
+
+| Card | Full title | Alternative | Short shown (px) | Full shown (px) | Two lines (px) |
+|---|---|---|---|---|---|
+| 01 | Slovak Ministry of Education Award | Education Ministry Award | 320–358, 359–562 | 563–2560 | 320–358 |
+| 02 | From School to the World Stage | From Class to Champion | 320–344, 345–460 | 461–2560 | 320–344 |
+| 03 | RoboCup World Champions | — | — | 320–375, 376–2560 | 320–375 |
+| 04 | Best Hardware at RoboCup World Finals | Best Hardware at Worlds | 320–352, 353–747 | 748–2560 | 320–352 |
+| 05 | RoboCup Slovak National Finals | Slovak Robotics Finals | 320–322, 323–459 | 460–2560 | 320–322 |
+
+These ranges reflect the tested Rajdhani font in Edge. Each card measures its own heading. The same resize sequence produced 16 ResizeObserver warnings at identical widths in the previous and current builds. The titles changed only when expected. The screenshots and 15 interaction checks used a local robotics clip. Live provider playback was outside this pass.
+
+The isolated production build, static export verification, typecheck and lint passed. Lint reported eight existing warnings. See deliverables/adaptive-press/REPORT.md in REVIEW or the ZIP for the twelve screenshots, measurements and font checks. The earlier full-title comparison remains in audit/2026-12-30/press-titles/evidence/.
 
 ## Stage 10 Press
 

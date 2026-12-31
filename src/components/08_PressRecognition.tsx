@@ -181,6 +181,45 @@ export default function Recognition({ videos }: { videos: PressVideo[] }) {
         };
     }, [currentSlide, layout]);
 
+    // Measure a separate copy at each heading's exact content width. Its
+    // line boxes never depend on which wording is visible or on card height.
+    const renderedFrame = React.useRef(frameWidth);
+    const fitTitles = React.useCallback(() => {
+        // Responsive padding can change before React applies the new frame.
+        // Let the layout effect below handle that resize in one pass.
+        if (layoutProbeRef.current!.children[1].getBoundingClientRect().width !== renderedFrame.current) return;
+        const probes = sectionElRef.current!.querySelectorAll<HTMLElement>('.titleProbe');
+        const choices = Array.from(probes, probe => {
+            const lines = probe.querySelector('span')!.getClientRects();
+            // A single line can include fractional trailing spacing beyond
+            // the row. Follow the browser's line breaks and actual overflow.
+            const shorten = Array.from(lines).some(line => line.top !== lines[0].top)
+                || probe.scrollWidth > probe.clientWidth;
+            return { heading: probe.parentElement!.querySelector('.cardTitle')!, shorten };
+        });
+        for (const { heading, shorten } of choices) {
+            const [full, short] = heading.children;
+            full.toggleAttribute('hidden', shorten);
+            short.toggleAttribute('hidden', !shorten);
+        }
+    }, []);
+
+    // Resolve new card widths before measuring the strip. Observe the full
+    // copy for font swaps and changes to padding or type at a fixed width.
+    React.useLayoutEffect(() => {
+        renderedFrame.current = frameWidth;
+        fitTitles();
+    }, [fitTitles, frameWidth, videos]);
+    React.useLayoutEffect(() => {
+        const observer = new ResizeObserver(fitTitles);
+        sectionElRef.current!.querySelectorAll('.titleProbe > div').forEach(probe => observer.observe(probe));
+        document.fonts.addEventListener('loadingdone', fitTitles);
+        return () => {
+            observer.disconnect();
+            document.fonts.removeEventListener('loadingdone', fitTitles);
+        };
+    }, [fitTitles, videos]);
+
     // A wrapped title on the adjacent card must fit inside the same clip.
     React.useLayoutEffect(() => {
         const cards = Array.from(sectionElRef.current!.querySelectorAll<HTMLElement>('.videoCard'));
@@ -573,7 +612,15 @@ export default function Recognition({ videos }: { videos: PressVideo[] }) {
 
                                     {/* title row */}
                                     <div className="cardTitleRow">
-                                        <h3 className="cardTitle">{vid.title}</h3>
+                                        <h3 className="cardTitle">
+                                            <span>{vid.title}</span>
+                                            {vid.shortTitle && <span hidden>{vid.shortTitle}</span>}
+                                        </h3>
+                                        {vid.shortTitle && (
+                                            <div className="titleProbe" aria-hidden="true" style={{ visibility: 'hidden', height: 0, contain: 'strict' }}>
+                                                <div><span>{vid.title}</span></div>
+                                            </div>
+                                        )}
                                     </div>
 
                                     {/* Wait for settled geometry before mounting the preview. */}
@@ -852,7 +899,7 @@ export default function Recognition({ videos }: { videos: PressVideo[] }) {
                         border-bottom: 1px solid rgba(255, 255, 255, 0.08);
                     }
 
-                    .cardTitle {
+                    .cardTitle, .titleProbe {
                         font-family: 'Rajdhani', monospace;
                         font-weight: 800;
                         font-size: clamp(22px, calc(22 * var(--r-unit)), 30px);
