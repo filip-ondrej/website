@@ -2,7 +2,7 @@
 
 [Working rules](AGENTS.md) · [Design](docs/STYLE_GUIDE.md) · [Authoring](docs/CONTENT_GUIDE.md) · [Roadmap](docs/ROADMAP.md) · [Handover](docs/HANDOVER.md)
 
-Stage 9 is complete and Stage 10A is approved. [Stage 10B.1](docs/HANDOVER.md#stage-10b1) put the [authoring files](content/README.md) in `frontend/content/`. The [Press records](content/README.md#edit-a-press-video) now feed the static homepage. Other sections remain staged. The production source map and commands below still apply. [Stage 10B.2](docs/HANDOVER.md#stage-10b2) synchronized both Promo references with the owner’s component defaults. Story syntax and further integration remain pending.
+Stage 9 is complete and Stage 10A is approved. [Stage 10B.1](docs/HANDOVER.md#stage-10b1) put the [authoring files](content/README.md) in `frontend/content/`. The [Press records](content/README.md#edit-a-press-video) now feed the static homepage. Contact also uses `content/contact/` for its yearly WebPs. Include that folder in isolated builds. The production source map and commands below still apply. [Stage 10B.2](docs/HANDOVER.md#stage-10b2) synchronized both Promo references with the owner’s component defaults. Story syntax and further integration remain pending.
 
 ## Development and verification
 
@@ -142,9 +142,9 @@ In an isolated copy with Node 24.19.0 and npm 11.17.0, run `npm ci`, `npm run bu
 
 - `node scripts/measure-footer.mjs` exercises all three routes at desktop, tablet and phone widths. Use `--baseline` only against the approved Stage 9B.10 export.
 - `node scripts/verify-footer.mjs` checks failures, delayed loading and scheduling. Individual groups use `--failures`, `--delayed` or `--schedule`.
-- `npm run verify:media` deliberately checks every publication reference. It currently exits 1 with 24 findings, including nine missing footer photos. Keep this failure visible.
+- `npm run verify:media` deliberately checks every publication reference. The previous inventory reported 24 findings, including nine missing footer photos. Recheck after the WebP additions. Keep this failure visible.
 
-The focused probes reflect the current inventory, with only 2018 available. Update their expected years and dimensions when real photos are added. Keep the complete publication check independent of runtime availability.
+The legacy footer probes assume only 2018 is available under /timeline/. Update them for /contact/images/ and the current years before reuse. For [caption checks](docs/HANDOVER.md#contact-captions), compare the lighter backing on bright and dark photos at desktop and mobile widths after each fade settles. Keep the complete publication check independent of runtime availability.
 
 ### Stage 9B.10 verification
 

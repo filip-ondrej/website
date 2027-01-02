@@ -71,7 +71,7 @@ All implementation batches through 9D.7 have local approval. The scripted checks
 | 9D.3 | V03, J03 high · J05 medium | Controls and rail geometry, both filters, passive captions, caption and dot actions, return and intentional collapse. |
 | 9D.4 | V02 high | Local validation and retry retain answers, useful focus and the bottom action. Both Other fields, counters and short screens exercised. |
 | 9D.5 | J04 medium | Finite traversal, reduced motion and side previews. |
-| 9D.6 | V05, V08, V09 medium | Five contact links and ten years, selected states, room, caption backing and footer geometry. Only 2018 has an available gallery image. |
+| 9D.6 | V05, V08, V09 medium | Five contact links and ten years, selected states, room, caption backing and footer geometry. Only 2018 was available during 9D.6. See the [lighter radial backing check](HANDOVER.md#contact-captions) for 2016–2019. |
 | 9D.7 | V06, V07 medium | Word reveal and portal, four layers and tabletop continuity. Structural correction only. Preserve the subject-free left 40% assumption during future artwork preparation. |
 | Exception | V10 low | **Closed by owner.** Keep the small card geometry exception for readability. |
 
@@ -85,7 +85,7 @@ All implementation batches through 9D.7 have local approval. The scripted checks
 
 [Stage 10B.1](HANDOVER.md#stage-10b1) populated the [working copy](../content/README.md) alongside the current sources. Use stable project folder names, quoted YYYY or YYYY-MM dates, sizes 1–3 and optional homepage slots 1–3. Future input order is size descending, date descending and slug ascending, preserving the interlocking matrix. Review archive differences and missing media before selecting final records.
 
-[Stage 10B.2](HANDOVER.md#stage-10b2) synchronized Promo alone. The Press stage updated the activity harness to handle separate IDs. Confirm playback on the intended host. The 18-block story syntax remains undecided. Beyond Press, discovery, validation and publication remain subject to approval. Resolve shared references, featured gaps and public URL compatibility first. All 24 publication findings remain open.
+[Stage 10B.2](HANDOVER.md#stage-10b2) synchronized Promo alone. The Press stage updated the activity harness to handle separate IDs. Confirm playback on the intended host. The 18-block story syntax remains undecided. Beyond Press, discovery, validation and publication remain subject to approval. Resolve shared references, featured gaps and public URL compatibility first. The prior 24 publication findings need recounting after Contact photo additions.
 
 Plan authoring separately. Preserve shared dialogs, domain adapters and anchor-owning wrappers. Evaluate common section titles, media states and corner glyphs only after responsive contracts settle. Keep existing scroll ownership and all approved exceptions.
 
@@ -99,7 +99,7 @@ Require focused desktop and mobile checks to confirm keyboard/focus parity, lock
 
 ## Publication
 
-**C01** — 22 unavailable local targets among 48 checked. Six project references cover Thailand slide two, Sydney slides two through four and two heat-pump images. Six achievement photographs belong to Sydney and Saint Gorazd. The footer lacks 2016, 2017 and 2019–2025. The CV is unavailable. Keep every reference pending authentic assets or owner decisions.
+**C01** — The earlier check found 22 unavailable local targets among 48 checked. Six project references cover Thailand slide two, Sydney slides two through four and two heat-pump images. Six achievement photographs belong to Sydney and Saint Gorazd. Contact now has 2016–2019 and still needs 2020–2025. The CV is unavailable. Keep every reference pending authentic assets or owner decisions.
 
 **C02** — the linked Boyser collaboration template and its unverified Vimeo reference bring the total to 24. Separate editorial work must resolve placeholder projects, the Saint Gorazd metadata boundary, temporary photographs, chronology, source facts, alt text and chapter mapping. Collaboration photographs remain optional. No invented replacement images, edited claims or delivery assertions.
 

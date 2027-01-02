@@ -1,6 +1,6 @@
 # Editing the portfolio
 
-**Press is connected to the website.** Rebuild to see changes. All other sections are working copies for review. Keep their existing website files in place and record edits to either copy until the switch is approved.
+**Press and Contact photos are connected to the website.** Rebuild to see changes. All other sections are working copies for review. Keep their existing website files in place and record edits to either copy until the switch is approved.
 
 ## Find the right file
 
@@ -44,7 +44,7 @@ Create folders only when needed. Use `images/` for original photos, layers, logo
 
 Paths start at the file that uses them. Each `../` goes up one folder. Keep a shared original with its owner. The proposal portrait references Hero layer 1 and the Sydney archive references the Journey podium photo. The four Hero layers are separate editable files even though their bytes currently match.
 
-Keep missing paths visible until the authentic files arrive. Only 2018 has a Contact photo. Other years retain their current website URLs. The CV and some project and achievement photos are missing too.
+Keep missing paths visible until the authentic files arrive. Add Contact photos directly as `contact/images/YYYY.webp` and rebuild. The same soft shading appears behind the caption for every year. The CV and some project and achievement photos are missing too.
 
 ## Records, templates and comparisons
 

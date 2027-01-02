@@ -1,64 +1,29 @@
 {
   "task": {
-    "id": "2026-12-31-adaptive-press",
-    "date": "2026-12-31",
-    "title": "Stage 10 · Adaptive Press titles",
-    "productionTestsRepeated": true,
-    "summary": "Each Press card keeps its full title whenever it fits. All five fit one line at 390px using four alternatives. At 320px all five wrap to two lines.",
+    "id": "2027-01-02-contact-lighter",
+    "date": "2027-01-02",
+    "title": "Stage 10 · Lighter Contact captions",
+    "productionTestsRepeated": false,
+    "summary": "Lightened the Contact caption gradient for every year. The three black opacity stops changed from 72%, 68% and 32% to 61%, 59% and 22%.",
     "changes": [
-      "Added optional shortTitle in records 01, 02, 04 and 05. Card 03 always uses its original title. The reader validates alternatives and each card measures its own full wording."
+      "Only three opacity values changed in the component. Earlier caption and WebP edits are preserved."
     ],
     "results": [
-      "Checked every integer width from 320 to 2560px and back in Edge. All 22,410 card checks agreed with independent measurements. No premature shortening, clipping or direction-dependent differences.",
-      "The isolated production build, static export verification, typecheck and lint passed. Lint reported eight existing warnings.",
-      "Delayed fonts, isolated card resizing, responsive type, seven carousel widths and 15 controlled modal cycles passed."
+      "All four photos were checked at 1440×900 and 390×844 in Edge on localhost. Estimated minimum 2018 caption contrast was 4.61:1 on desktop and 4.56:1 on mobile."
     ],
     "decisions": [
-      "Keep full titles as the default and player names. Allow natural wrapping when necessary. Preserve styling, animation, carousel and player behavior."
+      "Keep the gradient shape, photo brightness, typography and motion unchanged."
     ],
     "limitations": [
-      "The same resize sequence produced 16 ResizeObserver warnings at identical widths in the previous and current builds. The titles changed only when expected.",
-      "The screenshots and 15 interaction checks used a local robotics clip. Live provider playback was outside this pass."
+      "Measurements cover the settled 2016–2019 photos. No production build or deployment for this opacity change."
     ],
     "questions": [
-      "Do you approve the adaptive wording and two-line fallback on the narrowest phones?"
+      "Does the lighter backing give the photo enough visibility?"
     ],
     "links": [
       {
-        "label": "Interactive width comparison and gallery",
-        "path": "deliverables/adaptive-press/index.html"
-      },
-      {
-        "label": "Exact ranges and twelve screenshots",
-        "path": "deliverables/adaptive-press/REPORT.md"
-      },
-      {
-        "label": "Every width in both directions",
-        "path": "deliverables/adaptive-press/widths.csv"
-      },
-      {
-        "label": "Build and interaction checks",
-        "path": "deliverables/adaptive-press/checks.json"
-      },
-      {
-        "label": "01 · Slovak Ministry of Education Award",
-        "path": "deliverables/content/press/saint-gorazd-award/press.md"
-      },
-      {
-        "label": "02 · From School to the World Stage",
-        "path": "deliverables/content/press/reflex-robotics-spse-presov/press.md"
-      },
-      {
-        "label": "03 · RoboCup World Champions",
-        "path": "deliverables/content/press/robocup-world-champions/press.md"
-      },
-      {
-        "label": "04 · Best Hardware at RoboCup World Finals",
-        "path": "deliverables/content/press/best-hardware-award-thailand/press.md"
-      },
-      {
-        "label": "05 · RoboCup Slovak National Finals",
-        "path": "deliverables/content/press/robocup-slovak-national-finals/press.md"
+        "label": "Desktop and phone comparison",
+        "path": "deliverables/contact-lighter/REPORT.md"
       },
       {
         "label": "Handover",
@@ -758,6 +723,14 @@
     {
       "date": "2026-12-31",
       "text": "Each Press card keeps its full title whenever it fits. All five fit one line at 390px using four alternatives. At 320px all five wrap to two lines."
+    },
+    {
+      "date": "2027-01-02",
+      "text": "A single radial gradient behind the Contact captions replaces the rectangular backing and mask for all years. Checked the four available photos at desktop and phone widths."
+    },
+    {
+      "date": "2027-01-02",
+      "text": "Lightened the Contact caption gradient for every year. The three black opacity stops changed from 72%, 68% and 32% to 61%, 59% and 22%."
     }
   ],
   "upload": {
@@ -765,7 +738,7 @@
     "exclude": [
       {
         "pattern": "deliverables/content/**/images/**",
-        "reason": "Full REVIEW retains the original media. The previous migration ledger at deliverables/stage-10b1/assets.json records paired hashes. No media files changed in this stage."
+        "reason": "Full REVIEW retains source media. The Contact caption comparison includes rendered desktop and phone views. The Stage 10B.1 ledger describes the earlier migration."
       },
       {
         "pattern": "deliverables/home-rhythm/*.webp",
@@ -1749,12 +1722,16 @@
           3840
         ]
       }
-    ]
+    ],
+    "implementationChanges": {
+      "taskId": "2027-01-02-contact-lighter",
+      "path": "deliverables/contact-lighter/changes.json"
+    }
   },
   "artifactRoots": [
     {
-      "source": "audit/2026-12-31/adaptive-press/evidence",
-      "target": "deliverables/adaptive-press"
+      "source": "audit/2027-01-02/contact-lighter/evidence",
+      "target": "deliverables/contact-lighter"
     },
     {
       "source": "audit/2026-12-29/stage-10b1/evidence/assets.json",

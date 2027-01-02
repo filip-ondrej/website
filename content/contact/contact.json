@@ -46,70 +46,70 @@
       "year": "2016",
       "age": "AGE 12",
       "caption": "FIRST ROBOTICS COMPETITION",
-      "src": "/timeline/2016.webp",
+      "src": "images/2016.webp",
       "alt": "Robotics 2016"
     },
     {
       "year": "2017",
       "age": "AGE 13",
       "caption": "NATIONAL CHAMPION",
-      "src": "/timeline/2017.webp",
+      "src": "images/2017.webp",
       "alt": "Robotics 2017"
     },
     {
       "year": "2018",
       "age": "AGE 14",
       "caption": "TEAM LEADER",
-      "src": "images/2018.jpg",
+      "src": "images/2018.webp",
       "alt": "Robotics 2018"
     },
     {
       "year": "2019",
       "age": "AGE 15",
       "caption": "ROBOT MAGICIAN",
-      "src": "/timeline/2019.webp",
+      "src": "images/2019.webp",
       "alt": "Robotics 2019"
     },
     {
       "year": "2020",
       "age": "AGE 16",
       "caption": "MONTREAL WORLD CUP",
-      "src": "/timeline/2020.webp",
+      "src": "images/2020.webp",
       "alt": "Robotics 2020"
     },
     {
       "year": "2021",
       "age": "AGE 17",
       "caption": "SYDNEY 4TH PLACE",
-      "src": "/timeline/2021.webp",
+      "src": "images/2021.webp",
       "alt": "Robotics 2021"
     },
     {
       "year": "2022",
       "age": "AGE 18",
       "caption": "ELECTRONICS MASTERY",
-      "src": "/timeline/2022.webp",
+      "src": "images/2022.webp",
       "alt": "Robotics 2022"
     },
     {
       "year": "2023",
       "age": "AGE 19",
       "caption": "YOUNG CREATOR AWARD",
-      "src": "/timeline/2023.webp",
+      "src": "images/2023.webp",
       "alt": "Robotics 2023"
     },
     {
       "year": "2024",
       "age": "AGE 20",
       "caption": "THAILAND BEST HARDWARE",
-      "src": "/timeline/2024.webp",
+      "src": "images/2024.webp",
       "alt": "Robotics 2024"
     },
     {
       "year": "2025",
       "age": "AGE 21",
       "caption": "GRADUATION & FRANCE",
-      "src": "/timeline/2025.webp",
+      "src": "images/2025.webp",
       "alt": "Robotics 2025"
     }
   ],

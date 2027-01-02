@@ -58,19 +58,18 @@ const contactMethods: ContactMethod[] = [
 ];
 
 // Timeline images - 10 years of robotics.
-// .webp is emitted by `npm run img` from /public/timeline/<year>.jpg sources —
-// drop the source .jpg in, run the script, and the entry lights up.
+// Add each year as content/contact/images/YYYY.webp and rebuild.
 const timelineImages = [
-    { year: '2016', age: 'AGE 12', caption: 'FIRST ROBOTICS COMPETITION', src: '/timeline/2016.webp' },
-    { year: '2017', age: 'AGE 13', caption: 'NATIONAL CHAMPION', src: '/timeline/2017.webp' },
-    { year: '2018', age: 'AGE 14', caption: 'TEAM LEADER', src: '/timeline/2018.webp' },
-    { year: '2019', age: 'AGE 15', caption: 'ROBOT MAGICIAN', src: '/timeline/2019.webp' },
-    { year: '2020', age: 'AGE 16', caption: 'MONTREAL WORLD CUP', src: '/timeline/2020.webp' },
-    { year: '2021', age: 'AGE 17', caption: 'SYDNEY 4TH PLACE', src: '/timeline/2021.webp' },
-    { year: '2022', age: 'AGE 18', caption: 'ELECTRONICS MASTERY', src: '/timeline/2022.webp' },
-    { year: '2023', age: 'AGE 19', caption: 'YOUNG CREATOR AWARD', src: '/timeline/2023.webp' },
-    { year: '2024', age: 'AGE 20', caption: 'THAILAND BEST HARDWARE', src: '/timeline/2024.webp' },
-    { year: '2025', age: 'AGE 21', caption: 'GRADUATION & FRANCE', src: '/timeline/2025.webp' },
+    { year: '2016', age: 'AGE 12', caption: 'FIRST COMPETITION, FIRST WIN!', src: '/contact/images/2016.webp' },
+    { year: '2017', age: 'AGE 13', caption: 'BUILT A 3D PRINTER WITH 2D CAPABILITIES', src: '/contact/images/2017.webp' },
+    { year: '2018', age: 'AGE 14', caption: 'WE EVEN BUILT THE JUDGES', src: '/contact/images/2018.webp' },
+    { year: '2019', age: 'AGE 15', caption: 'JUST ONE MORE TWEAK', src: '/contact/images/2019.webp' },
+    { year: '2020', age: 'AGE 16', caption: 'THE LAST TRACES OF 2020', src: '/contact/images/2020.webp' },
+    { year: '2021', age: 'AGE 17', caption: 'SYDNEY 4TH PLACE', src: '/contact/images/2021.webp' },
+    { year: '2022', age: 'AGE 18', caption: 'ELECTRONICS MASTERY', src: '/contact/images/2022.webp' },
+    { year: '2023', age: 'AGE 19', caption: 'YOUNG CREATOR AWARD', src: '/contact/images/2023.webp' },
+    { year: '2024', age: 'AGE 20', caption: 'THAILAND BEST HARDWARE', src: '/contact/images/2024.webp' },
+    { year: '2025', age: 'AGE 21', caption: 'GRADUATION & FRANCE', src: '/contact/images/2025.webp' },
 ];
 
 export default function ContactFooter({ availablePhotos }: { availablePhotos: string[] }) {
@@ -393,9 +392,14 @@ export default function ContactFooter({ availablePhotos }: { availablePhotos: st
                     position: absolute;
                     z-index: -1;
                     pointer-events: none;
-                    inset: -40% -60% -48px -56px;
-                    background: linear-gradient(to top, rgba(0, 0, 0, .62) 0 80%, transparent);
-                    mask-image: linear-gradient(to right, #000 0 76%, transparent);
+                    inset: -90% -72% -52% -72%;
+                    background: radial-gradient(
+                        ellipse 50% 70% at 46% 70%,
+                        rgba(0, 0, 0, .61),
+                        rgba(0, 0, 0, .59) 50%,
+                        rgba(0, 0, 0, .22) 72%,
+                        transparent 100%
+                    );
                 }
 
                 .slide.active[data-ready="true"] ~ .info .age { color: rgba(255, 255, 255, .75); }

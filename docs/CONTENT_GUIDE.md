@@ -6,7 +6,7 @@
 
 Open the [editing guide](../content/README.md) to find the new files. The eight sections use JSON for fixed copy and individual Markdown files for records. A project folder holds its metadata, story and original media. The base record supplies provisional facts. Check the comparison fixtures before resolving differences. Preserve missing paths, fractional event months, separate Hero layers and the original order of galleries and logos.
 
-The production sources below remain active. Record edits to either copy so they can be reconciled. [Stage 10B.2](HANDOVER.md#stage-10b2) covered the Promo URL only. The 18-block syntax still needs owner review. Only [Press](HANDOVER.md#stage-10-press) reads the new authoring tree at export.
+The production sources below remain active. Record edits to either copy so they can be reconciled. [Stage 10B.2](HANDOVER.md#stage-10b2) covered the Promo URL only. The 18-block syntax still needs owner review. [Press](HANDOVER.md#stage-10-press) and Contact photos read the authoring tree at export.
 
 ## Audience and voice
 
@@ -39,7 +39,7 @@ Homepage media contract: featured gallery frames stay 16:9 and their photos use 
 | Timeline | `src/data/graphData.ts` | `year`, `month`, `level`, `impactType`, `category`; optional `dotSize`, `article`, `significant`. Fractional months are intentional ordering coordinates. `article` references an achievement filename without `.md`. Same-month events must still have distinct identities. |
 | Achievement stories | `public/content/achievements/<article>.md` | Copy `_template.md`. `id`, `title`, `date`, optional `age`/`location`, `images`, optional `videos`, `tags`, `hook`, `pullQuote`, `challenge`, `outcome`, `metrics`, `insight`; body is story. Keep article slug and id consistent. Impact currently comes from the matching graph event. |
 | Press | [Five individual records](../content/README.md#edit-a-press-video) and `content/press/section.json` | `src/lib/readPress.ts` validates the folder slug, order 1–5, year, title, optional nonblank `shortTitle`, source, provider and quoted videoId. Keep `title` as the full wording for the heading and player. Only the visible heading can use the shorter wording. The homepage renders the sorted entries with derived indices. See [title fit](HANDOVER.md#press-titles). Vimeo and YouTube share the existing modal. |
-| Footer/media | `src/components/09_ContactFooter.tsx`, `public/timeline/` | Year/caption/image entries remain component-local. Preserve originals; validate year/caption relationships before release. |
+| Footer/media | `src/components/09_ContactFooter.tsx`, `content/contact/images/` | Add YYYY.webp for listed years. Captions remain component-local and share a lighter radial backing. Preserve originals; validate year/caption relationships before release. |
 
 The two `load*.ts` functions fetch public Markdown and parse frontmatter with gray-matter. They validate the fields currently consumed, default optional values and preserve the fallback on invalid responses. Verify media separately. Unused manual `getAll*` lists/preload exports have been removed. There is no generated manifest yet.
 
@@ -132,7 +132,7 @@ The bank below is preserved from the owner's original resume/life-story brief. I
 | Achievement body | Saint Gorazd file has YAML-like metadata after the frontmatter closing delimiter; it renders as story text. Correct during content work, not repository cleanup. |
 | Templates | Old achievement template asks for self-quotes/2–3-sentence blocks; follow the current attributed-proof/two-short-sentence voice rules above. Do not invent quotes to fill it. |
 
-Boyser currently opens the live `_template.md` preview. The matrix contains placeholders. The five Press records use the owner’s supplied titles, years and broadcasters. The 2024 award listing does not settle discrepancies in the Journey files. Keep these records/templates during cleanup, but replace or exclude them for launch. The footer gallery lacks nine year images. Six project and six achievement images are also referenced but absent. The CV is missing. Verify proposal delivery on Netlify before launch. The bank's “current status” is historical and needs an owner update. EU citizenship alone is not evidence of US work authorization.
+Boyser currently opens the live `_template.md` preview. The matrix contains placeholders. The five Press records use the owner’s supplied titles, years and broadcasters. The 2024 award listing does not settle discrepancies in the Journey files. Keep these records/templates during cleanup, but replace or exclude them for launch. The footer gallery still needs 2020–2025. Six project and six achievement images are also referenced but absent. The CV is missing. Verify proposal delivery on Netlify before launch. The bank's “current status” is historical and needs an owner update. EU citizenship alone is not evidence of US work authorization.
 
 ## Owner-supplied fact bank
 

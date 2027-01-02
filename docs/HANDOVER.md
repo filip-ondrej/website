@@ -1,4 +1,10 @@
-# Adaptive Press titles · 31 December 2026
+# Contact captions · 2 January 2027
+
+## Contact captions
+
+Lightened the Contact caption gradient for every year. The three black opacity stops changed from 72%, 68% and 32% to 61%, 59% and 22%. All four photos were checked at 1440×900 and 390×844 in Edge on localhost. Estimated minimum 2018 caption contrast was 4.61:1 on desktop and 4.56:1 on mobile. See deliverables/contact-lighter/REPORT.md in REVIEW for both versions. Measurements cover the settled 2016–2019 photos. No production build or deployment for this opacity change.
+
+## Previous Press review
 
 **Stage 10 adaptive Press titles are ready for owner review.** Keep the documented storage exception for future external backup. No commit, push or deployment. [Decisions and outstanding findings](ROADMAP.md) · [Workflow](../AGENTS.md#mandatory-ownerexternal-review-handover) · [Build and checks](../README.md#development-and-verification).
 
@@ -16,7 +22,7 @@ Each Press card keeps its full title whenever it fits. All five fit one line at 
 
 These ranges reflect the tested Rajdhani font in Edge. Each card measures its own heading. The same resize sequence produced 16 ResizeObserver warnings at identical widths in the previous and current builds. The titles changed only when expected. The screenshots and 15 interaction checks used a local robotics clip. Live provider playback was outside this pass.
 
-The isolated production build, static export verification, typecheck and lint passed. Lint reported eight existing warnings. See deliverables/adaptive-press/REPORT.md in REVIEW or the ZIP for the twelve screenshots, measurements and font checks. The earlier full-title comparison remains in audit/2026-12-30/press-titles/evidence/.
+The isolated production build, static export verification, typecheck and lint passed. Lint reported eight existing warnings. See audit/2026-12-31/adaptive-press/evidence/REPORT.md in private storage for the twelve screenshots, measurements and font checks. The earlier full-title comparison remains in audit/2026-12-30/press-titles/evidence/.
 
 ## Stage 10 Press
 
